@@ -1,0 +1,42 @@
+name: Nasdaq Bot
+
+on:
+  schedule:
+    - cron: '0 13 * * 1-5'
+    - cron: '0 15 * * 1-5'
+  workflow_dispatch:
+    inputs:
+      mod:
+        description: 'tara veya kirilim'
+        default: 'tara'
+
+permissions:
+  contents: write
+
+jobs:
+  calistir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install yfinance pandas numpy requests
+      - name: Calistir
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            MOD="${{ github.event.inputs.mod }}"
+          elif [ "${{ github.event.schedule }}" = "0 15 * * 1-5" ]; then
+            MOD="kirilim"
+          else
+            MOD="tara"
+          fi
+          python nasdaq_swing_bot.py "$MOD"
+      - name: Kaydet
+        if: always()
+        run: |
+          git config user.name "bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add durum/ || true
+          git diff --cached --quiet || (git commit -m "durum" && git push)

@@ -1,0 +1,7 @@
+YENI REPO KURULUMU (2 dosya)
+
+1) nasdaq_swing_bot.py  -> Add file > Upload files ile ana klasore yukle > Commit
+2) Add file > Create new file > ad kutusuna aynen yaz:  .github/workflows/nasdaq-bot.yml
+   Icerik olarak nasdaq-bot.yml dosyasinin tamamini yapistir > Commit
+3) Actions > Nasdaq Bot > Run workflow (mod: tara)
+Birkac saniye icinde ntfy'a 'Bot calisti' mesaji gelir.
