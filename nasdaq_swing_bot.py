@@ -687,7 +687,16 @@ def mod_kirilim():
 
 
 if __name__ == "__main__":
-    mod = sys.argv[1] if len(sys.argv) > 1 else "tara"
+    if len(sys.argv) > 1:
+        mod = sys.argv[1]
+    elif os.environ.get("OLAY") == "workflow_dispatch":
+        mod = (os.environ.get("GIRDI") or "").strip() or "tara"
+    elif os.environ.get("ZAMAN") == "15 13 * * 1-5":
+        mod = "radar"
+    elif os.environ.get("ZAMAN") == "0 13 * * 1-5":
+        mod = "tara"
+    else:
+        mod = "kirilim"
     if not NTFY_KONU:
         print("HATA: ntfy konusu bulunamadi. Repo secret'larina NTFY_KONU adiyla konu adini ekleyin.")
         sys.exit(1)
