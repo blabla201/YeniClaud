@@ -1,0 +1,25 @@
+{
+  "tarih": "2026-12-02",
+  "adaylar": [
+    {
+      "sembol": "AYTU",
+      "fiyat": 2.68,
+      "giris": 2.7,
+      "stop": 2.63,
+      "hedef": 2.91,
+      "adet": 37,
+      "getiri20": 38.9,
+      "uzaklik": 0.7,
+      "rvol": 0.11,
+      "net_rr": 0.85,
+      "net_odul": 4.77,
+      "net_risk": 5.59,
+      "skor": 35.3,
+      "ort_hacim": 429809,
+      "uyari_gonderildi": false,
+      "kirilim_gonderildi": false,
+      "gap": 0.0,
+      "bilanco": null
+    }
+  ]
+}
