@@ -1,4 +1,4 @@
-me: Nasdaq Bot
+name: Nasdaq Bot
 
 on:
 schedule:
@@ -30,6 +30,9 @@ with:
 python-version: '3.11'
 - run: pip install yfinance pandas numpy requests
 - name: Calistir
+env:
+ALPACA_KEY: ${{ secrets.ALPACA_KEY }}
+ALPACA_SECRET: ${{ secrets.ALPACA_SECRET }}
 run: |
 if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
 MOD="${{ github.event.inputs.mod }}"
