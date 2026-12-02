@@ -32,6 +32,12 @@ MAX_ACIK = 3                                           # sanal acik islem siniri
 VADE_GUN = 3                                           # 3 islem gunu sonra cik
 YAKINLIK = 0.03                                        # 20g zirveye en fazla %3 uzaklik
 MIN_NET_RR = 0.6                                       # komisyon (3$ gidis-donus) dusuldukten sonra min net odul/risk
+RADAR_MIN_GAP = 15.0                                    # premarket en az %15 yukari
+RADAR_MIN_PM_HACIM = 300_000                            # premarket adet
+RADAR_MIN_PM_DOLAR = 150_000                            # premarket dolar hacmi
+RADAR_MIN_ORT_HACIM = 50_000                            # 5 gunluk ort. adet (radar icin daha dusuk)
+RADAR_VADE_GUN = 2                                      # gap hisseleri hizli solar, 2 gun
+MAX_RADAR = 6
 HEDEF_R = 3                                            # hedef = giris + 3 x risk (komisyon yuzunden 2R yetmiyor)
 DURUM_DIR = "durum"
 ADAY_DOSYA = os.path.join(DURUM_DIR, "adaylar.json")
@@ -231,20 +237,28 @@ def _ayir(d, grup):
     return cikti
 
 
-def toplu_gunluk(semboller, parca=300):
-    """Iki asama: once 5 gunluk hafif veriyle fiyat/hacim ele, sonra sadece kalanlari 5 ay indir."""
-    kalanlar = []
+def hafif_veri(semboller, parca=300):
+    """Tum semboller icin 5 gunluk hafif gunluk veri."""
+    sonuc = {}
     for i in range(0, len(semboller), parca):
         grup = semboller[i:i + parca]
-        for s, x in _ayir(_indir(grup, "5d"), grup).items():
-            try:
-                f = float(x["Close"].dropna().iloc[-1])
-                h = float(x["Volume"].dropna().mean())
-                if FIYAT_MIN <= f <= FIYAT_MAX and h >= MIN_ORT_HACIM * 0.5:
-                    kalanlar.append(s)
-            except Exception:
-                pass
+        sonuc.update(_ayir(_indir(grup, "5d"), grup))
         time.sleep(1)
+    return sonuc
+
+
+def toplu_gunluk(semboller, parca=300, hafif=None):
+    """Iki asama: once 5 gunluk hafif veriyle fiyat/hacim ele, sonra sadece kalanlari 5 ay indir."""
+    hafif = hafif if hafif is not None else hafif_veri(semboller, parca)
+    kalanlar = []
+    for s, x in hafif.items():
+        try:
+            f = float(x["Close"].dropna().iloc[-1])
+            h = float(x["Volume"].dropna().mean())
+            if FIYAT_MIN <= f <= FIYAT_MAX and h >= MIN_ORT_HACIM * 0.5:
+                kalanlar.append(s)
+        except Exception:
+            pass
     print("1. asama sonrasi kalan:", len(kalanlar))
     sonuc = {}
     for i in range(0, len(kalanlar), parca):
@@ -262,6 +276,150 @@ def premarket_gap(sembol, onceki_kapanis):
         return round((float(m["Close"].iloc[-1]) / onceki_kapanis - 1) * 100, 1)
     except Exception:
         return None
+
+
+def net_hesap(giris, stop, hedef):
+    adet = math.floor(SERMAYE / giris)
+    if adet < 1:
+        return 0, 0.0, 0.0
+    net_risk = adet * (giris - stop) + 2 * KOMISYON
+    net_odul = adet * (hedef - giris) - 2 * KOMISYON
+    return adet, net_odul, net_risk
+
+
+def haber_basligi(sembol):
+    try:
+        for n in (yf.Ticker(sembol).news or [])[:3]:
+            c = n.get("content") if isinstance(n, dict) else None
+            t = (c or n).get("title") if isinstance(c or n, dict) else None
+            if t:
+                return str(t)[:110]
+    except Exception:
+        pass
+    return None
+
+
+def premarket_olc(grup, onceki_kapanis, bugun_et):
+    """5 dk premarket+seans verisinden bugunun premarket olcumlerini cikarir."""
+    sonuc = {}
+    d = None
+    for deneme in range(2):
+        try:
+            d = yf.download(grup, period="2d", interval="5m", prepost=True, group_by="ticker",
+                            auto_adjust=True, threads=True, progress=False)
+            break
+        except Exception as e:
+            print("premarket indirme hatasi:", e)
+            time.sleep(5)
+    if d is None or len(d) == 0:
+        return sonuc
+    for s in grup:
+        try:
+            x = d[s] if isinstance(d.columns, pd.MultiIndex) else d
+            x = x.dropna(subset=["Close"])
+            if x.empty:
+                continue
+            idx = x.index.tz_convert("America/New_York") if x.index.tz is not None else x.index
+            x = x[idx.strftime("%Y-%m-%d") == bugun_et]
+            if x.empty:
+                continue
+            fiyat = float(x["Close"].iloc[-1])
+            hacim = float(x["Volume"].sum())
+            sonuc[s] = {
+                "fiyat": fiyat, "hacim": hacim, "dolar": fiyat * hacim,
+                "yuksek": float(x["High"].max()), "dusuk": float(x["Low"].min()),
+                "gap": (fiyat / onceki_kapanis[s] - 1) * 100,
+            }
+        except Exception:
+            pass
+    return sonuc
+
+
+def aylik_degisim(sembol):
+    try:
+        h = yf.Ticker(sembol).history(period="2mo", interval="1d", auto_adjust=True)
+        c = h["Close"].dropna()
+        if len(c) >= 20:
+            return round((float(c.iloc[-2]) / float(c.iloc[-21 if len(c) > 21 else 0]) - 1) * 100)
+    except Exception:
+        pass
+    return None
+
+
+def mod_radar():
+    """Premarket'te %15+ yukari giden, hacimli, 0,30-5$ hisseleri bulur (diger botlarin gosterdigi gap hisseleri)."""
+    semboller = nasdaq_sembolleri()
+    hafif = hafif_veri(semboller)
+    bugun_et = datetime.now(ZoneInfo("America/New_York")).strftime("%Y-%m-%d")
+    onceki, ort_hacim = {}, {}
+    for s, x in hafif.items():
+        try:
+            gun = x[x.index.strftime("%Y-%m-%d") < bugun_et].dropna(subset=["Close"])
+            if gun.empty:
+                continue
+            f = float(gun["Close"].iloc[-1])
+            h = float(gun["Volume"].mean())
+            if FIYAT_MIN <= f <= FIYAT_MAX * 1.3 and h >= RADAR_MIN_ORT_HACIM:
+                onceki[s] = f
+                ort_hacim[s] = h
+        except Exception:
+            pass
+    olcumler = {}
+    liste = list(onceki)
+    for i in range(0, len(liste), 150):
+        olcumler.update(premarket_olc(liste[i:i + 150], onceki, bugun_et))
+        time.sleep(1)
+    adaylar = []
+    for s, o in olcumler.items():
+        if not (FIYAT_MIN <= o["fiyat"] <= FIYAT_MAX):
+            continue
+        if o["gap"] < RADAR_MIN_GAP or o["hacim"] < RADAR_MIN_PM_HACIM or o["dolar"] < RADAR_MIN_PM_DOLAR:
+            continue
+        if o["fiyat"] < o["yuksek"] * 0.90:      # zirveden %10'dan fazla geri vermis, zayif
+            continue
+        giris = round(o["yuksek"] * 1.005, 2)
+        stop = round(max(o["dusuk"], giris * 0.92), 2)
+        hedef = round(giris + 2 * (giris - stop), 2)
+        adet, net_odul, net_risk = net_hesap(giris, stop, hedef)
+        if adet < 1 or net_odul <= 0 or net_odul / net_risk < 0.8:
+            continue
+        adaylar.append({
+            "sembol": s, "tur": "radar", "fiyat": round(o["fiyat"], 2), "giris": giris, "stop": stop, "hedef": hedef,
+            "adet": adet, "gap": round(o["gap"], 1), "pm_hacim": int(o["hacim"]), "pm_dolar": int(o["dolar"]),
+            "xhacim": round(o["hacim"] / max(ort_hacim[s], 1), 1), "net_odul": round(net_odul, 2),
+            "net_risk": round(net_risk, 2), "ort_hacim": int(ort_hacim[s]),
+            "uyari_gonderildi": False, "kirilim_gonderildi": False,
+        })
+    adaylar.sort(key=lambda x: (x["pm_dolar"], x["gap"]), reverse=True)
+    adaylar = adaylar[:MAX_RADAR]
+    for a in adaylar:
+        a["ay"] = aylik_degisim(a["sembol"])
+        a["haber"] = haber_basligi(a["sembol"])
+
+    bugun = simdi().strftime("%Y-%m-%d")
+    kayit = json_oku(ADAY_DOSYA, {"tarih": "", "adaylar": []})
+    mevcut = [a for a in kayit.get("adaylar", []) if a.get("tur") != "radar"] if kayit.get("tarih") == bugun else []
+    json_yaz(ADAY_DOSYA, {"tarih": bugun, "adaylar": mevcut + adaylar})
+
+    tarih = simdi().strftime("%d.%m %H:%M")
+    if adaylar:
+        satirlar = []
+        for a in adaylar:
+            ay = f", son 1 ay {a['ay']:+}%" if a.get("ay") is not None else ""
+            satir = (f"{a['sembol']} {a['fiyat']}$ gap {a['gap']:+}% | premarket hacim {a['pm_hacim']:,} (ort. gunun {a['xhacim']}x{ay}) | "
+                     f"giris>{a['giris']} stop {a['stop']} hedef {a['hedef']} | net hedef {a['net_odul']:+.1f}$ / net risk -{a['net_risk']:.1f}$")
+            if a.get("haber"):
+                satir += f"\n  Haber: {a['haber']}"
+            satirlar.append(satir)
+        mesaj = (f"{tarih} RADAR - premarket hareketliler ({len(olcumler)} hisse olculdu, {len(adaylar)} aday):\n" + "\n".join(satirlar) +
+                 f"\nRISK: Bunlar cogu zaman mikro-kap, reverse split gecmisli ve haberle sisen hisselerdir; acilistan sonra sik sik geri doner. "
+                 f"Sadece kapanisla giris ustu + hacim teyidinde, kucuk pozisyonla, {RADAR_VADE_GUN} gun vadeli sanal izlenir.")
+    else:
+        mesaj = (f"{tarih} RADAR - premarket'te kriterlere uyan hisse yok ({len(olcumler)} hisse olculdu). "
+                 f"Kriter: gap>=%{RADAR_MIN_GAP:.0f}, premarket hacim>={RADAR_MIN_PM_HACIM:,}, fiyat {FIYAT_MIN}-{FIYAT_MAX}$.")
+    if not olcumler:
+        mesaj += "\nNot: Yahoo premarket verisi gelmemis olabilir (seans acilmadan cok erken veya veri sorunu)."
+    bildir(mesaj + FOOTER, "Nasdaq RADAR", "high", "fire")
 
 
 FOOTER = "\nBilanco tarihini kendin kontrol et. Yatirim tavsiyesi degildir."
@@ -301,7 +459,7 @@ def pozisyonlari_yonet():
                 if r["High"] >= t["hedef"]:
                     cikis, neden = t["hedef"], "HEDEF"
                     break
-                if gun >= VADE_GUN:
+                if gun >= t.get("vade", VADE_GUN):
                     cikis, neden = float(r["Close"]), "SURE DOLDU"
                     break
             if cikis is None:
@@ -399,7 +557,8 @@ def mod_kirilim():
                     ekstra = ""
                     if acik_sayi < MAX_ACIK and not any(t["sembol"] == a["sembol"] and t["durum"] == "acik" for t in islemler):
                         islemler.append({"sembol": a["sembol"], "tarih": bugun, "giris": round(fiyat, 2), "stop": a["stop"],
-                                         "hedef": a["hedef"], "adet": a["adet"], "durum": "acik"})
+                                         "hedef": a["hedef"], "adet": a["adet"], "durum": "acik",
+                                         "vade": RADAR_VADE_GUN if a.get("tur") == "radar" else VADE_GUN})
                         acik_sayi += 1
                         ekstra = " Sanal islem acildi."
                     bildir(f"{a['sembol']} KIRILIM ONAYLI: {round(fiyat,2)}$ (giris {a['giris']}) hacim guclu (gunluk ortalamanin %{gun_hacim_yuzde}'i). "
@@ -425,11 +584,12 @@ if __name__ == "__main__":
     if not NTFY_KONU:
         print("HATA: ntfy konusu bulunamadi. Repo secret'larina NTFY_KONU adiyla konu adini ekleyin.")
         sys.exit(1)
-    if not bildir(f"Bot calisti ({mod} modu basladi). Sonuc mesaji birkac dakika icinde gelir.", "Nasdaq bot", "low", "robot"):
-        print("HATA: ntfy'a mesaj gonderilemedi (konu adi veya baglanti).")
-        sys.exit(1)
+    if os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch":   # sadece elle calistirmada "basladi" mesaji
+        if not bildir(f"Bot calisti ({mod} modu basladi). Sonuc mesaji birkac dakika icinde gelir.", "Nasdaq bot", "low", "robot"):
+            print("HATA: ntfy'a mesaj gonderilemedi (konu adi veya baglanti).")
+            sys.exit(1)
     try:
-        mod_tara() if mod == "tara" else mod_kirilim()
+        {"tara": mod_tara, "radar": mod_radar}.get(mod, mod_kirilim)()
     except Exception as e:
         bildir(f"Bot hata verdi: {e}", "Bot HATA", "urgent", "warning")
         raise
