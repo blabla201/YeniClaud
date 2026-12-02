@@ -14,7 +14,7 @@ import os
 import re
 import sys
 import time
-from datetime import datetime
+from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
 import numpy as np
@@ -278,6 +278,86 @@ def premarket_gap(sembol, onceki_kapanis):
         return None
 
 
+ALPACA_KEY = os.environ.get("ALPACA_KEY", "").strip()
+ALPACA_SECRET = os.environ.get("ALPACA_SECRET", "").strip()
+ALPACA_BARS = "https://data.alpaca.markets/v2/stocks/bars"
+
+
+def alpaca_var():
+    return bool(ALPACA_KEY and ALPACA_SECRET)
+
+
+def alpaca_barlar(semboller, timeframe, start, end, feed="sip"):
+    """Cok sembollu bar sorgusu. Dondurur: ({sembol: DataFrame}, hata_mesaji_veya_None)."""
+    basliklar = {"APCA-API-KEY-ID": ALPACA_KEY, "APCA-API-SECRET-KEY": ALPACA_SECRET}
+    ham, token = {}, None
+    for _ in range(40):
+        prm = {"symbols": ",".join(semboller), "timeframe": timeframe, "start": start, "end": end,
+               "limit": 10000, "feed": feed, "adjustment": "raw"}
+        if token:
+            prm["page_token"] = token
+        try:
+            r = requests.get(ALPACA_BARS, params=prm, headers=basliklar, timeout=30)
+        except Exception as e:
+            return {}, f"baglanti hatasi: {e}"
+        if r.status_code != 200:
+            return {}, f"HTTP {r.status_code}: {r.text[:140]}"
+        j = r.json()
+        for sym, lst in (j.get("bars") or {}).items():
+            ham.setdefault(sym, []).extend(lst)
+        token = j.get("next_page_token")
+        if not token:
+            break
+    cikti = {}
+    for sym, lst in ham.items():
+        df = pd.DataFrame(lst)
+        df.index = pd.to_datetime(df["t"], utc=True)
+        df = df.rename(columns={"o": "Open", "h": "High", "l": "Low", "c": "Close", "v": "Volume"})
+        cikti[sym] = df[["Open", "High", "Low", "Close", "Volume"]]
+    return cikti, None
+
+
+def alpaca_premarket(liste, onceki, bugun_et):
+    """Bugunun (04:00 ET'den, 15 dk gecikmeli SIP) olcumleri. Dondurur: (olcumler, hata, son_bar_saati_ET)."""
+    et, utc = ZoneInfo("America/New_York"), ZoneInfo("UTC")
+    bas = datetime.strptime(bugun_et, "%Y-%m-%d").replace(hour=4, tzinfo=et).astimezone(utc)
+    bit = datetime.now(utc) - timedelta(minutes=16)
+    if bit <= bas:
+        return {}, "premarket penceresi henuz acilmadi (04:16 ET oncesi)", None
+    fmt = "%Y-%m-%dT%H:%M:%SZ"
+    barlar, hata = alpaca_barlar(liste, "5Min", bas.strftime(fmt), bit.strftime(fmt), feed="sip")
+    if hata:
+        return {}, hata, None
+    sonuc, son = {}, None
+    for sym, x in barlar.items():
+        try:
+            if sym not in onceki or x.empty:
+                continue
+            fiyat = float(x["Close"].iloc[-1])
+            hacim = float(x["Volume"].sum())
+            sonuc[sym] = {"fiyat": fiyat, "hacim": hacim, "dolar": fiyat * hacim,
+                          "yuksek": float(x["High"].max()), "dusuk": float(x["Low"].min()),
+                          "gap": (fiyat / onceki[sym] - 1) * 100}
+            t = x.index[-1].astimezone(et)
+            son = t if son is None or t > son else son
+        except Exception:
+            pass
+    return sonuc, None, (son.strftime("%H:%M") if son is not None else None)
+
+
+def alpaca_gunici(sembol):
+    """Yahoo gun ici veri vermezse yedek: IEX gercek zamanli 5 dk barlar (hacim IEX'e aittir, goreli bakilir)."""
+    try:
+        et, utc = ZoneInfo("America/New_York"), ZoneInfo("UTC")
+        bugun = datetime.now(et).replace(hour=9, minute=30, second=0, microsecond=0)
+        fmt = "%Y-%m-%dT%H:%M:%SZ"
+        d, hata = alpaca_barlar([sembol], "5Min", bugun.astimezone(utc).strftime(fmt),
+                                datetime.now(utc).strftime(fmt), feed="iex")
+        return d.get(sembol)
+    except Exception:
+        return None
+
+
 def net_hesap(giris, stop, hedef):
     adet = math.floor(SERMAYE / giris)
     if adet < 1:
@@ -366,9 +446,31 @@ def mod_radar():
             pass
     olcumler = {}
     liste = list(onceki)
-    for i in range(0, len(liste), 150):
-        olcumler.update(premarket_olc(liste[i:i + 150], onceki, bugun_et))
-        time.sleep(1)
+    kaynak, kaynak_not, son_bar = "Yahoo", "", None
+    if alpaca_var():
+        hatalar = []
+        for i in range(0, len(liste), 100):
+            res, hata, sb = alpaca_premarket(liste[i:i + 100], onceki, bugun_et)
+            olcumler.update(res)
+            if hata:
+                hatalar.append(hata)
+                if "HTTP 4" in hata:      # anahtar/abonelik hatasi, tekrar denemenin anlami yok
+                    break
+            if sb and (son_bar is None or sb > son_bar):
+                son_bar = sb
+            time.sleep(0.4)
+        if olcumler:
+            kaynak = "Alpaca SIP (15 dk gecikmeli)"
+            kaynak_not = f", en son bar {son_bar} ET" if son_bar else ""
+        else:
+            kaynak_not = " | Alpaca sonuc vermedi: " + (hatalar[0] if hatalar else "bar donmedi") + " -> Yahoo yedegi denendi"
+    else:
+        kaynak_not = " | ALPACA_KEY/ALPACA_SECRET bulunamadi -> Yahoo"
+    if not olcumler:
+        for i in range(0, len(liste), 150):
+            olcumler.update(premarket_olc(liste[i:i + 150], onceki, bugun_et))
+            time.sleep(1)
+        kaynak = "Yahoo"
     adaylar = []
     for s, o in olcumler.items():
         if not (FIYAT_MIN <= o["fiyat"] <= FIYAT_MAX):
@@ -419,6 +521,7 @@ def mod_radar():
                  f"Kriter: gap>=%{RADAR_MIN_GAP:.0f}, premarket hacim>={RADAR_MIN_PM_HACIM:,}, fiyat {FIYAT_MIN}-{FIYAT_MAX}$.")
     if not olcumler:
         mesaj += "\nNot: Yahoo premarket verisi gelmemis olabilir (seans acilmadan cok erken veya veri sorunu)."
+    mesaj += f"\nVeri kaynagi: {kaynak}{kaynak_not}"
     bildir(mesaj + FOOTER, "Nasdaq RADAR", "high", "fire")
 
 
@@ -543,6 +646,10 @@ def mod_kirilim():
     for a in adaylar:
         try:
             m = yf.Ticker(a["sembol"]).history(period="1d", interval="5m", prepost=False)
+            if len(m) < 3 and alpaca_var():
+                m2 = alpaca_gunici(a["sembol"])
+                if m2 is not None and len(m2) >= 3:
+                    m = m2
             if len(m) < 3:
                 notlar.append(f"{a['sembol']}: gun ici veri yok")
                 continue
