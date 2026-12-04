@@ -38,7 +38,7 @@
       "net_risk": 5.75,
       "skor": 26.1,
       "ort_hacim": 1489712,
-      "uyari_gonderildi": false,
+      "uyari_gonderildi": true,
       "kirilim_gonderildi": false,
       "risk_kritik": [],
       "risk_uyari": [],
