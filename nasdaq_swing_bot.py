@@ -28,14 +28,17 @@ KOMISYON = 1.50                                        # Midas: alista ve satist
 FIYAT_MIN, FIYAT_MAX = 0.30, 5.00
 MIN_ORT_HACIM = 400_000                                # 20 gunluk ortalama adet
 MAX_ADAY = 5
-MAX_ACIK = 3                                           # sanal acik islem siniri
+MAX_ACIK = 5                                           # sanal acik islem siniri
 VADE_GUN = 3                                           # 3 islem gunu sonra cik
+ATR_MIN_YUZDE = 6.0                                     # gunluk ortalama oynaklik (ATR/fiyat) en az %6: hareketsiz hisseleri ele
+RVOL_MIN = 1.3                                          # son gun hacmi 20g ortalamanin en az 1,3 kati: ilgi artmali
+BAYAT_GUN, BAYAT_MAX = 7, 2                             # son 7 gunde 2 kez gosterilip kirmayan aday tekrar gosterilmez
 YAKINLIK = 0.03                                        # 20g zirveye en fazla %3 uzaklik
 MIN_NET_RR = 0.6                                       # komisyon (3$ gidis-donus) dusuldukten sonra min net odul/risk
 RISK_ULKELER = {"China": "Cin", "Hong Kong": "Hong Kong", "Macau": "Makao", "Singapore": "Singapur", "Cayman Islands": "Cayman"}
-HALT_KODLARI = {"T1": "haber bekleniyor", "T2": "haber aciklandi", "T5": "volatilite durdurmasi", "T6": "olagandisi hareket",
-                "T12": "ek bilgi bekleniyor", "H4": "Nasdaq uygunluk eksikligi", "H9": "gecikmis bildirim", "H10": "SEC islem askisi",
-                "H11": "duzenleyici durdurma", "LUDP": "volatilite duraklamasi", "LUDS": "volatilite duraklamasi", "D": "listeden cikarma"}
+HALT_KODLARI = {"T1": "haber bekleniyor", "T2": "haber aciklandi", "T5": "volatilite durdurması", "T6": "olağandışı hareket",
+                "T12": "ek bilgi bekleniyor", "H4": "Nasdaq uygunluk eksikligi", "H9": "gecikmiş bildirim", "H10": "SEC işlem askısı",
+                "H11": "düzenleyici durdurma", "LUDP": "volatilite duraklaması", "LUDS": "volatilite duraklaması", "D": "listeden çıkarma"}
 RADAR_FIYAT_MIN, RADAR_FIYAT_MAX = 0.10, 10.0           # radar fiyat bandi (swing taramasi 0,30-5$ kalir)
 RADAR_MIN_GAP = 15.0                                    # premarket en az %15 yukari
 RADAR_MIN_PM_HACIM = 300_000                            # premarket adet
@@ -47,6 +50,7 @@ HEDEF_R = 3                                            # hedef = giris + 3 x ris
 DURUM_DIR = "durum"
 ADAY_DOSYA = os.path.join(DURUM_DIR, "adaylar.json")
 ISLEM_DOSYA = os.path.join(DURUM_DIR, "sanal_islemler.json")
+GECMIS_DOSYA = os.path.join(DURUM_DIR, "gecmis.json")
 TR = ZoneInfo("Europe/Istanbul")
 # -----------------------------------------
 
@@ -168,19 +172,26 @@ def analiz_hisse(sembol, df):
     if fiyat > e9.iloc[-1] * 1.08 or fiyat / float(c.iloc[-4]) - 1 > 0.25:
         return None, "cok_yukselmis"
 
+    atr_pct = float(atr(df).iloc[-1]) / fiyat * 100
+    if atr_pct < ATR_MIN_YUZDE:
+        return None, "hareketsiz"
+    if float(df["Volume"].iloc[-1]) / max(ort_hacim, 1) < RVOL_MIN:
+        return None, "hacim_ilgisiz"
+
+    limit = min(max(YAKINLIK, 0.8 * atr_pct / 100), 0.10)   # oynak hisse icin kirilim mesafesi ~1 gunluk hareket kadar olabilir
     yuksek20 = float(df["High"].tail(20).max())
     giris = yuv(yuksek20 * 1.003)
     if fiyat >= giris:
         return None, "zaten_kirmis"
     uzaklik = giris / fiyat - 1
-    if uzaklik > YAKINLIK:
+    if uzaklik > limit:
         return None, "kirilima_uzak"
 
     a = float(atr(df).iloc[-1])
     stop = max(float(df["Low"].tail(5).min()), giris - 2 * a)
     if (giris - stop) / giris < 0.025:
         stop = giris * 0.975
-    if (giris - stop) / giris > 0.10:
+    if (giris - stop) / giris > min(max(0.10, 1.5 * atr_pct / 100), 0.18):
         return None, "stop_uzak"
     stop = yuv(stop, giris)
     risk_birim = giris - stop
@@ -193,13 +204,15 @@ def analiz_hisse(sembol, df):
     odul_net = adet * (hedef - giris) - 2 * KOMISYON
     if odul_net <= 0 or odul_net / risk_net < MIN_NET_RR:
         return None, "komisyon_yiyor"
+    if risk_net > SERMAYE * 0.20:
+        return None, "risk_yuksek"
 
     rvol = float(df["Volume"].iloc[-1]) / max(ort_hacim, 1)
-    skor = getiri20 * 100 * 0.5 + (1 - uzaklik / YAKINLIK) * 20 + min(rvol, 3) * 5
+    skor = getiri20 * 100 * 0.5 + (1 - uzaklik / limit) * 20 + min(rvol, 3) * 5
     return {
         "sembol": sembol, "fiyat": yuv(fiyat), "giris": giris, "stop": stop, "hedef": hedef,
         "adet": adet, "getiri20": round(getiri20 * 100, 1), "uzaklik": round(uzaklik * 100, 1),
-        "rvol": round(rvol, 2), "net_rr": round(odul_net / risk_net, 2),
+        "rvol": round(rvol, 2), "atr_pct": round(atr_pct, 1), "net_rr": round(odul_net / risk_net, 2),
         "net_odul": round(odul_net, 2), "net_risk": round(risk_net, 2), "skor": round(skor, 1),
         "ort_hacim": int(ort_hacim), "uyari_gonderildi": False, "kirilim_gonderildi": False,
     }, None
@@ -394,9 +407,9 @@ def risk_bayraklari(sembol, fiyat, durdurmalar):
     if d:
         aciklama = HALT_KODLARI.get(d["kod"], d["kod"])
         if d["devam"]:
-            kritik.append(f"su an islem durdurulmus ({d['kod']}: {aciklama})")
+            kritik.append(f"şu an işlem durdurulmuş ({d['kod']}: {aciklama})")
         else:
-            uyari.append(f"bugun islem durdurma yasadi ({d['kod']}: {aciklama})")
+            uyari.append(f"bugün işlem durdurma yaşadı ({d['kod']}: {aciklama})")
     try:
         t = yf.Ticker(sembol)
         info = t.info or {}
@@ -404,24 +417,27 @@ def risk_bayraklari(sembol, fiyat, durdurmalar):
         t, info = None, {}
     ulke = info.get("country")
     if ulke in RISK_ULKELER:
-        uyari.append(f"{RISK_ULKELER[ulke]} merkezli (SEC/Nasdaq manipulasyon taramasinin odagi)")
+        uyari.append(f"{RISK_ULKELER[ulke]} merkezli (SEC/Nasdaq manipülasyon taramasının odağı)")
+    fl = info.get("floatShares")
+    if isinstance(fl, (int, float)) and 0 < fl < 5_000_000:
+        uyari.append(f"çok düşük float (~{fl/1e6:.1f}M adet): ani sıçrama ve işlem durdurma riski")
     mc = info.get("marketCap")
     if isinstance(mc, (int, float)) and mc > 0:
         if mc < 5_000_000:
-            kritik.append(f"piyasa degeri ~{mc/1e6:.1f}M$ (<5M$ Nasdaq silme esigi, Yahoo verisi dogrula)")
+            kritik.append(f"piyasa değeri ~{mc/1e6:.1f}M$ (5M$ altı: Nasdaq silme eşiği; Yahoo verisi, doğrula)")
         elif mc < 25_000_000:
-            uyari.append(f"cok kucuk piyasa degeri ~{mc/1e6:.0f}M$")
+            uyari.append(f"çok küçük piyasa değeri ~{mc/1e6:.0f}M$")
     try:
         if t is not None:
             sp = t.splits
             for tarih, oran in sp.items():
                 gun = (pd.Timestamp.now(tz=tarih.tz) - tarih).days if getattr(tarih, "tz", None) else (pd.Timestamp.now() - tarih).days
                 if 0 < oran < 1 and gun <= 365:
-                    uyari.append(f"{gun} gun once 1:{round(1/oran)} reverse split (Nasdaq: sonrasinda tolerans yok)")
+                    uyari.append(f"{gun} gün önce 1:{round(1/oran)} reverse split (Nasdaq: sonrasında tolerans yok)")
     except Exception:
         pass
     if fiyat is not None and fiyat < 1:
-        uyari.append("1$ alti (Nasdaq min. teklif sarti: silinme/reverse split riski)")
+        uyari.append("1 $ altı (Nasdaq minimum teklif şartı: silinme/reverse split riski)")
     return kritik, uyari
 
 
@@ -432,12 +448,14 @@ def risk_ekle(adaylar, durdurmalar):
 
 
 def risk_satiri(a):
-    t = ""
-    if a.get("risk_kritik"):
-        t += "\n  KRITIK RISK: " + "; ".join(a["risk_kritik"])
-    if a.get("risk_uyari"):
-        t += "\n  Risk: " + "; ".join(a["risk_uyari"])
-    return t
+    l = risk_listesi(a)
+    return ("\n" + "\n".join(l)) if l else ""
+
+
+def bayat_mi(sembol, bugun_str, gecmis):
+    sinir = (datetime.strptime(bugun_str, "%Y-%m-%d") - timedelta(days=BAYAT_GUN)).strftime("%Y-%m-%d")
+    onceki = [d for d in gecmis.get(sembol, []) if sinir <= d < bugun_str]
+    return len(onceki) >= BAYAT_MAX
 
 
 def net_hesap(giris, stop, hedef):
@@ -588,30 +606,79 @@ def mod_radar():
     mevcut = [a for a in kayit.get("adaylar", []) if a.get("tur") != "radar"] if kayit.get("tarih") == bugun else []
     json_yaz(ADAY_DOSYA, {"tarih": bugun, "adaylar": mevcut + adaylar})
 
-    tarih = simdi().strftime("%d.%m %H:%M")
+    tarih = tr_zaman()
     if adaylar:
-        satirlar = []
-        for a in adaylar:
-            ay = f", son 1 ay {a['ay']:+}%" if a.get("ay") is not None else ""
-            satir = (f"{a['sembol']} {a['fiyat']}$ gap {a['gap']:+}% | premarket hacim {a['pm_hacim']:,} (ort. gunun {a['xhacim']}x{ay}) | "
-                     f"giris>{a['giris']} stop {a['stop']} hedef {a['hedef']} | net hedef {a['net_odul']:+.1f}$ / net risk -{a['net_risk']:.1f}$")
-            if a.get("haber"):
-                satir += f"\n  Haber: {a['haber']}"
-            satir += risk_satiri(a)
-            satirlar.append(satir)
-        mesaj = (f"{tarih} RADAR - premarket hareketliler ({len(olcumler)} hisse olculdu, {len(adaylar)} aday):\n" + "\n".join(satirlar) +
-                 f"\nRISK: Bunlar cogu zaman mikro-kap, reverse split gecmisli ve haberle sisen hisselerdir; acilistan sonra sik sik geri doner. "
-                 f"Sadece kapanisla giris ustu + hacim teyidinde, kucuk pozisyonla, {RADAR_VADE_GUN} gun vadeli sanal izlenir.")
+        mesaj = (f"🔥 RADAR · {tarih}\nPremarket'te hareketli {len(adaylar)} hisse ({len(olcumler)} hisse ölçüldü)\n\n"
+                 + "\n\n".join(aday_blogu(i, a) for i, a in enumerate(adaylar))
+                 + f"\n\n⚠️ Bunlar çoğunlukla mikro-kap ve haberle şişmiş hisselerdir, açılıştan sonra geri verebilir. "
+                   f"Kapanışla alım sinyali ve hacim teyidi olmadan girme. Sanal takip {RADAR_VADE_GUN} gün.")
     else:
-        mesaj = (f"{tarih} RADAR - premarket'te kriterlere uyan hisse yok ({len(olcumler)} hisse olculdu). "
-                 f"Kriter: gap>=%{RADAR_MIN_GAP:.0f}, premarket hacim>={RADAR_MIN_PM_HACIM:,}, fiyat {RADAR_FIYAT_MIN}-{RADAR_FIYAT_MAX}$.")
+        mesaj = (f"🔥 RADAR · {tarih}\nŞu an kriterlere uyan hisse yok ({len(olcumler)} hisse ölçüldü).\n"
+                 f"Kriter: premarket %{RADAR_MIN_GAP:.0f}+ yükseliş, {RADAR_MIN_PM_HACIM:,}+ adet hacim, fiyat {RADAR_FIYAT_MIN}–{RADAR_FIYAT_MAX} $.")
     if not olcumler:
-        mesaj += "\nNot: Yahoo premarket verisi gelmemis olabilir (seans acilmadan cok erken veya veri sorunu)."
-    mesaj += f"\nVeri kaynagi: {kaynak}{kaynak_not}"
+        mesaj += "\n⚠️ Premarket verisi gelmedi (seans henüz açılmamış veya veri sorunu)."
+    mesaj += f"\n\n🔌 Veri: {kaynak}{kaynak_not}"
     bildir(mesaj + FOOTER, "Nasdaq RADAR", "high", "fire")
 
 
-FOOTER = "\nBilanco tarihini kendin kontrol et. Yatirim tavsiyesi degildir."
+AYLAR = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"]
+RAKAM = ["1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣", "7️⃣", "8️⃣"]
+ELEME_ADLARI = {"trend_yok": "trend yok", "trend_zayif": "20 günde yükseliş zayıf", "cok_yukselmis": "zaten çok yükselmiş",
+                "hareketsiz": "hareketsiz (oynaklık düşük)", "hacim_ilgisiz": "hacim ilgisi yok", "zaten_kirmis": "zaten kırmış",
+                "kirilima_uzak": "kırılıma uzak", "stop_uzak": "stop çok uzak", "komisyon_yiyor": "komisyon kârı yiyor",
+                "risk_yuksek": "risk çok yüksek", "bayat_tekrar": "tekrar eden aday", "veri_az": "veri az",
+                "fiyat_disi": "fiyat aralığı dışı", "hacim_dusuk": "hacim düşük", "adet_yok": "1 adet alınamıyor", "hata": "hata"}
+FOOTER = "\n\n⚠️ Bilançoyu ve haberi kendin kontrol et. Yatırım tavsiyesi değildir."
+
+
+def tr_zaman():
+    n = simdi()
+    return f"{n.day} {AYLAR[n.month - 1]} {n.strftime('%H:%M')}"
+
+
+def f2(x):
+    """Fiyat yazimi: 1$ ustu 2, alti 4 ondalik (gereksiz sifirsiz, en az 2)."""
+    try:
+        x = float(x)
+    except Exception:
+        return str(x)
+    if x >= 1:
+        return f"{x:.2f}"
+    t = f"{x:.4f}".rstrip("0")
+    d = t.split(".")[1] if "." in t else ""
+    return t + "0" * max(0, 2 - len(d))
+
+
+def pct(x, d=0):
+    return f"{'+' if x >= 0 else '−'}%{abs(x):.{d}f}"
+
+
+def risk_listesi(a):
+    return [f"   🚨 {r}" for r in a.get("risk_kritik", [])] + [f"   ⚠️ {r}" for r in a.get("risk_uyari", [])]
+
+
+def aday_blogu(no, a):
+    radar = a.get("tur") == "radar"
+    sat = [f"{RAKAM[no]} {a['sembol']} · {f2(a['fiyat'])} $",
+           f"   🎯 Alım sinyali: {f2(a['giris'])} $ üstünde kapanış",
+           f"   🛑 Stop {f2(a['stop'])} $  ·  ✅ Hedef {f2(a['hedef'])} $",
+           f"   💵 {a['adet']} adet: +{a['net_odul']:.1f} $ kazanç / −{a['net_risk']:.1f} $ kayıp (komisyon dahil)"]
+    if radar:
+        t = f"   🔥 Premarket {pct(a['gap'])}, hacim {a['pm_hacim']:,} adet ({a['xhacim']}x)"
+        if a.get("ay") is not None:
+            t += f", son 1 ay {pct(a['ay'])}"
+        sat.append(t)
+        if a.get("haber"):
+            sat.append(f"   📰 {a['haber']}")
+    else:
+        t = f"   📈 20 günde {pct(a['getiri20'])}, kırılıma %{a['uzaklik']} kaldı, günlük oynaklık %{a.get('atr_pct', '?')}"
+        g = a.get("gap")
+        if g is not None and abs(g) >= 1:
+            t += f", premarket {pct(g, 1)}"
+        sat.append(t)
+    if a.get("bilanco"):
+        sat.append(f"   📅 Bilanço {a['bilanco']}: riskli!")
+    return "\n".join(sat + risk_listesi(a))
 
 
 def bilanco_yakin(sembol, gun=7):
@@ -670,9 +737,14 @@ def ozet_satiri(islemler):
     acik = [t for t in islemler if t.get("durum") == "acik"]
     if not kapali and not acik:
         return ""
+    def grup(t):
+        return t.get("tur", "swing") + (" (KRİTİK risk)" if t.get("kritik") else "")
     toplam = sum(t["kz"] for t in kapali)
-    kazanan = sum(1 for t in kapali if t["kz"] > 0)
-    return f"\nSanal: {len(acik)} acik, {len(kapali)} kapali ({kazanan} kazanc), net {toplam:+.2f}$"
+    satirlar = [f"\n\n🧪 Sanal işlemler: {len(acik)} açık, {len(kapali)} kapalı · net {toplam:+.2f} $"]
+    for ad in sorted({grup(t) for t in kapali}):
+        g = [t for t in kapali if grup(t) == ad]
+        satirlar.append(f"   • {ad}: {len(g)} işlem, {sum(1 for t in g if t['kz'] > 0)} kazanç, net {sum(t['kz'] for t in g):+.2f} $")
+    return "\n".join(satirlar)
 
 
 # ---------------- MODLAR ----------------
@@ -695,30 +767,38 @@ def mod_tara():
         else:
             sayac[neden] = sayac.get(neden, 0) + 1
     adaylar.sort(key=lambda x: x["skor"], reverse=True)
-    adaylar = adaylar[:MAX_ADAY * 2]
+    gecmis = json_oku(GECMIS_DOSYA, {})
+    bugun_str = simdi().strftime("%Y-%m-%d")
+    taze = [a for a in adaylar if not bayat_mi(a["sembol"], bugun_str, gecmis)]
+    if len(taze) < len(adaylar):
+        sayac["bayat_tekrar"] = len(adaylar) - len(taze)
+    adaylar = taze[:MAX_ADAY * 2]
     risk_ekle(adaylar, nasdaq_durdurmalar())
     adaylar.sort(key=lambda x: (len(x["risk_kritik"]) > 0, -x["skor"] + 3 * len(x["risk_uyari"])))
     adaylar = adaylar[:MAX_ADAY]
+    for a in adaylar:
+        gun = gecmis.setdefault(a["sembol"], [])
+        if bugun_str not in gun:
+            gun.append(bugun_str)
+    sinir14 = (simdi() - timedelta(days=14)).strftime("%Y-%m-%d")
+    gecmis = {k: [d for d in v if d >= sinir14] for k, v in gecmis.items() if any(d >= sinir14 for d in v)}
+    json_yaz(GECMIS_DOSYA, gecmis)
     for a in adaylar:
         onceki = float(veri[a["sembol"]]["Close"].iloc[-1])
         a["gap"] = premarket_gap(a["sembol"], onceki)
         a["bilanco"] = bilanco_yakin(a["sembol"])
     json_yaz(ADAY_DOSYA, {"tarih": simdi().strftime("%Y-%m-%d"), "adaylar": adaylar})
 
-    tarih = simdi().strftime("%d.%m %H:%M")
+    tarih = tr_zaman()
     son_gun = max((str(df.index[-1].date()) for df in veri.values()), default="-")
     if adaylar:
-        satirlar = []
-        for a in adaylar:
-            gap = f", gap {a['gap']:+}%" if a.get("gap") is not None else ""
-            satirlar.append(f"{a['sembol']} {a['fiyat']}$ | giris>{a['giris']} stop {a['stop']} hedef {a['hedef']} | "
-                            f"20g +{a['getiri20']}%, kirilima %{a['uzaklik']}{gap} | net hedef {a['net_odul']:+.1f}$ / net risk -{a['net_risk']:.1f}$"
-                            + (f" | BILANCO {a['bilanco']} (riskli!)" if a.get("bilanco") else "") + risk_satiri(a))
-        mesaj = f"{tarih} - {len(semboller)} hisseden {len(veri)} fiyat-hacim filtresini gecti (veri gunu {son_gun}), {len(adaylar)} aday (kirilim oncesi):\n" + "\n".join(satirlar)
-        mesaj += "\nKirilim 18:00 kontrolunde teyit edilir. Giris ancak kapanisla giris ustune cikarsa."
+        mesaj = (f"📊 TARAMA · {tarih}\n{len(semboller)} hisse tarandı → {len(veri)} filtreyi geçti → {len(adaylar)} aday\n(veri günü {son_gun})\n\n"
+                 + "\n\n".join(aday_blogu(i, a) for i, a in enumerate(adaylar))
+                 + "\n\nℹ️ Alım sinyali, 18:00 kontrolünde hacimle onaylanırsa geçerlidir.")
     else:
-        en_cok = sorted(sayac.items(), key=lambda x: -x[1])[:4]
-        mesaj = f"{tarih} - Bugun aday yok. {len(semboller)} hisseden {len(veri)} fiyat-hacim filtresini gecti (veri gunu {son_gun}).\nEleme nedenleri: " + ", ".join(f"{k}:{v}" for k, v in en_cok)
+        en_cok = sorted(sayac.items(), key=lambda x: -x[1])[:5]
+        mesaj = (f"📊 TARAMA · {tarih}\nBugün aday yok.\n{len(semboller)} hisse tarandı → {len(veri)} filtreyi geçti (veri günü {son_gun}).\n\n"
+                 "En çok elenme nedenleri:\n" + "\n".join(f"• {ELEME_ADLARI.get(k, k)}: {v}" for k, v in en_cok))
     bildir(mesaj + ozet_satiri(islemler) + FOOTER, "Nasdaq tarama")
 
 
@@ -728,7 +808,7 @@ def mod_kirilim():
     adaylar = kayit.get("adaylar", [])
     bugun = simdi().strftime("%Y-%m-%d")
     if kayit.get("tarih") != bugun or not adaylar:
-        bildir("Bugun izlenecek aday yok (16:00 taramasi aday bulmadi veya calismadi)." + ozet_satiri(islemler), "Nasdaq kirilim kontrol")
+        bildir("👀 KIRILIM KONTROLÜ · " + tr_zaman() + "\nBugün izlenecek aday yok (sabah taraması aday bulmadı veya çalışmadı)." + ozet_satiri(islemler), "Nasdaq kirilim kontrol")
         return
     acik_sayi = sum(1 for t in islemler if t.get("durum") == "acik")
     notlar = []
@@ -737,7 +817,7 @@ def mod_kirilim():
         try:
             dd = durd.get(a["sembol"].upper())
             if dd and dd["devam"]:
-                notlar.append(f"{a['sembol']}: ISLEM DURDURULMUS ({dd['kod']}: {HALT_KODLARI.get(dd['kod'], dd['kod'])}), kirilim kontrolu atlandi")
+                notlar.append(f"• {a['sembol']}: 🚨 işlem durdurulmuş ({dd['kod']}: {HALT_KODLARI.get(dd['kod'], dd['kod'])}), kontrol atlandı")
                 continue
             m = yf.Ticker(a["sembol"]).history(period="1d", interval="5m", prepost=False)
             if len(m) < 3 and alpaca_var():
@@ -745,7 +825,7 @@ def mod_kirilim():
                 if m2 is not None and len(m2) >= 3:
                     m = m2
             if len(m) < 3:
-                notlar.append(f"{a['sembol']}: gun ici veri yok")
+                notlar.append(f"• {a['sembol']}: gün içi veri yok")
                 continue
             son = m.iloc[-2]                       # tamamlanmis son 5 dk mum
             fiyat = float(son["Close"])
@@ -756,30 +836,29 @@ def mod_kirilim():
                 if not a["kirilim_gonderildi"]:
                     a["kirilim_gonderildi"] = True
                     ekstra = ""
-                    if a.get("risk_kritik"):
-                        ekstra = " KRITIK risk nedeniyle sanal islem ACILMADI."
-                    elif acik_sayi < MAX_ACIK and not any(t["sembol"] == a["sembol"] and t["durum"] == "acik" for t in islemler):
+                    if acik_sayi < MAX_ACIK and not any(t["sembol"] == a["sembol"] and t["durum"] == "acik" for t in islemler):
                         islemler.append({"sembol": a["sembol"], "tarih": bugun, "giris": yuv(fiyat), "stop": a["stop"],
                                          "hedef": a["hedef"], "adet": a["adet"], "durum": "acik",
-                                         "vade": RADAR_VADE_GUN if a.get("tur") == "radar" else VADE_GUN})
+                                         "vade": RADAR_VADE_GUN if a.get("tur") == "radar" else VADE_GUN,
+                                         "tur": a.get("tur", "swing"), "kritik": bool(a.get("risk_kritik"))})
                         acik_sayi += 1
-                        ekstra = " Sanal islem acildi."
-                    bildir(f"{a['sembol']} KIRILIM ONAYLI: {yuv(fiyat)}$ (giris {a['giris']}) hacim guclu (gunluk ortalamanin %{gun_hacim_yuzde}'i). "
-                           f"Stop {a['stop']} hedef {a['hedef']}.{ekstra}{risk_satiri(a)}", "KIRILIM", "urgent", "rocket")
+                        ekstra = "\n🧪 Sanal işlem açıldı" + (" (KRİTİK risk etiketli, ayrı istatistik)." if a.get("risk_kritik") else ".")
+                    bildir(f"🚀 KIRILIM ONAYLI · {a['sembol']}\nFiyat {f2(fiyat)} $ (alım sinyali {f2(a['giris'])} $ aşıldı), hacim günlük ortalamanın %{gun_hacim_yuzde}'i\n"
+                           f"🛑 Stop {f2(a['stop'])} $  ·  ✅ Hedef {f2(a['hedef'])} ${ekstra}{risk_satiri(a)}", "KIRILIM", "urgent", "rocket")
             elif fitil:
-                notlar.append(f"{a['sembol']}: giris {a['giris']} gecildi ama seviyenin altina geri dondu, bekle (fitil) | su an {yuv(fiyat)} | hacim gunluk ortalamanin %{gun_hacim_yuzde}'i")
+                notlar.append(f"• {a['sembol']}: {f2(a['giris'])} $ aşıldı ama seviyenin altına geri döndü (fitil), bekle · şu an {f2(fiyat)} $")
             elif fiyat >= a["giris"] * 0.99 and not a["uyari_gonderildi"]:
                 a["uyari_gonderildi"] = True
-                bildir(f"{a['sembol']} kirilima yakin: {yuv(fiyat)}$, giris {a['giris']}. Hacimli kapanis bekle.",
+                bildir(f"⏳ KIRILIMA YAKIN · {a['sembol']}\nFiyat {f2(fiyat)} $, alım sinyali {f2(a['giris'])} $. Hacimli kapanış bekle.",
                        "Kirilim yaklasiyor", "high", "warning")
             else:
-                notlar.append(f"{a['sembol']}: {yuv(fiyat)}$ (giris {a['giris']})")
+                notlar.append(f"• {a['sembol']}: {f2(fiyat)} $ → alım sinyali {f2(a['giris'])} $ (%{(a['giris'] / fiyat - 1) * 100:.1f} uzakta)")
         except Exception as e:
-            notlar.append(f"{a['sembol']}: hata {e}")
+            notlar.append(f"• {a['sembol']}: hata {e}")
     json_yaz(ADAY_DOSYA, {"tarih": bugun, "adaylar": adaylar})
     json_yaz(ISLEM_DOSYA, islemler)
     if notlar:
-        bildir("Durum:\n" + "\n".join(notlar) + ozet_satiri(islemler) + FOOTER, "Nasdaq kirilim kontrol")
+        bildir("👀 KIRILIM KONTROLÜ · " + tr_zaman() + "\n" + "\n".join(notlar) + ozet_satiri(islemler) + FOOTER, "Nasdaq kirilim kontrol")
 
 
 if __name__ == "__main__":
