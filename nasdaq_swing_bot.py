@@ -12,6 +12,7 @@ import json
 import math
 import os
 import re
+import subprocess
 import sys
 import time
 from datetime import datetime, timedelta
@@ -861,6 +862,31 @@ def mod_kirilim():
         bildir("👀 KIRILIM KONTROLÜ · " + tr_zaman() + "\n" + "\n".join(notlar) + ozet_satiri(islemler) + FOOTER, "Nasdaq kirilim kontrol")
 
 
+def durumu_kaydet():
+    """durum/ klasorunu depoya yazar. Baska bir commit araya girerse (fetch first hatasi) rebase edip tekrar dener."""
+    if os.environ.get("GITHUB_ACTIONS") != "true":
+        return
+    dal = os.environ.get("GITHUB_REF_NAME") or "main"
+    def git(*a):
+        return subprocess.run(["git", *a], capture_output=True, text=True)
+    git("config", "user.name", "bot")
+    git("config", "user.email", "bot@users.noreply.github.com")
+    git("add", "durum/")
+    if git("diff", "--cached", "--quiet").returncode == 0:
+        print("durum degismedi, kaydedilecek bir sey yok")
+        return
+    git("commit", "-m", "durum")
+    son = None
+    for deneme in range(5):
+        git("pull", "--rebase", "-X", "theirs", "origin", dal)
+        son = git("push", "origin", f"HEAD:{dal}")
+        if son.returncode == 0:
+            print("durum kaydedildi")
+            return
+        time.sleep(3 + 3 * deneme)
+    print("UYARI: durum kaydedilemedi:", (son.stderr if son else "")[-300:])
+
+
 if __name__ == "__main__":
     if len(sys.argv) > 1:
         mod = sys.argv[1]
@@ -884,3 +910,5 @@ if __name__ == "__main__":
     except Exception as e:
         bildir(f"Bot hata verdi: {e}", "Bot HATA", "urgent", "warning")
         raise
+    finally:
+        durumu_kaydet()
