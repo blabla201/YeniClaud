@@ -48,6 +48,7 @@ RADAR_MIN_ORT_HACIM = 50_000                            # 5 gunluk ort. adet (ra
 RADAR_VADE_GUN = 2                                      # gap hisseleri hizli solar, 2 gun
 MAX_RADAR = 6
 HEDEF_R = 3                                            # hedef = giris + 3 x risk (komisyon yuzunden 2R yetmiyor)
+YENILE_ZAMANLARI = {"30 16 * * 1-5", "30 18 * * 1-5"}      # TR 19:30 ve 21:30: piyasayi yeniden tara + kirilim kontrol
 DURUM_DIR = "durum"
 ADAY_DOSYA = os.path.join(DURUM_DIR, "adaylar.json")
 ISLEM_DOSYA = os.path.join(DURUM_DIR, "sanal_islemler.json")
@@ -748,6 +749,52 @@ def ozet_satiri(islemler):
     return "\n".join(satirlar)
 
 
+# ---------------- TEKRAR TARAMA YARDIMCILARI ----------------
+YAKIN_NEDENLER = {"hacim_ilgisiz": "hacim ilgisi yok", "kirilima_uzak": "kırılıma uzak"}
+
+
+def analiz_tum(veri):
+    """Tum hisseleri analiz eder. Dondurur: (adaylar, elenme_sayaci, izleme_listesi)."""
+    adaylar, sayac, yakin = [], {}, []
+    for s, df in veri.items():
+        try:
+            a, neden = analiz_hisse(s, df)
+        except Exception:
+            a, neden = None, "hata"
+        if a:
+            adaylar.append(a)
+            continue
+        sayac[neden] = sayac.get(neden, 0) + 1
+        if neden in YAKIN_NEDENLER:      # trend/oynaklik tamam, sadece hacim ya da kirilim mesafesi eksik
+            try:
+                c = df["Close"].dropna()
+                yakin.append({"sembol": s, "fiyat": float(c.iloc[-1]),
+                              "getiri20": (float(c.iloc[-1]) / float(c.iloc[-21]) - 1) * 100,
+                              "neden": YAKIN_NEDENLER[neden]})
+            except Exception:
+                pass
+    yakin.sort(key=lambda x: x["getiri20"], reverse=True)
+    return adaylar, sayac, yakin[:5]
+
+
+def izleme_satiri(yakin):
+    if not yakin:
+        return ""
+    return ("\n\n👁 İzleme listesi (trend iyi, bir şart eksik):\n"
+            + "\n".join(f"• {y['sembol']} {f2(y['fiyat'])} $ · 20 günde {pct(y['getiri20'])} · {y['neden']}" for y in yakin))
+
+
+def adaylari_birlestir(mevcut, yeni):
+    """Ayni gun icinde tekrar tarama: mevcut adaylar ve bildirim bayraklari korunur, yeniler eklenir."""
+    sonuc = list(mevcut)
+    var = {a["sembol"] for a in sonuc}
+    for a in yeni:
+        if a["sembol"] not in var:
+            sonuc.append(a)
+            var.add(a["sembol"])
+    return sonuc
+
+
 # ---------------- MODLAR ----------------
 def mod_tara():
     islemler = pozisyonlari_yonet()
@@ -757,16 +804,7 @@ def mod_tara():
         bildir("Veri alinamadi (Yahoo engeli veya hata olabilir). Bugun tarama yapilamadi, birazdan elle tekrar calistir." + ozet_satiri(islemler),
                "Nasdaq tarama HATA", "high", "warning")
         return
-    sayac, adaylar = {}, []
-    for s, df in veri.items():
-        try:
-            a, neden = analiz_hisse(s, df)
-        except Exception:
-            a, neden = None, "hata"
-        if a:
-            adaylar.append(a)
-        else:
-            sayac[neden] = sayac.get(neden, 0) + 1
+    adaylar, sayac, yakin = analiz_tum(veri)
     adaylar.sort(key=lambda x: x["skor"], reverse=True)
     gecmis = json_oku(GECMIS_DOSYA, {})
     bugun_str = simdi().strftime("%Y-%m-%d")
@@ -788,7 +826,9 @@ def mod_tara():
         onceki = float(veri[a["sembol"]]["Close"].iloc[-1])
         a["gap"] = premarket_gap(a["sembol"], onceki)
         a["bilanco"] = bilanco_yakin(a["sembol"])
-    json_yaz(ADAY_DOSYA, {"tarih": simdi().strftime("%Y-%m-%d"), "adaylar": adaylar})
+    kayit = json_oku(ADAY_DOSYA, {"tarih": "", "adaylar": []})
+    mevcut = kayit.get("adaylar", []) if kayit.get("tarih") == bugun_str else []
+    json_yaz(ADAY_DOSYA, {"tarih": bugun_str, "adaylar": adaylari_birlestir(mevcut, adaylar)})
 
     tarih = tr_zaman()
     son_gun = max((str(df.index[-1].date()) for df in veri.values()), default="-")
@@ -799,8 +839,60 @@ def mod_tara():
     else:
         en_cok = sorted(sayac.items(), key=lambda x: -x[1])[:5]
         mesaj = (f"📊 TARAMA · {tarih}\nBugün aday yok.\n{len(semboller)} hisse tarandı → {len(veri)} filtreyi geçti (veri günü {son_gun}).\n\n"
-                 "En çok elenme nedenleri:\n" + "\n".join(f"• {ELEME_ADLARI.get(k, k)}: {v}" for k, v in en_cok))
+                 "En çok elenme nedenleri:\n" + "\n".join(f"• {ELEME_ADLARI.get(k, k)}: {v}" for k, v in en_cok)
+                 + izleme_satiri(yakin))
     bildir(mesaj + ozet_satiri(islemler) + FOOTER, "Nasdaq tarama")
+
+
+def mod_yenile():
+    """Gun icinde istenildigi kadar calistirilabilir: piyasayi bastan tarar, bugun daha once gosterilmemis
+    yeni adaylari ekler (mevcutlar ve bayraklari korunur), sonra TUM adaylarda kirilim kontrolu yapar."""
+    bugun_str = simdi().strftime("%Y-%m-%d")
+    kayit = json_oku(ADAY_DOSYA, {"tarih": "", "adaylar": []})
+    mevcut = kayit.get("adaylar", []) if kayit.get("tarih") == bugun_str else []
+    bilinen = {a["sembol"] for a in mevcut}
+    islemler = json_oku(ISLEM_DOSYA, [])
+    semboller = nasdaq_sembolleri()
+    veri, _ = toplu_gunluk(semboller)
+    if not veri:
+        bildir("Veri alinamadi (Yahoo engeli veya hata olabilir). Yenileme yapilamadi." + ozet_satiri(islemler),
+               "Nasdaq yenileme HATA", "high", "warning")
+        return
+    adaylar, sayac, yakin = analiz_tum(veri)
+    adaylar.sort(key=lambda x: x["skor"], reverse=True)
+    gecmis = json_oku(GECMIS_DOSYA, {})
+    yeni = [a for a in adaylar if a["sembol"] not in bilinen and not bayat_mi(a["sembol"], bugun_str, gecmis)]
+    yeni = yeni[:MAX_ADAY * 2]
+    risk_ekle(yeni, nasdaq_durdurmalar())
+    yeni.sort(key=lambda x: (len(x["risk_kritik"]) > 0, -x["skor"] + 3 * len(x["risk_uyari"])))
+    yeni = yeni[:MAX_ADAY]
+    for a in yeni:
+        gun = gecmis.setdefault(a["sembol"], [])
+        if bugun_str not in gun:
+            gun.append(bugun_str)
+        onceki = float(veri[a["sembol"]]["Close"].iloc[-1])
+        a["gap"] = premarket_gap(a["sembol"], onceki)
+        a["bilanco"] = bilanco_yakin(a["sembol"])
+    sinir14 = (simdi() - timedelta(days=14)).strftime("%Y-%m-%d")
+    gecmis = {k: [d for d in v if d >= sinir14] for k, v in gecmis.items() if any(d >= sinir14 for d in v)}
+    json_yaz(GECMIS_DOSYA, gecmis)
+    birlesik = adaylari_birlestir(mevcut, yeni)
+    json_yaz(ADAY_DOSYA, {"tarih": bugun_str, "adaylar": birlesik})
+
+    tarih = tr_zaman()
+    baslik = (f"🔄 YENİLEME · {tarih}\n{len(semboller)} hisse tarandı → {len(veri)} filtreyi geçti → "
+              f"{len(yeni)} yeni aday ({len(bilinen)} aday zaten izleniyor)")
+    if yeni:
+        mesaj = (baslik + "\n\n" + "\n\n".join(aday_blogu(i, a) for i, a in enumerate(yeni))
+                 + "\n\nℹ️ Alım sinyali, kırılım kontrolünde hacimle onaylanırsa geçerlidir.")
+    else:
+        en_cok = sorted(sayac.items(), key=lambda x: -x[1])[:5]
+        mesaj = (baslik + "\nŞu an yeni aday yok.\n\nEn çok elenme nedenleri:\n"
+                 + "\n".join(f"• {ELEME_ADLARI.get(k, k)}: {v}" for k, v in en_cok)
+                 + izleme_satiri(yakin) + ozet_satiri(islemler))
+    bildir(mesaj + FOOTER, "Nasdaq yenileme")
+    if birlesik:
+        mod_kirilim()       # izlenen tum adaylarda kirilim kontrolu (kendi bildirimini gonderir)
 
 
 def mod_kirilim():
@@ -896,17 +988,23 @@ if __name__ == "__main__":
         mod = "radar"
     elif os.environ.get("ZAMAN") == "0 13 * * 1-5":
         mod = "tara"
+    elif os.environ.get("ZAMAN") in YENILE_ZAMANLARI:
+        mod = "yenile"
     else:
         mod = "kirilim"
     if not NTFY_KONU:
         print("HATA: ntfy konusu bulunamadi. Repo secret'larina NTFY_KONU adiyla konu adini ekleyin.")
         sys.exit(1)
+    elle = os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch" or os.environ.get("OLAY") == "workflow_dispatch"
+    if mod == "tara" and elle and json_oku(ADAY_DOSYA, {}).get("tarih") == simdi().strftime("%Y-%m-%d"):
+        mod = "yenile"      # bugun zaten taranmis: elle calistirma = piyasayi yeniden tara, sadece yenileri goster
+        print("Bugun tarama yapilmis -> yenile modu")
     if os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch":   # sadece elle calistirmada "basladi" mesaji
         if not bildir(f"Bot calisti ({mod} modu basladi). Sonuc mesaji birkac dakika icinde gelir.", "Nasdaq bot", "low", "robot"):
             print("HATA: ntfy'a mesaj gonderilemedi (konu adi veya baglanti).")
             sys.exit(1)
     try:
-        {"tara": mod_tara, "radar": mod_radar}.get(mod, mod_kirilim)()
+        {"tara": mod_tara, "radar": mod_radar, "yenile": mod_yenile}.get(mod, mod_kirilim)()
     except Exception as e:
         bildir(f"Bot hata verdi: {e}", "Bot HATA", "urgent", "warning")
         raise
