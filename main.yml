@@ -2,6 +2,8 @@ name: Nasdaq Bot
 
 on:
   schedule:
+    - cron: '30 16 * * 1-5'
+    - cron: '30 18 * * 1-5'
     - cron: '0 13 * * 1-5'
     - cron: '15 13 * * 1-5'
     - cron: '45 14 * * 1-5'
