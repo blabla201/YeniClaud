@@ -1,29 +1,27 @@
 {
-  "tarih": "2026-12-11",
+  "tarih": "2026-12-12",
   "adaylar": [
     {
       "sembol": "ELOG",
-      "fiyat": 2.58,
-      "giris": 2.64,
+      "fiyat": 2.6,
+      "giris": 2.65,
       "stop": 2.41,
-      "hedef": 3.33,
+      "hedef": 3.37,
       "adet": 37,
-      "getiri20": 190.9,
-      "uzaklik": 2.3,
-      "rvol": 1.38,
-      "atr_pct": 7.8,
-      "net_rr": 1.96,
-      "net_odul": 22.53,
-      "net_risk": 11.51,
-      "skor": 114.9,
-      "ort_hacim": 1571715,
+      "getiri20": 152.4,
+      "uzaklik": 1.9,
+      "rvol": 2.53,
+      "atr_pct": 6.9,
+      "net_rr": 1.99,
+      "net_odul": 23.64,
+      "net_risk": 11.88,
+      "skor": 101.9,
+      "ort_hacim": 1781680,
       "uyari_gonderildi": false,
       "kirilim_gonderildi": false,
       "risk_kritik": [],
-      "risk_uyari": [
-        "Cin merkezli (SEC/Nasdaq manipülasyon taramasının odağı)"
-      ],
-      "gap": -0.4,
+      "risk_uyari": [],
+      "gap": -1.9,
       "bilanco": null
     }
   ]
