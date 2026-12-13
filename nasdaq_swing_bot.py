@@ -47,6 +47,8 @@ RADAR_MIN_PM_DOLAR = 150_000                            # premarket dolar hacmi
 RADAR_MIN_ORT_HACIM = 50_000                            # 5 gunluk ort. adet (radar icin daha dusuk)
 RADAR_VADE_GUN = 2                                      # gap hisseleri hizli solar, 2 gun
 MAX_RADAR = 6
+MIN_TEYIT = 4                                          # PDF: RSI, MACD, Bollinger, ortalama, hacim teyitlerinden en az 4'u (7 uzerinden)
+RSI_ASIRI = 75                                         # PDF: 70 ustu asiri alim; 75 ustunu ele
 HEDEF_R = 3                                            # hedef = giris + 3 x risk (komisyon yuzunden 2R yetmiyor)
 YENILE_ZAMANLARI = {"30 16 * * 1-5", "30 18 * * 1-5"}      # TR 19:30 ve 21:30: piyasayi yeniden tara + kirilim kontrol
 DURUM_DIR = "durum"
@@ -150,6 +152,95 @@ def atr(df, n=14):
     return tr.rolling(n).mean()
 
 
+
+def sma(s, n):
+    return s.rolling(n).mean()
+
+
+def rsi(c, n=14):
+    """Wilder RSI (PDF: 30 alti asiri satim, 70 ustu asiri alim)."""
+    d = c.diff()
+    ort_yuk = d.clip(lower=0).ewm(alpha=1 / n, adjust=False).mean()
+    ort_dus = (-d.clip(upper=0)).ewm(alpha=1 / n, adjust=False).mean()
+    rs = ort_yuk / ort_dus.replace(0, np.nan)
+    return (100 - 100 / (1 + rs)).fillna(100)
+
+
+def macd(c):
+    """MACD = EMA12 - EMA26, sinyal = MACD'nin 9 gunluk ortalamasi."""
+    m = ema(c, 12) - ema(c, 26)
+    return m, ema(m, 9)
+
+
+def bollinger(c, n=20):
+    orta = sma(c, n)
+    sd = c.rolling(n).std()
+    return orta, orta + 2 * sd, orta - 2 * sd
+
+
+def direnc_temas(df, seviye, gun=40, tol=0.015):
+    """PDF: direnc ne kadar cok test edilip kirilmadiysa o kadar guclu. Seviyeye %1,5 yaklasip geri donen gun sayisi."""
+    x = df.tail(gun)
+    return int(((x["High"] >= seviye * (1 - tol)) & (x["High"] <= seviye * 1.001)).sum())
+
+
+def fib_destek(df, fiyat, gun=40):
+    """Son dalganin (dip -> tepe) %38,2 / %50 / %61,8 geri cekilme seviyelerinden fiyatin altindaki en yakini."""
+    x = df.tail(gun)
+    try:
+        i_hi, i_lo = int(np.argmax(x["High"].values)), int(np.argmin(x["Low"].values))
+        if i_lo >= i_hi:
+            return None
+        hi, lo = float(x["High"].iloc[i_hi]), float(x["Low"].iloc[i_lo])
+        seviyeler = {r: hi - (hi - lo) * r for r in (0.382, 0.5, 0.618)}
+        alt = {r: v for r, v in seviyeler.items() if v < fiyat}
+        if not alt:
+            return None
+        r = max(alt, key=lambda k: alt[k])
+        return {"oran": r, "fiyat": alt[r]}
+    except Exception:
+        return None
+
+
+def formasyon_bul(df):
+    """PDF formasyonlari (yukselis yonlu): yukselen ucgen, boga bayragi, ikili dip.
+    Dondurur: (ad, hedef) veya (None, None). Hedef = formasyon yuksekligi (H) kirilim seviyesine eklenir."""
+    try:
+        h, l, c = df["High"].values, df["Low"].values, df["Close"].values
+        fiyat = float(c[-1])
+        # a) Yukselen ucgen: duz direnc (en az 2 temas) + yukselen dipler
+        n = 30
+        hh, ll = h[-n:], l[-n:]
+        tepe = float(hh.max())
+        temas_idx = [i for i in range(n) if hh[i] >= tepe * 0.98]
+        if len(temas_idx) >= 2 and temas_idx[-1] - temas_idx[0] >= 3 and fiyat >= tepe * 0.94:
+            egim = np.polyfit(np.arange(n), ll, 1)[0] / fiyat
+            tepe_egim = abs(np.polyfit(np.arange(n), hh, 1)[0]) / fiyat
+            if egim > 0.002 and tepe_egim < 0.0015 and (tepe - float(ll.min())) / tepe <= 0.30:
+                return "yükselen üçgen", tepe + (tepe - float(ll.min()))
+        # b) Boga bayragi: sert direk (>=%20) + kisa, sig, hafif dusen konsolidasyon
+        for k in range(5, 11):
+            bas, son = -(k + 10), -k
+            direk = c[son] / c[bas] - 1
+            if direk < 0.20:
+                continue
+            bh, bl = h[-k:], l[-k:]
+            if bh.max() <= c[son] * 1.04 and bl.min() >= c[bas] + (c[son] - c[bas]) * 0.5 \
+                    and np.polyfit(np.arange(k), c[-k:], 1)[0] <= 0.003 * fiyat:
+                return "boğa bayrağı", float(bh.max()) + float(c[son] - c[bas])
+        # c) Ikili dip: iki benzer dip + aradaki tepe (boyun cizgisi) yakin
+        x_l, x_h = l[-40:], h[-40:]
+        i1 = int(np.argmin(x_l[:20])); i2 = 20 + int(np.argmin(x_l[20:]))
+        l1, l2 = float(x_l[i1]), float(x_l[i2])
+        if abs(l1 - l2) / l1 <= 0.04 and i2 - i1 >= 7:
+            boyun = float(x_h[i1:i2 + 1].max())
+            if boyun >= max(l1, l2) * 1.08 and boyun * 0.95 <= fiyat <= boyun * 1.01:
+                return "ikili dip", boyun + (boyun - min(l1, l2))
+    except Exception:
+        pass
+    return None, None
+
+
 def analiz_hisse(sembol, df):
     """(aday_dict, None) veya (None, elenme_nedeni) dondurur."""
     df = df.dropna(subset=["Open", "High", "Low", "Close", "Volume"])
@@ -174,6 +265,13 @@ def analiz_hisse(sembol, df):
     if fiyat > e9.iloc[-1] * 1.08 or fiyat / float(c.iloc[-4]) - 1 > 0.25:
         return None, "cok_yukselmis"
 
+    # Dow teorisi: yukselen trendde dipler de yukselmeli (son 10 gunun dibi, ondan onceki 10 gunun dibinin altina inmemeli)
+    if float(df["Low"].tail(10).min()) < float(df["Low"].iloc[-20:-10].min()) * 0.98:
+        return None, "dow_dip_yok"
+    rsi_son = float(rsi(c).iloc[-1])
+    if rsi_son > RSI_ASIRI:
+        return None, "rsi_asiri"
+
     atr_pct = float(atr(df).iloc[-1]) / fiyat * 100
     if atr_pct < ATR_MIN_YUZDE:
         return None, "hareketsiz"
@@ -188,6 +286,29 @@ def analiz_hisse(sembol, df):
     uzaklik = giris / fiyat - 1
     if uzaklik > limit:
         return None, "kirilima_uzak"
+
+    # PDF teyitleri (RSI, MACD, Bollinger, ortalama kesisimi, hacim, ana trend)
+    m_, ms_ = macd(c)
+    bo, bu, _bl = bollinger(c)
+    d1 = c.diff().tail(10)
+    v10 = df["Volume"].tail(10)
+    yuk_hacim, dus_hacim = float(v10[d1 > 0].sum()), float(v10[d1 < 0].sum())
+    sma200 = sma(c, 200).iloc[-1] if len(c) >= 200 else np.nan
+    teyit_kosullari = [
+        ("MACD sinyal üstü", m_.iloc[-1] > ms_.iloc[-1]),
+        ("MACD sıfır üstü", m_.iloc[-1] > 0),
+        (f"RSI {rsi_son:.0f}", 45 <= rsi_son <= 70),
+        ("5/22 ort. yukarı", sma(c, 5).iloc[-1] > sma(c, 22).iloc[-1]),
+        ("yükselişte hacim fazla", yuk_hacim > dus_hacim),
+        ("Bollinger orta bant üstü", bo.iloc[-1] < fiyat <= bu.iloc[-1]),
+        ("200g ort. üstü", (not np.isnan(sma200)) and fiyat > sma200),
+    ]
+    teyit = [ad for ad, ok in teyit_kosullari if bool(ok)]
+    if len(teyit) < MIN_TEYIT:
+        return None, "teyit_az"
+    temas = direnc_temas(df, yuksek20)
+    form_ad, form_hedef = formasyon_bul(df)
+    fib = fib_destek(df, fiyat)
 
     a = float(atr(df).iloc[-1])
     stop = max(float(df["Low"].tail(5).min()), giris - 2 * a)
@@ -210,13 +331,17 @@ def analiz_hisse(sembol, df):
         return None, "risk_yuksek"
 
     rvol = float(df["Volume"].iloc[-1]) / max(ort_hacim, 1)
-    skor = getiri20 * 100 * 0.5 + (1 - uzaklik / limit) * 20 + min(rvol, 3) * 5
+    skor = (getiri20 * 100 * 0.5 + (1 - uzaklik / limit) * 20 + min(rvol, 3) * 5
+            + len(teyit) * 3 + min(temas, 4) * 2 + (8 if form_ad else 0))
     return {
         "sembol": sembol, "fiyat": yuv(fiyat), "giris": giris, "stop": stop, "hedef": hedef,
         "adet": adet, "getiri20": round(getiri20 * 100, 1), "uzaklik": round(uzaklik * 100, 1),
         "rvol": round(rvol, 2), "atr_pct": round(atr_pct, 1), "net_rr": round(odul_net / risk_net, 2),
         "net_odul": round(odul_net, 2), "net_risk": round(risk_net, 2), "skor": round(skor, 1),
         "ort_hacim": int(ort_hacim), "uyari_gonderildi": False, "kirilim_gonderildi": False,
+        "rsi": round(rsi_son), "teyit": teyit, "direnc_temas": temas,
+        "formasyon": form_ad, "formasyon_hedef": (yuv(form_hedef, giris) if form_hedef else None),
+        "fib_destek": ({"oran": fib["oran"], "fiyat": yuv(fib["fiyat"], giris)} if fib else None),
     }, None
 
 
@@ -274,7 +399,7 @@ def hafif_veri(semboller, parca=300):
 
 
 def toplu_gunluk(semboller, parca=300, hafif=None):
-    """Iki asama: once 5 gunluk hafif veriyle fiyat/hacim ele, sonra sadece kalanlari 5 ay indir."""
+    """Iki asama: once 5 gunluk hafif veriyle fiyat/hacim ele, sonra sadece kalanlari 1 yil indir (SMA200 icin)."""
     hafif = hafif if hafif is not None else hafif_veri(semboller, parca)
     kalanlar = []
     for s, x in hafif.items():
@@ -289,7 +414,7 @@ def toplu_gunluk(semboller, parca=300, hafif=None):
     sonuc = {}
     for i in range(0, len(kalanlar), parca):
         grup = kalanlar[i:i + parca]
-        sonuc.update(_ayir(_indir(grup, "5mo"), grup))
+        sonuc.update(_ayir(_indir(grup, "1y"), grup))
         time.sleep(1)
     return sonuc, len(kalanlar)
 
@@ -629,6 +754,7 @@ ELEME_ADLARI = {"trend_yok": "trend yok", "trend_zayif": "20 günde yükseliş z
                 "hareketsiz": "hareketsiz (oynaklık düşük)", "hacim_ilgisiz": "hacim ilgisi yok", "zaten_kirmis": "zaten kırmış",
                 "kirilima_uzak": "kırılıma uzak", "stop_uzak": "stop çok uzak", "komisyon_yiyor": "komisyon kârı yiyor",
                 "risk_yuksek": "risk çok yüksek", "bayat_tekrar": "tekrar eden aday", "veri_az": "veri az",
+                "dow_dip_yok": "dipler yükselmiyor (Dow)", "rsi_asiri": "RSI aşırı alımda", "teyit_az": "indikatör teyidi yetersiz",
                 "fiyat_disi": "fiyat aralığı dışı", "hacim_dusuk": "hacim düşük", "adet_yok": "1 adet alınamıyor", "hata": "hata"}
 FOOTER = "\n\n⚠️ Bilançoyu ve haberi kendin kontrol et. Yatırım tavsiyesi değildir."
 
@@ -678,6 +804,16 @@ def aday_blogu(no, a):
         if g is not None and abs(g) >= 1:
             t += f", premarket {pct(g, 1)}"
         sat.append(t)
+        if a.get("teyit"):
+            sat.append(f"   ✅ Teyit {len(a['teyit'])}/7: " + ", ".join(a["teyit"]))
+        if a.get("formasyon"):
+            h_ = f", hedef ~{f2(a['formasyon_hedef'])} $" if a.get("formasyon_hedef") else ""
+            sat.append(f"   🔷 Formasyon: {a['formasyon']}{h_}")
+        if a.get("direnc_temas", 0) >= 2:
+            sat.append(f"   🧱 Direnç son 40 günde {a['direnc_temas']} kez test edildi (kırılırsa güçlü hareket)")
+        fb = a.get("fib_destek")
+        if fb:
+            sat.append(f"   📐 Fibonacci %{fb['oran'] * 100:.1f} desteği: {f2(fb['fiyat'])} $")
     if a.get("bilanco"):
         sat.append(f"   📅 Bilanço {a['bilanco']}: riskli!")
     return "\n".join(sat + risk_listesi(a))
@@ -710,9 +846,11 @@ def pozisyonlari_yonet():
             if d.empty:
                 continue
             cikis, neden = None, None
+            stop_ilk = t.setdefault("stop_ilk", t["stop"])
+            stop_cur = stop_ilk                       # her calismada bastan hesaplanir (iz suren stop)
             for gun, (_, r) in enumerate(d.iterrows(), start=1):
-                if r["Low"] <= t["stop"]:
-                    cikis, neden = t["stop"], "STOP"
+                if r["Low"] <= stop_cur:
+                    cikis, neden = stop_cur, ("STOP" if stop_cur <= stop_ilk else "IZ SUREN STOP")
                     break
                 if r["High"] >= t["hedef"]:
                     cikis, neden = t["hedef"], "HEDEF"
@@ -720,6 +858,15 @@ def pozisyonlari_yonet():
                 if gun >= t.get("vade", VADE_GUN):
                     cikis, neden = float(r["Close"]), "SURE DOLDU"
                     break
+                # PDF: kardaysak, gunun en dusugunun altini ertesi gun icin stop yap
+                yeni_stop = yuv(float(r["Low"]), t["giris"])
+                if r["Close"] > t["giris"] and stop_cur < yeni_stop < r["Close"]:
+                    stop_cur = yeni_stop
+            if cikis is None and stop_cur > t["stop"]:
+                t["stop"] = stop_cur
+                degisti = True
+                bildir(f"{t['sembol']}: iz süren stop {f2(stop_cur)} $ seviyesine yükseldi (giriş {f2(t['giris'])} $). Stopunu buna çek.",
+                       "Iz suren stop", "default", "arrow_up")
             if cikis is None:
                 continue
             kz = t["adet"] * (cikis - t["giris"]) - 2 * KOMISYON
@@ -925,7 +1072,8 @@ def mod_kirilim():
             hacim_ok = float(son["Volume"]) >= 1.5 * float(m["Volume"].median())
             gun_hacim_yuzde = int(100 * float(m["Volume"].sum()) / max(a.get("ort_hacim", 1), 1))
             fitil = float(m["High"].max()) >= a["giris"] and fiyat < a["giris"]
-            if fiyat >= a["giris"] and hacim_ok:
+            uc_bar = bool((m["Close"].iloc[-4:-1] >= a["giris"]).all())      # PDF: ust uste 3 tamamlanmis 5 dk kapanis
+            if fiyat >= a["giris"] and hacim_ok and uc_bar:
                 if not a["kirilim_gonderildi"]:
                     a["kirilim_gonderildi"] = True
                     ekstra = ""
@@ -938,6 +1086,8 @@ def mod_kirilim():
                         ekstra = "\n🧪 Sanal işlem açıldı" + (" (KRİTİK risk etiketli, ayrı istatistik)." if a.get("risk_kritik") else ".")
                     bildir(f"🚀 KIRILIM ONAYLI · {a['sembol']}\nFiyat {f2(fiyat)} $ (alım sinyali {f2(a['giris'])} $ aşıldı), hacim günlük ortalamanın %{gun_hacim_yuzde}'i\n"
                            f"🛑 Stop {f2(a['stop'])} $  ·  ✅ Hedef {f2(a['hedef'])} ${ekstra}{risk_satiri(a)}", "KIRILIM", "urgent", "rocket")
+            elif fiyat >= a["giris"] and hacim_ok:
+                notlar.append(f"• {a['sembol']}: {f2(a['giris'])} $ aşıldı ama 3 mumluk kapanış teyidi henüz yok, bekle · şu an {f2(fiyat)} $")
             elif fitil:
                 notlar.append(f"• {a['sembol']}: {f2(a['giris'])} $ aşıldı ama seviyenin altına geri döndü (fitil), bekle · şu an {f2(fiyat)} $")
             elif fiyat >= a["giris"] * 0.99 and not a["uyari_gonderildi"]:
