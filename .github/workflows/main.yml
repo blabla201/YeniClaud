@@ -21,6 +21,9 @@ on:
       mod:
         description: 'tara, radar, kirilim veya yenile'
         default: 'tara'
+      kaynak:
+        description: 'elle veya cron (cron-job.org icin)'
+        default: 'elle'
 
 permissions:
   contents: write
@@ -48,5 +51,6 @@ jobs:
           OLAY: ${{ github.event_name }}
           ZAMAN: ${{ github.event.schedule }}
           GIRDI: ${{ github.event.inputs.mod }}
+          KAYNAK: ${{ github.event.inputs.kaynak }}
         run: python nasdaq_swing_bot.py
         # durum/ klasorunu bot kendisi kaydeder (durumu_kaydet), ayri adima gerek yok.

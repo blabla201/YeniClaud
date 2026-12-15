@@ -1236,17 +1236,22 @@ if __name__ == "__main__":
     if not NTFY_KONU:
         print("HATA: ntfy konusu bulunamadi. Repo secret'larina NTFY_KONU adiyla konu adini ekleyin.")
         sys.exit(1)
-    elle = os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch" or os.environ.get("OLAY") == "workflow_dispatch"
+    # cron-job.org gibi dis zamanlayicidan gelen cagri (kaynak=cron) zamanlanmis calisma gibi islenir:
+    # saat kontrolu yapilir, "Bot calisti" mesaji atilmaz, tara yenile'ye cevrilmez.
+    dis_zamanlayici = (os.environ.get("KAYNAK") or "").strip().lower() == "cron"
+    elle = (os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch" or os.environ.get("OLAY") == "workflow_dispatch") \
+        and not dis_zamanlayici
     if not elle and not mod_gecerli_mi(mod):
         n = et_simdi()
         print(f"Zamanlama gecikti: {mod} modu ET {n:%a %H:%M} saatinde anlamsiz, atlandi.")
-        bildir(f"⏰ GitHub zamanlaması gecikti: '{mod}' çalışması ABD saatiyle {n:%H:%M} ({os.environ.get('ZAMAN', '')} UTC planlıydı). "
+        plan = "dış zamanlayıcı" if dis_zamanlayici else f"{os.environ.get('ZAMAN', '')} UTC"
+        bildir(f"⏰ Zamanlama gecikti: '{mod}' çalışması ABD saatiyle {n:%H:%M} başladı ({plan} planlıydı). "
                "Piyasa saati dışında olduğu için atlandı; eski veriyle sinyal üretilmedi.", "Nasdaq bot atlandi", "min", "hourglass")
         sys.exit(0)
     if mod == "tara" and elle and json_oku(ADAY_DOSYA, {}).get("tarih") == simdi().strftime("%Y-%m-%d"):
         mod = "yenile"      # bugun zaten taranmis: elle calistirma = piyasayi yeniden tara, sadece yenileri goster
         print("Bugun tarama yapilmis -> yenile modu")
-    if os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch":   # sadece elle calistirmada "basladi" mesaji
+    if elle:   # sadece elle calistirmada "basladi" mesaji
         if not bildir(f"Bot calisti ({mod} modu basladi). Sonuc mesaji birkac dakika icinde gelir.", "Nasdaq bot", "low", "robot"):
             print("HATA: ntfy'a mesaj gonderilemedi (konu adi veya baglanti).")
             sys.exit(1)
