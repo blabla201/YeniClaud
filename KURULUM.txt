@@ -9,6 +9,9 @@ KURULUM
 4) Actions > Nasdaq Bot > Run workflow (mod: tara)
    Birkac saniye icinde ntfy'a 'Bot calisti' mesaji gelir.
 
+Ani yukselis modu: sanal islem hedef/stop gelmezse ertesi islem gunu
+kapanisinda kapanir (VADE_GUN = 1).
+
 Not: GitHub zamanlanmis calismalari saatlerce geciktirebilir. Bot, gec baslayan
 calismayi ABD saatine gore kontrol eder; piyasa disindaysa eski veriyle sinyal
 uretmez, ntfy'a sessiz bir "atlandi" notu gonderir.

@@ -1,9 +1,11 @@
 """
-Nasdaq 3 gunluk swing bot (YENI DOSYA - mevcut dosyalara dokunmaz)
+Nasdaq ANI YUKSELIS (patlama) botu - kisa vade: islem en gec ertesi gun kapanisinda kapanir
 
 Modlar:
-  python nasdaq_swing_bot.py tara     -> TR 16:00: aday tarama + ozet bildirimi (aday olmasa da mesaj atar)
-  python nasdaq_swing_bot.py kirilim  -> TR 18:00: kirilim oncesi uyari / onayli kirilim + sanal islem
+  python nasdaq_swing_bot.py tara     -> TR 16:00: patlama adaylari (sikisma + hacim uyanisi + zirveye yakinlik)
+  python nasdaq_swing_bot.py radar    -> TR 16:15: premarket'te sert yukselen hisseler
+  python nasdaq_swing_bot.py yenile   -> gun icinde: piyasayi yeniden tarar, sadece yeni adaylar + kirilim kontrolu
+  python nasdaq_swing_bot.py kirilim  -> seans icinde: kirilima yakin / onayli kirilim + sanal islem
 
 Bildirim: ntfy (NTFY_KONU ortam degiskeni / GitHub secret)
 Veri: yfinance (ucretsiz, gecikmeli olabilir). Yatirim tavsiyesi degildir.
@@ -30,7 +32,7 @@ FIYAT_MIN, FIYAT_MAX = 0.30, 5.00
 MIN_ORT_HACIM = 400_000                                # 20 gunluk ortalama adet
 MAX_ADAY = 5
 MAX_ACIK = 5                                           # sanal acik islem siniri
-VADE_GUN = 3                                           # 3 islem gunu sonra cik
+VADE_GUN = 1                                           # ani yukselis: hedef/stop gelmezse ertesi islem gunu kapanisinda cik
 ATR_MIN_YUZDE = 6.0                                     # gunluk ortalama oynaklik (ATR/fiyat) en az %6: hareketsiz hisseleri ele
 RVOL_MIN = 1.5                                          # son gun hacmi 20g ortalamanin en az 1,5 kati: ilgi artmali
 BAYAT_GUN, BAYAT_MAX = 7, 2                             # son 7 gunde 2 kez gosterilip kirmayan aday tekrar gosterilmez
@@ -45,7 +47,7 @@ RADAR_MIN_GAP = 15.0                                    # premarket en az %15 yu
 RADAR_MIN_PM_HACIM = 300_000                            # premarket adet
 RADAR_MIN_PM_DOLAR = 150_000                            # premarket dolar hacmi
 RADAR_MIN_ORT_HACIM = 50_000                            # 5 gunluk ort. adet (radar icin daha dusuk)
-RADAR_VADE_GUN = 2                                      # gap hisseleri hizli solar, 2 gun
+RADAR_VADE_GUN = 1                                      # gap hisseleri hizli solar, ertesi gun cik
 MAX_RADAR = 6
 SIKISMA_PERSENTIL = 0.35                               # PATLAMA: Bollinger bant genisligi son 60 gunun en dar %35'inde olmali (sikisma = enerji birikimi)
 MIN_TEYIT = 3                                          # 9 gercek teyitten (MACD x2, RSI, 5/22, hacim yonu, Bollinger, 200g, kapanis, hacim kurumasi) en az 3'u
