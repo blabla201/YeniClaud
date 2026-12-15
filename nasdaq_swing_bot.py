@@ -1099,7 +1099,7 @@ def mod_kirilim():
         try:
             dd = durd.get(a["sembol"].upper())
             if dd and dd["devam"]:
-                notlar.append(f"• {a['sembol']}: 🚨 işlem durdurulmuş ({dd['kod']}: {HALT_KODLARI.get(dd['kod'], dd['kod'])}), kontrol atlandı")
+                notlar.append(f"📌 {a['sembol']}\n🚨 Durum: işlem durdurulmuş ({HALT_KODLARI.get(dd['kod'], dd['kod'])})")
                 continue
             m = yf.Ticker(a["sembol"]).history(period="1d", interval="5m", prepost=False)
             if len(m) < 3 and alpaca_var():
@@ -1107,7 +1107,7 @@ def mod_kirilim():
                 if m2 is not None and len(m2) >= 3:
                     m = m2
             if len(m) < 3:
-                notlar.append(f"• {a['sembol']}: gün içi veri yok")
+                notlar.append(f"📌 {a['sembol']}\n⚪ Durum: gün içi veri yok")
                 continue
             son = m.iloc[-2]                       # tamamlanmis son 5 dk mum
             fiyat = float(son["Close"])
@@ -1133,10 +1133,19 @@ def mod_kirilim():
                                       f"🔊 Günlük hacim: ortalamanın %{gun_hacim_yuzde}'i",
                                       f"🛑 Stop: {f2(a['stop'])} $"] + kademe_satirlari(a))
                            + ekstra + risk_satiri(a), "KIRILIM", "urgent", "rocket")
-            elif fiyat >= a["giris"] and hacim_ok:
-                notlar.append(f"• {a['sembol']}: {f2(a['giris'])} $ aşıldı ama 3 mumluk kapanış teyidi henüz yok, bekle · şu an {f2(fiyat)} $")
+            elif fiyat >= a["giris"]:
+                fark = (fiyat / a["giris"] - 1) * 100
+                if fark > 5:
+                    durum = "🏃 Durum: girişin çok üstünde, kovalama"
+                elif not hacim_ok:
+                    durum = "🟡 Durum: giriş aşıldı, hacim zayıf, bekle"
+                else:
+                    durum = "🟡 Durum: giriş aşıldı, 3 mum teyidi bekleniyor"
+                notlar.append("\n".join([f"📌 {a['sembol']}", f"💲 Fiyat: {f2(fiyat)} $",
+                                          f"🎯 Giriş: {f2(a['giris'])} $", f"📏 Girişin üstünde: %{fark:.1f}", durum]))
             elif fitil:
-                notlar.append(f"• {a['sembol']}: {f2(a['giris'])} $ aşıldı ama seviyenin altına geri döndü (fitil), bekle · şu an {f2(fiyat)} $")
+                notlar.append("\n".join([f"📌 {a['sembol']}", f"💲 Fiyat: {f2(fiyat)} $",
+                                          f"🎯 Giriş: {f2(a['giris'])} $", "🔻 Durum: fitil kırılımı, seviyenin altına döndü"]))
             elif fiyat >= a["giris"] * 0.99 and not a["uyari_gonderildi"]:
                 a["uyari_gonderildi"] = True
                 bildir("\n".join([f"⏳ KIRILIMA YAKIN: {a['sembol']}",
@@ -1146,13 +1155,14 @@ def mod_kirilim():
                                   "👉 Hacimli kapanış bekle"]),
                        "Kirilim yaklasiyor", "high", "warning")
             else:
-                notlar.append(f"• {a['sembol']}: {f2(fiyat)} $ → alım sinyali {f2(a['giris'])} $ (%{(a['giris'] / fiyat - 1) * 100:.1f} uzakta)")
+                notlar.append("\n".join([f"📌 {a['sembol']}", f"💲 Fiyat: {f2(fiyat)} $",
+                                          f"🎯 Giriş: {f2(a['giris'])} $", f"📏 Girişe uzaklık: %{(a['giris'] / fiyat - 1) * 100:.1f}"]))
         except Exception as e:
-            notlar.append(f"• {a['sembol']}: hata {e}")
+            notlar.append(f"📌 {a['sembol']}\n❌ Hata: {e}")
     json_yaz(ADAY_DOSYA, {"tarih": bugun, "adaylar": adaylar})
     json_yaz(ISLEM_DOSYA, islemler)
     if notlar:
-        bildir("👀 KIRILIM KONTROLÜ · " + tr_zaman() + "\n" + "\n".join(notlar) + ozet_satiri(islemler) + FOOTER, "Nasdaq kirilim kontrol")
+        bildir("👀 KIRILIM KONTROLÜ · " + tr_zaman() + "\n\n" + "\n━━━━━━━━━━\n".join(notlar) + ozet_satiri(islemler) + FOOTER, "Nasdaq kirilim kontrol")
 
 
 def durumu_kaydet():
