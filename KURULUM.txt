@@ -1,0 +1,13 @@
+NASDAQ BOT - DUZENLI MESAJ (HER SATIRDA 1 BILGI)
+
+1) nasdaq_swing_bot.py dosyasini repoya ayni adla yukle (ustune yazar) > Commit.
+2) requirements.txt ve main.yml'e dokunma.
+
+Mesaj duzeni (her satirda tek bilgi):
+Fiyat / Kirilim / Giris / Girise uzaklik / Stop /
+1. kademe / 2. kademe / Hedef / Tahmini son cikis / 1. kademede stop /
+Adet / Hedefte kazanc / Stopta kayip / Sikisma / Hacim / Oynaklik / 20 gun / Teyit ...
+Adaylar arasinda ayirici cizgi var. KIRILIM ONAYLI ve KIRILIMA YAKIN mesajlari da ayni duzende.
+
+Patlama kriterleri ve kademeler onceki surumdeki gibi devam ediyor.
+Yatirim tavsiyesi degildir.
