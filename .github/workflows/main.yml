@@ -1,1 +1,52 @@
-{"name":"Nasdaq Bot","on":{"schedule":[{"cron":"0 13 * * 1-5"},{"cron":"15 13 * * 1-5"},{"cron":"45 14 * * 1-5"},{"cron":"0 15 * * 1-5"}],"workflow_dispatch":{"inputs":{"mod":{"description":"tara, radar veya kirilim","default":"tara"}}}},"permissions":{"contents":"write"},"concurrency":{"group":"nasdaq-bot","cancel-in-progress":false},"jobs":{"calistir":{"runs-on":"ubuntu-latest","timeout-minutes":30,"steps":[{"uses":"actions/checkout@v4"},{"uses":"actions/setup-python@v5","with":{"python-version":"3.11"}},{"run":"pip install yfinance pandas numpy requests"},{"name":"Calistir","env":{"ALPACA_KEY":"${{ secrets.ALPACA_KEY }}","ALPACA_SECRET":"${{ secrets.ALPACA_SECRET }}","OLAY":"${{ github.event_name }}","ZAMAN":"${{ github.event.schedule }}","GIRDI":"${{ github.event.inputs.mod }}"},"run":"python nasdaq_swing_bot.py"},{"name":"Kaydet","if":"always()","run":"git config user.name bot; git config user.email bot@users.noreply.github.com; git add durum/ || true; git diff --cached --quiet || (git commit -m durum && git push)"}]}}}
+name: Nasdaq Bot
+
+# Saatler UTC'dir ve nasdaq_swing_bot.py icindeki ZAMAN_MOD ile ayni olmalidir.
+# GitHub zamanlanmis calismalari saatlerce geciktirebilir; bot gec baslayan
+# calismayi ABD saatine gore kontrol eder ve piyasa disindaysa atlar.
+# Dakikalar bilerek :00/:30 degil (GitHub en cok bu dakikalarda geciktiriyor).
+on:
+  schedule:
+    - cron: '57 12 * * 1-5'   # tara    (TR 15:57)
+    - cron: '13 13 * * 1-5'   # radar   (TR 16:13)
+    - cron: '47 14 * * 1-5'   # kirilim (TR 17:47)
+    - cron: '3 15 * * 1-5'    # kirilim (TR 18:03)
+    - cron: '43 15 * * 1-5'   # kirilim (TR 18:43)
+    - cron: '33 16 * * 1-5'   # yenile  (TR 19:33)
+    - cron: '3 17 * * 1-5'    # kirilim (TR 20:03)
+    - cron: '33 18 * * 1-5'   # yenile  (TR 21:33)
+    - cron: '27 19 * * 1-5'   # kirilim (TR 22:27)
+    - cron: '27 20 * * 1-5'   # kirilim (TR 23:27)
+  workflow_dispatch:
+    inputs:
+      mod:
+        description: 'tara, radar, kirilim veya yenile'
+        default: 'tara'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nasdaq-bot
+  cancel-in-progress: false
+
+jobs:
+  calistir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Paketleri kur
+        run: pip install -U yfinance pandas numpy requests
+      - name: Calistir
+        env:
+          NTFY_KONU: ${{ secrets.NTFY_KONU }}
+          ALPACA_KEY: ${{ secrets.ALPACA_KEY }}
+          ALPACA_SECRET: ${{ secrets.ALPACA_SECRET }}
+          OLAY: ${{ github.event_name }}
+          ZAMAN: ${{ github.event.schedule }}
+          GIRDI: ${{ github.event.inputs.mod }}
+        run: python nasdaq_swing_bot.py
+        # durum/ klasorunu bot kendisi kaydeder (durumu_kaydet), ayri adima gerek yok.
