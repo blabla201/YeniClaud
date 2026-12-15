@@ -1,4 +1,52 @@
 {
   "tarih": "2026-12-15",
-  "adaylar": []
+  "adaylar": [
+    {
+      "sembol": "PPCB",
+      "tur": "radar",
+      "fiyat": 2.85,
+      "giris": 3.14,
+      "stop": 2.89,
+      "hedef": 3.64,
+      "adet": 31,
+      "gap": 52.5,
+      "pm_hacim": 7163976,
+      "pm_dolar": 20417331,
+      "xhacim": 68.8,
+      "net_odul": 12.5,
+      "net_risk": 10.75,
+      "ort_hacim": 104140,
+      "uyari_gonderildi": false,
+      "kirilim_gonderildi": false,
+      "risk_kritik": [],
+      "risk_uyari": [
+        "210 gün önce 1:25 reverse split (Nasdaq: sonrasında tolerans yok)",
+        "49 gün önce 1:10 reverse split (Nasdaq: sonrasında tolerans yok)"
+      ],
+      "ay": 0,
+      "haber": "Propanc Biopharma Reports PRP Preclinical Pancreatic Cancer Data Showing Over 90% Tumor Growth Inhibition"
+    },
+    {
+      "sembol": "SPWH",
+      "tur": "radar",
+      "fiyat": 2.78,
+      "giris": 2.87,
+      "stop": 2.71,
+      "hedef": 3.19,
+      "adet": 34,
+      "gap": 100.0,
+      "pm_hacim": 944711,
+      "pm_dolar": 2626296,
+      "xhacim": 0.6,
+      "net_odul": 7.88,
+      "net_risk": 8.44,
+      "ort_hacim": 1496780,
+      "uyari_gonderildi": false,
+      "kirilim_gonderildi": false,
+      "risk_kritik": [],
+      "risk_uyari": [],
+      "ay": 19,
+      "haber": "Sportsman’s Warehouse shares rocket on buyout deal from Bass Pro Shops parent"
+    }
+  ]
 }
