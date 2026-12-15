@@ -16,7 +16,7 @@
       "net_odul": 12.5,
       "net_risk": 10.75,
       "ort_hacim": 104140,
-      "uyari_gonderildi": false,
+      "uyari_gonderildi": true,
       "kirilim_gonderildi": false,
       "risk_kritik": [],
       "risk_uyari": [
