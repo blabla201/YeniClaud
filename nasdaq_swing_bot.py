@@ -32,7 +32,7 @@ MAX_ADAY = 5
 MAX_ACIK = 5                                           # sanal acik islem siniri
 VADE_GUN = 3                                           # 3 islem gunu sonra cik
 ATR_MIN_YUZDE = 6.0                                     # gunluk ortalama oynaklik (ATR/fiyat) en az %6: hareketsiz hisseleri ele
-RVOL_MIN = 1.5                                          # son gun hacmi 20g ortalamanin en az 1,3 kati: ilgi artmali
+RVOL_MIN = 1.5                                          # son gun hacmi 20g ortalamanin en az 1,5 kati: ilgi artmali
 BAYAT_GUN, BAYAT_MAX = 7, 2                             # son 7 gunde 2 kez gosterilip kirmayan aday tekrar gosterilmez
 YAKINLIK = 0.03                                        # 20g zirveye en fazla %3 uzaklik
 MIN_NET_RR = 0.6                                       # komisyon (3$ gidis-donus) dusuldukten sonra min net odul/risk
@@ -48,51 +48,32 @@ RADAR_MIN_ORT_HACIM = 50_000                            # 5 gunluk ort. adet (ra
 RADAR_VADE_GUN = 2                                      # gap hisseleri hizli solar, 2 gun
 MAX_RADAR = 6
 SIKISMA_PERSENTIL = 0.35                               # PATLAMA: Bollinger bant genisligi son 60 gunun en dar %35'inde olmali (sikisma = enerji birikimi)
-MIN_TEYIT = 3                                          # PDF: RSI, MACD, Bollinger, ortalama, hacim teyitlerinden en az 4'u (7 uzerinden)
-RSI_ASIRI = 80                                         # PDF: 70 ustu asiri alim; 75 ustunu ele
+MIN_TEYIT = 3                                          # 9 gercek teyitten (MACD x2, RSI, 5/22, hacim yonu, Bollinger, 200g, kapanis, hacim kurumasi) en az 3'u
+RSI_ASIRI = 80                                         # RSI 80 ustu adaylar elenir
 HEDEF_R = 3                                            # hedef = giris + 3 x risk (komisyon yuzunden 2R yetmiyor)
-YENILE_ZAMANLARI = {"30 16 * * 1-5", "30 18 * * 1-5"}      # TR 19:30 ve 21:30: piyasayi yeniden tara + kirilim kontrol
 DURUM_DIR = "durum"
 ADAY_DOSYA = os.path.join(DURUM_DIR, "adaylar.json")
 ISLEM_DOSYA = os.path.join(DURUM_DIR, "sanal_islemler.json")
 GECMIS_DOSYA = os.path.join(DURUM_DIR, "gecmis.json")
 TR = ZoneInfo("Europe/Istanbul")
+ET = ZoneInfo("America/New_York")
+# Zamanlanmis calismalar (UTC cron -> mod). .github/workflows/main.yml ile AYNI olmali.
+ZAMAN_MOD = {
+    "57 12 * * 1-5": "tara",
+    "13 13 * * 1-5": "radar",
+    "47 14 * * 1-5": "kirilim", "3 15 * * 1-5": "kirilim", "43 15 * * 1-5": "kirilim",
+    "33 16 * * 1-5": "yenile", "3 17 * * 1-5": "kirilim", "33 18 * * 1-5": "yenile",
+    "27 19 * * 1-5": "kirilim", "27 20 * * 1-5": "kirilim",
+}
 # -----------------------------------------
 
 
 def konu_bul():
-    """ntfy konusunu otomatik bulur: 1) NTFY_KONU 2) secret adlarindan 3) repodaki dosyalardan."""
+    """ntfy konusu: once NTFY_KONU (GitHub secret), yoksa gomulu konu."""
     k = (os.environ.get("NTFY_KONU") or "").strip()
     if k and "BURAYA" not in k:
         return k, "ortam degiskeni"
-    return "nasdaq-claud-8axkh9njyd", "gomulu"
-    try:
-        gizli = json.loads(os.environ.get("ALL_SECRETS") or "{}")
-        for ad, deger in gizli.items():
-            if re.search(r"ntfy|topic|konu|kanal|channel", ad, re.I) and deger:
-                d = str(deger).strip().rstrip("/").split("/")[-1]
-                if re.fullmatch(r"[A-Za-z0-9_\-]{3,}", d):
-                    return d, f"secret:{ad}"
-    except Exception:
-        pass
-    desenler = [r"ntfy\.sh/([A-Za-z0-9_\-]{6,})", r"[\"'](nasdaq-claud-[A-Za-z0-9_\-]+)[\"']"]
-    uzantilar = (".py", ".yml", ".yaml", ".txt", ".md", ".json", ".toml", ".cfg", ".env")
-    for desen in desenler:
-        for kok, dizinler, dosyalar in os.walk("."):
-            dizinler[:] = [x for x in dizinler if x not in (".git", "durum", "node_modules")]
-            for f in dosyalar:
-                if f == "nasdaq_swing_bot.py" or not f.endswith(uzantilar):
-                    continue
-                try:
-                    yol = os.path.join(kok, f)
-                    if os.path.getsize(yol) > 300_000:
-                        continue
-                    m = re.search(desen, open(yol, encoding="utf-8", errors="ignore").read())
-                    if m:
-                        return m.group(1), f"dosya:{yol}"
-                except Exception:
-                    pass
-    return None, "bulunamadi"
+    return "nasdaq-claud-8axkh9njyd", "gomulu (repo herkese acik: NTFY_KONU secret'i onerilir)"
 
 
 NTFY_KONU, KONU_KAYNAK = konu_bul()
@@ -107,6 +88,53 @@ def yuv(x, ref=None):
 
 def simdi():
     return datetime.now(TR)
+
+
+def et_simdi():
+    return datetime.now(ET)
+
+
+def _dakika(n):
+    return n.hour * 60 + n.minute
+
+
+def seans_acik(n=None):
+    """ABD normal seansi (09:30-16:00 ET, hafta ici). Resmi tatiller kontrol edilmez."""
+    n = n or et_simdi()
+    return n.weekday() < 5 and 570 <= _dakika(n) < 960
+
+
+def premarket_mi(n=None):
+    n = n or et_simdi()
+    return n.weekday() < 5 and 240 <= _dakika(n) < 570
+
+
+def mod_gecerli_mi(mod, n=None):
+    """GitHub zamanlamasi saatlerce gecikebiliyor. Mod, su anki ABD saatine uygun mu?"""
+    n = n or et_simdi()
+    if mod == "radar":
+        return premarket_mi(n)
+    if mod in ("kirilim", "yenile"):
+        return seans_acik(n)
+    if mod == "tara":
+        return n.weekday() < 5 and _dakika(n) < 960
+    return True
+
+
+def bugune_ait(m):
+    """Gun ici barlardan sadece bugunun (ET) barlarini birakir. Seans oncesi Yahoo dunun barlarini dondurur."""
+    if m is None or len(m) == 0:
+        return m
+    idx = m.index.tz_convert(ET) if m.index.tz is not None else m.index
+    return m[idx.strftime("%Y-%m-%d") == et_simdi().strftime("%Y-%m-%d")]
+
+
+def tamamlanmis_gunler(df):
+    """Seans bitmeden calisildiysa bugunun yarim gunluk mumunu atar (hacim/kapanis yaniltir)."""
+    n = et_simdi()
+    if n.weekday() < 5 and _dakika(n) < 960:
+        return df[df.index.strftime("%Y-%m-%d") < n.strftime("%Y-%m-%d")]
+    return df
 
 
 def bildir(mesaj, baslik="Nasdaq Bot", oncelik="default", etiket="chart_with_upwards_trend"):
@@ -304,8 +332,6 @@ def analiz_hisse(sembol, df):
         ("yükselişte hacim fazla", yuk_hacim > dus_hacim),
         ("Bollinger orta bant üstü", bo.iloc[-1] < fiyat <= bu.iloc[-1]),
         ("200g ort. üstü", (not np.isnan(sma200)) and fiyat > sma200),
-        (f"Bollinger sıkışması (%{bw_pers * 100:.0f})", True),
-        (f"hacim uyanışı x{rvol:.1f}", True),
         ("kapanış günün üst yarısında", (float(df["High"].iloc[-1]) > float(df["Low"].iloc[-1]))
          and (fiyat - float(df["Low"].iloc[-1])) / (float(df["High"].iloc[-1]) - float(df["Low"].iloc[-1])) >= 0.5),
         ("önceki günlerde hacim kurumuş", float(df["Volume"].iloc[-6:-1].mean()) < ort_hacim),
@@ -550,6 +576,8 @@ def risk_bayraklari(sembol, fiyat, durdurmalar):
         info = t.info or {}
     except Exception:
         t, info = None, {}
+    if not info.get("country") and not info.get("marketCap"):
+        uyari.append("şirket bilgisi alınamadı (Yahoo): float/piyasa değeri/ülke kontrolü yapılamadı")
     ulke = info.get("country")
     if ulke in RISK_ULKELER:
         uyari.append(f"{RISK_ULKELER[ulke]} merkezli (SEC/Nasdaq manipülasyon taramasının odağı)")
@@ -890,12 +918,17 @@ def pozisyonlari_yonet():
             cikis, neden = None, None
             stop_ilk = t.setdefault("stop_ilk", t["stop"])
             stop_cur = stop_ilk                       # her calismada bastan hesaplanir (iz suren stop)
-            for gun, (_, r) in enumerate(d.iterrows(), start=1):
-                if r["Low"] <= stop_cur:
-                    cikis, neden = stop_cur, ("STOP" if stop_cur <= stop_ilk else "IZ SUREN STOP")
+            bugun_et, n_et = et_simdi().date(), et_simdi()
+            for gun, (ts, r) in enumerate(d.iterrows(), start=1):
+                acilis = float(r["Open"])
+                if r["Low"] <= stop_cur:      # acilis stopun altinda (gap) ise stoptan degil acilistan cikilir
+                    cikis, neden = min(acilis, stop_cur), ("STOP" if stop_cur <= stop_ilk else "IZ SUREN STOP")
                     break
                 if r["High"] >= t["hedef"]:
-                    cikis, neden = t["hedef"], "HEDEF"
+                    cikis, neden = max(acilis, t["hedef"]), "HEDEF"
+                    break
+                tamam = ts.date() < bugun_et or _dakika(n_et) >= 960
+                if not tamam:                 # bugunun mumu henuz kapanmadi: sure/iz suren stop icin bekle
                     break
                 if gun >= t.get("vade", VADE_GUN):
                     cikis, neden = float(r["Close"]), "SURE DOLDU"
@@ -912,9 +945,9 @@ def pozisyonlari_yonet():
             if cikis is None:
                 continue
             kz = t["adet"] * (cikis - t["giris"]) - 2 * KOMISYON
-            t.update({"durum": "kapali", "cikis": round(float(cikis), 2), "kz": round(kz, 2), "neden": neden})
+            t.update({"durum": "kapali", "cikis": yuv(float(cikis), t["giris"]), "kz": round(kz, 2), "neden": neden})
             degisti = True
-            bildir(f"{t['sembol']} {neden}: giris {t['giris']} -> cikis {round(float(cikis),2)} | net {kz:+.2f}$ (komisyon dahil)",
+            bildir(f"{t['sembol']} {neden}: giris {f2(t['giris'])} -> cikis {f2(cikis)} | net {kz:+.2f}$ (komisyon dahil)",
                    "Sanal islem kapandi", "high", "white_check_mark" if kz > 0 else "x")
         except Exception as e:
             print("pozisyon hatasi", t.get("sembol"), e)
@@ -989,6 +1022,7 @@ def mod_tara():
     islemler = pozisyonlari_yonet()
     semboller = nasdaq_sembolleri()
     veri, on_eleme = toplu_gunluk(semboller)
+    veri = {s: x for s, x in ((s, tamamlanmis_gunler(x)) for s, x in veri.items()) if len(x)}
     if not veri:
         bildir("Veri alinamadi (Yahoo engeli veya hata olabilir). Bugun tarama yapilamadi, birazdan elle tekrar calistir." + ozet_satiri(islemler),
                "Nasdaq tarama HATA", "high", "warning")
@@ -1101,12 +1135,12 @@ def mod_kirilim():
             if dd and dd["devam"]:
                 notlar.append(f"📌 {a['sembol']}\n🚨 Durum: işlem durdurulmuş ({HALT_KODLARI.get(dd['kod'], dd['kod'])})")
                 continue
-            m = yf.Ticker(a["sembol"]).history(period="1d", interval="5m", prepost=False)
-            if len(m) < 3 and alpaca_var():
-                m2 = alpaca_gunici(a["sembol"])
-                if m2 is not None and len(m2) >= 3:
+            m = bugune_ait(yf.Ticker(a["sembol"]).history(period="1d", interval="5m", prepost=False))
+            if len(m) < 4 and alpaca_var():
+                m2 = bugune_ait(alpaca_gunici(a["sembol"]))
+                if m2 is not None and len(m2) >= 4:
                     m = m2
-            if len(m) < 3:
+            if len(m) < 4:
                 notlar.append(f"📌 {a['sembol']}\n⚪ Durum: gün içi veri yok")
                 continue
             son = m.iloc[-2]                       # tamamlanmis son 5 dk mum
@@ -1115,7 +1149,8 @@ def mod_kirilim():
             gun_hacim_yuzde = int(100 * float(m["Volume"].sum()) / max(a.get("ort_hacim", 1), 1))
             fitil = float(m["High"].max()) >= a["giris"] and fiyat < a["giris"]
             uc_bar = bool((m["Close"].iloc[-4:-1] >= a["giris"]).all())      # PDF: ust uste 3 tamamlanmis 5 dk kapanis
-            if fiyat >= a["giris"] and hacim_ok and uc_bar:
+            fark = (fiyat / a["giris"] - 1) * 100
+            if fiyat >= a["giris"] and hacim_ok and uc_bar and fark <= 5:
                 if not a["kirilim_gonderildi"]:
                     a["kirilim_gonderildi"] = True
                     ekstra = ""
@@ -1134,7 +1169,6 @@ def mod_kirilim():
                                       f"🛑 Stop: {f2(a['stop'])} $"] + kademe_satirlari(a))
                            + ekstra + risk_satiri(a), "KIRILIM", "urgent", "rocket")
             elif fiyat >= a["giris"]:
-                fark = (fiyat / a["giris"] - 1) * 100
                 if fark > 5:
                     durum = "🏃 Durum: girişin çok üstünde, kovalama"
                 elif not hacim_ok:
@@ -1195,18 +1229,18 @@ if __name__ == "__main__":
         mod = sys.argv[1]
     elif os.environ.get("OLAY") == "workflow_dispatch":
         mod = (os.environ.get("GIRDI") or "").strip() or "tara"
-    elif os.environ.get("ZAMAN") == "15 13 * * 1-5":
-        mod = "radar"
-    elif os.environ.get("ZAMAN") == "0 13 * * 1-5":
-        mod = "tara"
-    elif os.environ.get("ZAMAN") in YENILE_ZAMANLARI:
-        mod = "yenile"
     else:
-        mod = "kirilim"
+        mod = ZAMAN_MOD.get(os.environ.get("ZAMAN", ""), "kirilim")
     if not NTFY_KONU:
         print("HATA: ntfy konusu bulunamadi. Repo secret'larina NTFY_KONU adiyla konu adini ekleyin.")
         sys.exit(1)
     elle = os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch" or os.environ.get("OLAY") == "workflow_dispatch"
+    if not elle and not mod_gecerli_mi(mod):
+        n = et_simdi()
+        print(f"Zamanlama gecikti: {mod} modu ET {n:%a %H:%M} saatinde anlamsiz, atlandi.")
+        bildir(f"⏰ GitHub zamanlaması gecikti: '{mod}' çalışması ABD saatiyle {n:%H:%M} ({os.environ.get('ZAMAN', '')} UTC planlıydı). "
+               "Piyasa saati dışında olduğu için atlandı; eski veriyle sinyal üretilmedi.", "Nasdaq bot atlandi", "min", "hourglass")
+        sys.exit(0)
     if mod == "tara" and elle and json_oku(ADAY_DOSYA, {}).get("tarih") == simdi().strftime("%Y-%m-%d"):
         mod = "yenile"      # bugun zaten taranmis: elle calistirma = piyasayi yeniden tara, sadece yenileri goster
         print("Bugun tarama yapilmis -> yenile modu")

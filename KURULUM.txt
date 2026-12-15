@@ -1,13 +1,14 @@
-NASDAQ BOT - DUZENLI MESAJ (HER SATIRDA 1 BILGI)
+KURULUM
 
-1) nasdaq_swing_bot.py dosyasini repoya ayni adla yukle (ustune yazar) > Commit.
-2) requirements.txt ve main.yml'e dokunma.
+1) nasdaq_swing_bot.py ana klasorde olmali.
+2) Calisan zamanlama dosyasi: .github/workflows/main.yml
+   (Saatler UTC. Saat degistirirsen nasdaq_swing_bot.py icindeki ZAMAN_MOD'u da ayni yap.)
+3) Onerilen: Settings > Secrets and variables > Actions > New repository secret
+   Ad: NTFY_KONU   Deger: tahmin edilemeyecek yeni bir ntfy konu adi
+   (Repo herkese acik; koddaki gomulu konu adini herkes gorebilir.)
+4) Actions > Nasdaq Bot > Run workflow (mod: tara)
+   Birkac saniye icinde ntfy'a 'Bot calisti' mesaji gelir.
 
-Mesaj duzeni (her satirda tek bilgi):
-Fiyat / Kirilim / Giris / Girise uzaklik / Stop /
-1. kademe / 2. kademe / Hedef / Tahmini son cikis / 1. kademede stop /
-Adet / Hedefte kazanc / Stopta kayip / Sikisma / Hacim / Oynaklik / 20 gun / Teyit ...
-Adaylar arasinda ayirici cizgi var. KIRILIM ONAYLI ve KIRILIMA YAKIN mesajlari da ayni duzende.
-
-Patlama kriterleri ve kademeler onceki surumdeki gibi devam ediyor.
-Yatirim tavsiyesi degildir.
+Not: GitHub zamanlanmis calismalari saatlerce geciktirebilir. Bot, gec baslayan
+calismayi ABD saatine gore kontrol eder; piyasa disindaysa eski veriyle sinyal
+uretmez, ntfy'a sessiz bir "atlandi" notu gonderir.
