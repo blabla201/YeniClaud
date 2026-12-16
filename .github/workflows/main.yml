@@ -24,7 +24,7 @@ on:
   workflow_dispatch:
     inputs:
       mod:
-        description: 'tara, radar, kirilim, yenile, momentum, erken veya erken_sina'
+        description: 'tara, radar, kirilim, yenile, momentum, erken, erken_sina, canli veya canli_test'
         default: 'tara'
       kaynak:
         description: 'elle veya cron (cron-job.org icin)'
@@ -34,20 +34,21 @@ permissions:
   contents: write
 
 concurrency:
-  group: nasdaq-bot
+  # canli mod saatlerce surer; diger modlari bekletmesin diye ayri grupta
+  group: nasdaq-bot-${{ startsWith(github.event.inputs.mod, 'canli') && 'canli' || 'diger' }}
   cancel-in-progress: false
 
 jobs:
   calistir:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: ${{ startsWith(github.event.inputs.mod, 'canli') && 355 || 30 }}
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
         with:
           python-version: '3.11'
       - name: Paketleri kur
-        run: pip install -U yfinance pandas numpy requests
+        run: pip install -U yfinance pandas numpy requests websockets
       - name: Calistir
         env:
           NTFY_KONU: ${{ secrets.NTFY_KONU }}
