@@ -20,6 +20,7 @@ Saatler (New York): 08:00 tara, 09:05 radar, 09:50 / 10:15 / 10:45 / 12:00 / 14:
 11:30 / 13:30 yenile.
 Momentum (gun ici sert yukselenler, Nasdaq + NYSE): 10:00 / 10:45 / 11:45 / 13:00 / 14:15 (govdede mod: momentum).
 Erken momentum (yukselmeye yeni baslayanlar): 09:45-15:45 arasi 15 dakikada bir (govdede mod: erken).
+Canli mod (anlik akis): 08:00 ve 13:50 (govdede mod: canli). Her biri saatlerce acik kalir.
 Token: GitHub fine-grained, sadece YeniClaud, Actions: Read and write.
 
 MOMENTUM MODU
@@ -27,6 +28,18 @@ Seans icinde bugun %20+ yukselen, hacmi normalin 5 katini asan, en az 300 bin $ 
 0,30-10 $ arasi hisseleri bulur (Nasdaq + NYSE + NYSE American). Sadece o gun ilk kez
 bulunanlari bildirir; yeni hisse yoksa mesaj atmaz. Bulunanlari kirilim kontrolu de izler
 (giris = gun ici zirvenin %0,5 ustu). Bu hisseler cogu zaman zirveden hizla geri verir.
+
+CANLI MOD (Alpaca anlik akis)
+Alpaca'nin ucretsiz anlik akisini (IEX 1 dakikalik barlar + haber akisi) dinler. Tek bir GitHub
+isi olarak 5 saat 45 dakikaya kadar acik kalir (en gec 16:00 New York'ta durur). Iki durumda
+aninda bildirim atar:
+  ⚡ Gun ici zirveyi kirma: bugun %3-25 yukarida, son 1 dk hacmi son 10 dakikanin dakika
+     ortalamasinin 5 kati, yesil mum ve fiyat gun ici zirvenin ustunde.
+  📰 Haber: haber geldigi anda hisse %2-25 yukarida.
+Ayni hisse icin 30 dakikada en fazla bir bildirim. Gun sonunda sinyallerin sonucunu
+ozetler ve durum/canli.json'a yazar. Gerekli secret'lar: ALPACA_KEY, ALPACA_SECRET.
+Not: Ucretsiz IEX verisi tum piyasa hacminin kucuk bir kismidir; ince hisselerde bar gelmeyebilir.
+"canli_test" modu 30 dakika calisir, bildirim atmaz (sadece kayit).
 
 ERKEN MOMENTUM MODU
 Bugun sadece %5-20 yukselmis (henuz cok degil), son 15 dakikada hacmi gunun onceki
