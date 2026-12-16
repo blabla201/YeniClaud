@@ -970,37 +970,39 @@ def gun_ici_barlar(semboller, bugun_et):
     return sonuc
 
 
-def erken_degerlendir(x, g, an):
+def erken_degerlendir(x, g, an, neden=False):
     """Hareketin basini arar. x: bugunun 5 dk barlari, g: gunluk ozet, an: degerlendirme ani (ET).
-    Sadece 'an'dan once kapanmis barlar kullanilir (sinamada gelecege bakmaz). Uyarsa olcumler, yoksa None."""
+    Sadece 'an'dan once kapanmis barlar kullanilir (sinamada gelecege bakmaz). Uyarsa olcumler, yoksa None
+    (neden=True ise uymayan kuralin adi)."""
+    red = (lambda m: m) if neden else (lambda m: None)
     x = x[x.index + pd.Timedelta(minutes=5) <= an]
     acilis = an.replace(hour=9, minute=30, second=0, microsecond=0)
     pm, sn = x[x.index < acilis], x[x.index >= acilis]
     if len(sn) < 4:
-        return None
+        return red("seans bari az")
     fiyat, onceki = float(sn["Close"].iloc[-1]), g["onceki"]
     degisim = (fiyat / onceki - 1) * 100
     if not (ERKEN_DEGISIM_MIN <= degisim <= ERKEN_DEGISIM_MAX) or not (MOMENTUM_FIYAT_MIN <= fiyat <= MOMENTUM_FIYAT_MAX):
-        return None
+        return red("degisim/fiyat bandi")
     gecen = (an - acilis).total_seconds() / 60
     hacim = float(sn["Volume"].sum())
     dolar = float((sn["Close"] * sn["Volume"]).sum())
     rvol = hacim / max(g["ort_hacim"] * min(max(gecen / 390, 0.08), 1.0), 1)
     if rvol < ERKEN_MIN_RVOL or dolar < ERKEN_MIN_DOLAR:
-        return None
+        return red("hacim (rvol/dolar)")
     son3, onceki_bar = sn.tail(3), sn.iloc[:-3]
     ort_bar = float(onceki_bar["Volume"].mean())
     if ort_bar <= 0 or float(son3["Volume"].mean()) < ERKEN_SON_HACIM_KAT * ort_bar:
-        return None
+        return red("son 15 dk hacim patlamasi yok")
     if fiyat <= float(sn["Close"].iloc[-4]):          # son 15 dakikada yukselmemis
-        return None
+        return red("son 15 dk yukselmemis")
     zirve = float(sn["High"].max())
     if fiyat < zirve * (1 - ERKEN_ZIRVE_YAKIN):
-        return None
+        return red("zirveden uzak")
     pm_zirve = float(pm["High"].max()) if len(pm) else 0.0
     seviye = max(g["onceki_yuksek"], pm_zirve)
     if fiyat <= seviye:
-        return None
+        return red("dunku/premarket zirve gecilmedi")
     return {"fiyat": fiyat, "degisim": degisim, "rvol": rvol, "dolar": dolar, "zirve": zirve,
             "son15": (fiyat / float(sn["Close"].iloc[-4]) - 1) * 100,
             "son_hacim_kat": float(son3["Volume"].mean()) / ort_bar,
@@ -1104,6 +1106,20 @@ def mod_erken_sina():
                               "son": (float(sonra["Close"].iloc[-1]) / giris - 1) * 100,
                               "sonuc": sonuc, "kz": adet * (cikis - giris) - 2 * KOMISYON})
             break
+    # gun icinde %20+ yapanlar: %5'i ilk gectikleri anda hangi kural engelledi?
+    for s_, x in barlar.items():
+        sn = x[x.index >= n.replace(hour=9, minute=30, second=0, microsecond=0)]
+        on = gunluk[s_]["onceki"]
+        if sn.empty or float(sn["High"].max()) < on * 1.2 or s_ in {r["s"] for r in sinyaller}:
+            continue
+        ust5 = sn[sn["High"] >= on * 1.05]
+        t5 = ust5.index[0] + pd.Timedelta(minutes=5)
+        nedenler = []
+        for an in [t5 + pd.Timedelta(minutes=5 * k) for k in range(0, 7)]:
+            nedenler.append(str(erken_degerlendir(x, gunluk[s_], an, neden=True)))
+        zirve_an = sn["High"].idxmax().strftime("%H:%M")
+        print(f"KACAN {s_:<6} gun ici en yuksek {(float(sn['High'].max()) / on - 1) * 100:+.0f}% ({zirve_an}), "
+              f"%5'i {ust5.index[0].strftime('%H:%M')}'de gecti; sonraki 30 dk engel: {' | '.join(dict.fromkeys(nedenler))}")
     sinyaller.sort(key=lambda r: r["an"])
     print(f"SINA: {anlar[0].strftime('%H:%M') if anlar else '-'}-{anlar[-1].strftime('%H:%M') if anlar else '-'} ET arasi, "
           f"{len(sinyaller)} hisse sinyal verdi")
