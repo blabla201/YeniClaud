@@ -51,6 +51,11 @@ RADAR_MIN_PM_DOLAR = 150_000                            # premarket dolar hacmi
 RADAR_MIN_ORT_HACIM = 50_000                            # 5 gunluk ort. adet (radar icin daha dusuk)
 RADAR_VADE_GUN = 1                                      # gap hisseleri hizli solar, ertesi gun cik
 MAX_RADAR = 6
+MOMENTUM_FIYAT_MIN, MOMENTUM_FIYAT_MAX = 0.30, 10.0     # gun ici momentum fiyat bandi
+MOMENTUM_MIN_DEGISIM = 20.0                             # bugun onceki kapanisa gore en az %20 yukari
+MOMENTUM_MIN_RVOL = 5.0                                 # gecen seans suresine gore hacim, normalin en az 5 kati
+MOMENTUM_MIN_DOLAR = 300_000                            # bugun en az 300 bin $ islem gormus olmali
+MAX_MOMENTUM = 6
 SIKISMA_PERSENTIL = 0.65                               # Bollinger bant genisligi son 60 gunun en dar %65'inde olmali
 MIN_TEYIT = 2                                          # 9 gercek teyitten en az 2'si
 RSI_ASIRI = 80                                         # RSI 80 ustu adaylar elenir
@@ -68,6 +73,7 @@ ZAMAN_MOD = {
     "47 14 * * 1-5": "kirilim", "3 15 * * 1-5": "kirilim", "43 15 * * 1-5": "kirilim",
     "33 16 * * 1-5": "yenile", "3 17 * * 1-5": "kirilim", "33 18 * * 1-5": "yenile",
     "27 19 * * 1-5": "kirilim", "27 20 * * 1-5": "kirilim",
+    "17 15 * * 1-5": "momentum", "17 16 * * 1-5": "momentum", "47 17 * * 1-5": "momentum", "17 19 * * 1-5": "momentum",
 }
 # -----------------------------------------
 
@@ -118,7 +124,7 @@ def mod_gecerli_mi(mod, n=None):
     n = n or et_simdi()
     if mod == "radar":
         return premarket_mi(n)
-    if mod in ("kirilim", "yenile"):
+    if mod in ("kirilim", "yenile", "momentum"):
         return seans_acik(n)
     if mod == "tara":
         return n.weekday() < 5 and _dakika(n) < 960
@@ -788,6 +794,120 @@ def mod_radar():
     bildir(mesaj + FOOTER, "Nasdaq RADAR", "high", "fire")
 
 
+def tum_abd_sembolleri():
+    """Nasdaq + NYSE + NYSE American hisseleri (ETF, test, varant, hak, unit ve imtiyazli haric)."""
+    haric = re.compile(r"warrant|right|\bunit|preferred|depositary|notes due", re.I)
+    kaynaklar = [("nasdaqlisted.txt", 0, 1, None, 3, 6, None),
+                 ("otherlisted.txt", 0, 1, 2, 6, 4, {"N": "NYSE", "A": "NYSE American"})]
+    cikti = {}
+    for dosya, i_s, i_ad, i_borsa, i_test, i_etf, borsalar in kaynaklar:
+        try:
+            satirlar = requests.get(f"https://www.nasdaqtrader.com/dynamic/symdir/{dosya}", timeout=30).text.splitlines()
+        except Exception as e:
+            print("sembol listesi alinamadi:", dosya, e)
+            continue
+        for satir in satirlar[1:]:
+            p = satir.split("|")
+            if len(p) < 7 or satir.startswith("File Creation"):
+                continue
+            s = p[i_s]
+            if p[i_test] == "Y" or p[i_etf] == "Y" or not (s.isalpha() and 1 <= len(s) <= 5) or haric.search(p[i_ad]):
+                continue
+            if borsalar is None:
+                cikti[s] = "Nasdaq"
+            elif p[i_borsa] in borsalar:
+                cikti[s] = borsalar[p[i_borsa]]
+    return cikti
+
+
+def momentum_olc(semboller, bugun_et, gecen_dk):
+    """Gunluk barlardan bugunun degisim, hacim ve zirve olcumleri. Bugunun mumu seans icinde kismidir."""
+    pay = min(max(gecen_dk / 390, 0.08), 1.0)          # beklenen hacim payi (ilk dakikalarda asiri buyumesin)
+    sonuc = {}
+    for i in range(0, len(semboller), 300):
+        grup = semboller[i:i + 300]
+        for s, x in _ayir(_indir(grup, "1mo"), grup).items():
+            try:
+                x = x.dropna(subset=["Close"])
+                tarih = x.index.strftime("%Y-%m-%d")
+                bugun, once = x[tarih == bugun_et], x[tarih < bugun_et]
+                if bugun.empty or len(once) < 5:
+                    continue
+                b = bugun.iloc[-1]
+                onceki = float(once["Close"].iloc[-1])
+                ort = float(once["Volume"].tail(20).mean())
+                fiyat, hacim, zirve = float(b["Close"]), float(b["Volume"]), float(b["High"])
+                if onceki <= 0 or ort <= 0 or fiyat <= 0:
+                    continue
+                sonuc[s] = {"fiyat": fiyat, "acilis": float(b["Open"]), "zirve": zirve, "dip": float(b["Low"]),
+                            "hacim": hacim, "dolar": fiyat * hacim, "ort_hacim": ort,
+                            "degisim": (fiyat / onceki - 1) * 100, "rvol": hacim / (ort * pay)}
+            except Exception:
+                pass
+        time.sleep(1)
+    return sonuc
+
+
+def momentum_secim(olcumler, borsalar):
+    adaylar = []
+    for s, o in olcumler.items():
+        if not (MOMENTUM_FIYAT_MIN <= o["fiyat"] <= MOMENTUM_FIYAT_MAX):
+            continue
+        if o["degisim"] < MOMENTUM_MIN_DEGISIM or o["rvol"] < MOMENTUM_MIN_RVOL or o["dolar"] < MOMENTUM_MIN_DOLAR:
+            continue
+        giris = yuv(o["zirve"] * 1.005)                     # gun ici zirvenin kirilmasi
+        stop = yuv(max(o["dip"], giris * 0.90), giris)
+        hedef = yuv(giris + 2 * (giris - stop), giris)
+        adet, net_odul, net_risk = net_hesap(giris, stop, hedef)
+        if adet < 1 or net_odul <= 0:
+            continue
+        adaylar.append({
+            "sembol": s, "tur": "momentum", "borsa": borsalar.get(s, "?"), "fiyat": yuv(o["fiyat"]),
+            "giris": giris, "kirilim": yuv(o["zirve"], giris), "stop": stop, "hedef": hedef, "adet": adet,
+            "degisim": round(o["degisim"], 1), "zirve": yuv(o["zirve"]),
+            "zirveden": round((1 - o["fiyat"] / o["zirve"]) * 100, 1), "rvol": round(o["rvol"], 1),
+            "dolar": int(o["dolar"]), "ort_hacim": int(o["ort_hacim"]),
+            "net_odul": round(net_odul, 2), "net_risk": round(net_risk, 2),
+            "uyari_gonderildi": False, "kirilim_gonderildi": False,
+        })
+    adaylar.sort(key=lambda x: x["dolar"], reverse=True)
+    return adaylar
+
+
+def mod_momentum():
+    """Seans icinde sert yukselen, hacmi patlamis hisseler (Nasdaq + NYSE). Sadece yeni bulunanlari bildirir."""
+    n = et_simdi()
+    bugun_et = n.strftime("%Y-%m-%d")
+    gecen_dk = max(_dakika(n) - 570, 0)
+    borsalar = tum_abd_sembolleri()
+    olcumler = momentum_olc(list(borsalar), bugun_et, gecen_dk)
+    print(f"momentum: {len(borsalar)} sembol, {len(olcumler)} olcum")
+    adaylar = momentum_secim(olcumler, borsalar)
+    bugun = simdi().strftime("%Y-%m-%d")
+    kayit = json_oku(ADAY_DOSYA, {"tarih": "", "adaylar": []})
+    mevcut = kayit.get("adaylar", []) if kayit.get("tarih") == bugun else []
+    bilinen = {a["sembol"] for a in mevcut}
+    yeni = [a for a in adaylar if a["sembol"] not in bilinen][:MAX_MOMENTUM * 2]
+    if not yeni:
+        print("yeni momentum hissesi yok, bildirim gonderilmedi")
+        return
+    risk_ekle(yeni, nasdaq_durdurmalar())
+    yeni.sort(key=lambda x: (len(x["risk_kritik"]) > 0, -x["dolar"]))
+    disarida = [a["sembol"] + (" 🚨" if a["risk_kritik"] else "") for a in yeni[MAX_MOMENTUM:]]
+    disarida += [a["sembol"] for a in adaylar if a["sembol"] not in bilinen][MAX_MOMENTUM * 2:]
+    yeni = yeni[:MAX_MOMENTUM]
+    for a in yeni:
+        a["haber"] = haber_basligi(a["sembol"])
+    json_yaz(ADAY_DOSYA, {"tarih": bugun, "adaylar": mevcut + yeni})
+    mesaj = (f"🚀 MOMENTUM · {tr_zaman()}\nSeansta sert yükselen {len(yeni)} yeni hisse ({len(olcumler)} hisse ölçüldü)\n\n"
+             + "\n\n━━━━━━━━━━\n".join(aday_blogu(i, a) for i, a in enumerate(yeni))
+             + "\n\n⚠️ Bu hisseler zaten sert yükseldi; çoğu zirveden hızla geri verir. Giriş sadece gün içi zirve "
+               "hacimle kırılırsa; kovalama. Kırılım kontrolü bu hisseleri de izler.")
+    if disarida:
+        mesaj += "\n\n➕ Kriterlere uyan diğerleri (🚨 = kritik risk): " + ", ".join(disarida[:15])
+    bildir(mesaj + FOOTER, "Nasdaq MOMENTUM", "high", "rocket")
+
+
 AYLAR = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"]
 RAKAM = ["1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣", "7️⃣", "8️⃣"]
 ELEME_ADLARI = {"trend_yok": "trend yok", "trend_zayif": "20 günde yükseliş zayıf", "cok_yukselmis": "zaten çok yükselmiş",
@@ -862,7 +982,13 @@ def aday_blogu(no, a):
     sat += [f"📦 Adet: {a['adet']}",
             f"💰 Hedefte kazanç: +{a['net_odul']:.1f} $",
             f"💸 Stopta kayıp: −{a['net_risk']:.1f} $"]
-    if radar:
+    if a.get("tur") == "momentum":
+        sat.append(f"🚀 Bugün: {pct(a['degisim'])} ({a['borsa']})")
+        sat.append(f"🔝 Gün içi zirve: {f2(a['zirve'])} $ (zirveden {pct(-a['zirveden'], 1)})")
+        sat.append(f"🔊 Hacim: normalin {a['rvol']} katı · {a['dolar'] / 1e6:.1f}M $")
+        if a.get("haber"):
+            sat.append(f"📰 Haber: {a['haber']}")
+    elif radar:
         sat.append(f"🔥 Premarket: {pct(a['gap'])}")
         sat.append(f"🔊 Premarket hacim: {a['pm_hacim']:,} adet ({a['xhacim']}x)")
         if a.get("ay") is not None:
@@ -1258,7 +1384,7 @@ if __name__ == "__main__":
             print("HATA: ntfy'a mesaj gonderilemedi (konu adi veya baglanti).")
             sys.exit(1)
     try:
-        {"tara": mod_tara, "radar": mod_radar, "yenile": mod_yenile}.get(mod, mod_kirilim)()
+        {"tara": mod_tara, "radar": mod_radar, "yenile": mod_yenile, "momentum": mod_momentum}.get(mod, mod_kirilim)()
     except Exception as e:
         bildir(f"Bot hata verdi: {e}", "Bot HATA", "urgent", "warning")
         raise
