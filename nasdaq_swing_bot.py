@@ -29,13 +29,15 @@ import yfinance as yf
 SERMAYE = float(os.environ.get("SERMAYE", "100"))      # islem basina dolar
 KOMISYON = 1.50                                        # Midas: alista ve satista ayri ayri
 FIYAT_MIN, FIYAT_MAX = 0.30, 5.00
-MIN_ORT_HACIM = 400_000                                # 20 gunluk ortalama adet
+MIN_ORT_HACIM = 150_000                                # 20 gunluk ortalama adet (16 gunluk denemeye gore 400k cok az aday birakiyordu)
 MAX_ADAY = 5
 MAX_ACIK = 5                                           # sanal acik islem siniri
 VADE_GUN = 1                                           # ani yukselis: hedef/stop gelmezse ertesi islem gunu kapanisinda cik
-ATR_MIN_YUZDE = 6.0                                     # gunluk ortalama oynaklik (ATR/fiyat) en az %6: hareketsiz hisseleri ele
-RVOL_MIN = 1.5                                          # son gun hacmi 20g ortalamanin en az 1,5 kati: ilgi artmali
+ATR_MIN_YUZDE = 4.0                                    # gunluk ortalama oynaklik (ATR/fiyat) en az %4
+RVOL_MIN = 1.0                                         # son gun hacmi en az 20g ortalama kadar olmali
 BAYAT_GUN, BAYAT_MAX = 7, 2                             # son 7 gunde 2 kez gosterilip kirmayan aday tekrar gosterilmez
+TREND_TOL = 0.93                                       # fiyat EMA21'in en fazla %7 altinda olabilir
+E21_EGIM_MIN = 0.95                                    # EMA21 son 5 gunde en fazla %5 dusmus olabilir
 YAKINLIK = 0.03                                        # 20g zirveye en fazla %3 uzaklik
 MIN_NET_RR = 0.6                                       # komisyon (3$ gidis-donus) dusuldukten sonra min net odul/risk
 RISK_ULKELER = {"China": "Cin", "Hong Kong": "Hong Kong", "Macau": "Makao", "Singapore": "Singapur", "Cayman Islands": "Cayman"}
@@ -49,8 +51,8 @@ RADAR_MIN_PM_DOLAR = 150_000                            # premarket dolar hacmi
 RADAR_MIN_ORT_HACIM = 50_000                            # 5 gunluk ort. adet (radar icin daha dusuk)
 RADAR_VADE_GUN = 1                                      # gap hisseleri hizli solar, ertesi gun cik
 MAX_RADAR = 6
-SIKISMA_PERSENTIL = 0.35                               # PATLAMA: Bollinger bant genisligi son 60 gunun en dar %35'inde olmali (sikisma = enerji birikimi)
-MIN_TEYIT = 3                                          # 9 gercek teyitten (MACD x2, RSI, 5/22, hacim yonu, Bollinger, 200g, kapanis, hacim kurumasi) en az 3'u
+SIKISMA_PERSENTIL = 0.65                               # Bollinger bant genisligi son 60 gunun en dar %65'inde olmali
+MIN_TEYIT = 2                                          # 9 gercek teyitten en az 2'si
 RSI_ASIRI = 80                                         # RSI 80 ustu adaylar elenir
 HEDEF_R = 3                                            # hedef = giris + 3 x risk (komisyon yuzunden 2R yetmiyor)
 DURUM_DIR = "durum"
@@ -287,7 +289,7 @@ def analiz_hisse(sembol, df):
 
     # PATLAMA KURULUMU: sikisma (dar bant) + hacim uyanisi + zirveye yakinlik. Siki trend sarti aranmaz.
     e9, e21, e50 = ema(c, 9), ema(c, 21), ema(c, 50)
-    if not (fiyat > e21.iloc[-1] and e21.iloc[-1] >= e21.iloc[-6] * 0.995):
+    if not (fiyat > e21.iloc[-1] * TREND_TOL and e21.iloc[-1] >= e21.iloc[-6] * E21_EGIM_MIN):
         return None, "trend_yok"
     getiri20 = fiyat / float(c.iloc[-21]) - 1
     if getiri20 < -0.10:
