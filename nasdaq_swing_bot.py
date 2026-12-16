@@ -893,6 +893,8 @@ def mod_momentum():
         return
     risk_ekle(yeni, nasdaq_durdurmalar())
     yeni.sort(key=lambda x: (len(x["risk_kritik"]) > 0, -x["dolar"]))
+    disarida = [a["sembol"] + (" 🚨" if a["risk_kritik"] else "") for a in yeni[MAX_MOMENTUM:]]
+    disarida += [a["sembol"] for a in adaylar if a["sembol"] not in bilinen][MAX_MOMENTUM * 2:]
     yeni = yeni[:MAX_MOMENTUM]
     for a in yeni:
         a["haber"] = haber_basligi(a["sembol"])
@@ -901,6 +903,8 @@ def mod_momentum():
              + "\n\n━━━━━━━━━━\n".join(aday_blogu(i, a) for i, a in enumerate(yeni))
              + "\n\n⚠️ Bu hisseler zaten sert yükseldi; çoğu zirveden hızla geri verir. Giriş sadece gün içi zirve "
                "hacimle kırılırsa; kovalama. Kırılım kontrolü bu hisseleri de izler.")
+    if disarida:
+        mesaj += "\n\n➕ Kriterlere uyan diğerleri (🚨 = kritik risk): " + ", ".join(disarida[:15])
     bildir(mesaj + FOOTER, "Nasdaq MOMENTUM", "high", "rocket")
 
 
