@@ -16,10 +16,14 @@ on:
     - cron: '33 18 * * 1-5'   # yenile  (TR 21:33)
     - cron: '27 19 * * 1-5'   # kirilim (TR 22:27)
     - cron: '27 20 * * 1-5'   # kirilim (TR 23:27)
+    - cron: '17 15 * * 1-5'   # momentum (TR 18:17)
+    - cron: '17 16 * * 1-5'   # momentum (TR 19:17)
+    - cron: '47 17 * * 1-5'   # momentum (TR 20:47)
+    - cron: '17 19 * * 1-5'   # momentum (TR 22:17)
   workflow_dispatch:
     inputs:
       mod:
-        description: 'tara, radar, kirilim veya yenile'
+        description: 'tara, radar, kirilim, yenile, momentum, erken, erken_sina, canli veya canli_test'
         default: 'tara'
       kaynak:
         description: 'elle veya cron (cron-job.org icin)'
@@ -29,20 +33,21 @@ permissions:
   contents: write
 
 concurrency:
-  group: nasdaq-bot
+  # canli mod saatlerce surer; diger modlari bekletmesin diye ayri grupta
+  group: nasdaq-bot-${{ startsWith(github.event.inputs.mod, 'canli') && 'canli' || 'diger' }}
   cancel-in-progress: false
 
 jobs:
   calistir:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: ${{ startsWith(github.event.inputs.mod, 'canli') && 355 || 30 }}
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
         with:
           python-version: '3.11'
       - name: Paketleri kur
-        run: pip install -U yfinance pandas numpy requests
+        run: pip install -U yfinance pandas numpy requests websockets
       - name: Calistir
         env:
           NTFY_KONU: ${{ secrets.NTFY_KONU }}

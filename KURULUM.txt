@@ -19,6 +19,8 @@ Govde: {"ref":"main","inputs":{"mod":"tara","kaynak":"cron"}}
 Saatler (New York): 08:00 tara, 09:05 radar, 09:50 / 10:15 / 10:45 / 12:00 / 14:30 / 15:30 kirilim,
 11:30 / 13:30 yenile.
 Momentum (gun ici sert yukselenler, Nasdaq + NYSE): 10:00 / 10:45 / 11:45 / 13:00 / 14:15 (govdede mod: momentum).
+Erken momentum: zamanlanmadi (16 Ara sinamasi zayifti); istenirse elle mod: erken.
+Canli mod (anlik akis): 08:00 ve 13:50 (govdede mod: canli). Her biri saatlerce acik kalir.
 Token: GitHub fine-grained, sadece YeniClaud, Actions: Read and write.
 
 MOMENTUM MODU
@@ -26,6 +28,30 @@ Seans icinde bugun %20+ yukselen, hacmi normalin 5 katini asan, en az 300 bin $ 
 0,30-10 $ arasi hisseleri bulur (Nasdaq + NYSE + NYSE American). Sadece o gun ilk kez
 bulunanlari bildirir; yeni hisse yoksa mesaj atmaz. Bulunanlari kirilim kontrolu de izler
 (giris = gun ici zirvenin %0,5 ustu). Bu hisseler cogu zaman zirveden hizla geri verir.
+
+CANLI MOD (Alpaca anlik akis)
+Alpaca'nin ucretsiz anlik akisini (IEX 1 dakikalik barlar + haber akisi) dinler. Tek bir GitHub
+isi olarak 5 saat 45 dakikaya kadar acik kalir (en gec 16:00 New York'ta durur). Iki durumda
+aninda bildirim atar:
+  ⚡ Gun ici zirveyi kirma: bugun %3-25 yukarida, son 1 dk hacmi son 10 dakikanin dakika
+     ortalamasinin 5 kati, yesil mum ve fiyat gun ici zirvenin ustunde.
+  📰 Haber: haberden sonraki 2-10 dakikada hisse ABD'de gercekten tepki verirse: hacim haberden
+     onceki 10 dakikanin en az 3 kati, en az 10 bin $ islem, fiyat haber anina gore %1+ yukarida ve
+     gunluk %2-25 arti. (Haberdeki kisaltma Londra gibi baska bir borsadaki sirkete ait olabilir;
+     ABD'de tepki yoksa haber elenir.)
+Ayni hisse icin 30 dakikada en fazla bir bildirim. Gun sonunda sinyallerin sonucunu
+ozetler ve durum/canli.json'a yazar. Gerekli secret'lar: ALPACA_KEY, ALPACA_SECRET.
+Not: Ucretsiz IEX verisi tum piyasa hacminin kucuk bir kismidir; ince hisselerde bar gelmeyebilir.
+"canli_test" modu 30 dakika calisir, bildirim atmaz (sadece kayit).
+
+ERKEN MOMENTUM MODU
+Bugun sadece %5-20 yukselmis (henuz cok degil), son 15 dakikada hacmi gunun onceki
+ortalamasinin 3 katina cikan, son 15 dakikada yukselen, gun ici zirveye %3'ten yakin ve dunku
+zirveyi / premarket zirvesini gecen hisseleri bulur. Gunluk hacim, gecen seans suresine gore
+normalin en az 2 kati ve en az 200 bin $ olmali. Stop: son 30 dakikanin dibi (en fazla %7).
+"erken_sina" modu ayni kurallari o gunun 5 dk verisinde geriye donuk dener, bildirim atmaz.
+16 Ara 2026 sinamasi: 4 sinyal, hicbiri +%5'e gitmedi. O gunun sert yukselenlerinin cogu
+(SKIL, SEGG, MB, LIDR...) yukselise premarkette baslamisti; onlari radar modu yakalamali.
 
 FILTRELER
 Ani yukselis modu: sanal islem hedef/stop gelmezse ertesi islem gunu kapanisinda kapanir (VADE_GUN = 1).
