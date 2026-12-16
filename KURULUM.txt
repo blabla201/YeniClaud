@@ -35,7 +35,10 @@ isi olarak 5 saat 45 dakikaya kadar acik kalir (en gec 16:00 New York'ta durur).
 aninda bildirim atar:
   ⚡ Gun ici zirveyi kirma: bugun %3-25 yukarida, son 1 dk hacmi son 10 dakikanin dakika
      ortalamasinin 5 kati, yesil mum ve fiyat gun ici zirvenin ustunde.
-  📰 Haber: haber geldigi anda hisse %2-25 yukarida.
+  📰 Haber: haberden sonraki 2-10 dakikada hisse ABD'de gercekten tepki verirse: hacim haberden
+     onceki 10 dakikanin en az 3 kati, en az 10 bin $ islem, fiyat haber anina gore %1+ yukarida ve
+     gunluk %2-25 arti. (Haberdeki kisaltma Londra gibi baska bir borsadaki sirkete ait olabilir;
+     ABD'de tepki yoksa haber elenir.)
 Ayni hisse icin 30 dakikada en fazla bir bildirim. Gun sonunda sinyallerin sonucunu
 ozetler ve durum/canli.json'a yazar. Gerekli secret'lar: ALPACA_KEY, ALPACA_SECRET.
 Not: Ucretsiz IEX verisi tum piyasa hacminin kucuk bir kismidir; ince hisselerde bar gelmeyebilir.

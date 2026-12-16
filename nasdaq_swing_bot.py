@@ -70,10 +70,12 @@ CANLI_DEGISIM_MIN, CANLI_DEGISIM_MAX = 3.0, 25.0
 CANLI_HACIM_KAT = 5.0                # son 1 dk IEX hacmi, son 10 dk dakika ortalamasinin en az 5 kati
 CANLI_MIN_DOLAR_DK = 15_000          # son 1 dk IEX dolar hacmi
 CANLI_HABER_MIN = 2.0                # haber geldiginde en az %2 yukarida ise haber bildirimi
+CANLI_HABER_TEPKI_DK = 10            # haberden sonra hissenin tepki vermesi icin beklenen en uzun sure
+CANLI_HABER_HACIM_KAT = 3.0          # haberden sonraki dakikalarin hacmi, haberden onceki 10 dk ortalamasinin en az 3 kati
+CANLI_HABER_MIN_DOLAR = 10_000       # haberden sonra en az 10 bin $ IEX islemi
 CANLI_BEKLEME_DK = 30                # ayni hisse icin iki bildirim arasi en az 30 dk
 ALPACA_WS_IEX = "wss://stream.data.alpaca.markets/v2/iex"
 ALPACA_WS_HABER = "wss://stream.data.alpaca.markets/v1beta1/news"
-ALPACA_SNAP = "https://data.alpaca.markets/v2/stocks/snapshots"
 SIKISMA_PERSENTIL = 0.65                               # Bollinger bant genisligi son 60 gunun en dar %65'inde olmali
 MIN_TEYIT = 2                                          # 9 gercek teyitten en az 2'si
 RSI_ASIRI = 80                                         # RSI 80 ustu adaylar elenir
@@ -1150,23 +1152,6 @@ def mod_erken_sina():
 
 
 # ---------------- CANLI MOD ----------------
-def alpaca_anlik(semboller):
-    """IEX anlik fiyat (ucretsiz). {sembol: son fiyat}"""
-    sonuc = {}
-    h = {"APCA-API-KEY-ID": ALPACA_KEY, "APCA-API-SECRET-KEY": ALPACA_SECRET}
-    for i in range(0, len(semboller), 100):
-        try:
-            r = requests.get(ALPACA_SNAP, params={"symbols": ",".join(semboller[i:i + 100]), "feed": "iex"},
-                             headers=h, timeout=15)
-            for s, v in (r.json() or {}).items():
-                fiyat = ((v or {}).get("latestTrade") or {}).get("p")
-                if fiyat:
-                    sonuc[s] = float(fiyat)
-        except Exception as e:
-            print("anlik fiyat hatasi:", e)
-    return sonuc
-
-
 class CanliTakip:
     """Akistan gelen 1 dk barlari ve haberleri degerlendirir, bildirimleri toplar."""
 
@@ -1181,6 +1166,7 @@ class CanliTakip:
             except Exception:
                 self.hod[s] = 0.0
         self.son_bildirim, self.haberler, self.bekleyen, self.sinyaller = {}, {}, [], []
+        self.haber_bekleyen = {}
         self.sayac = {"bar": 0, "haber": 0}
         self.baslangic = et_simdi()
 
@@ -1214,23 +1200,63 @@ class CanliTakip:
         self.sinyal(s, t, c, degisim, kat, c * v, "kirilim", min([b[3] for b in liste[-6:]]))
 
     def haber(self, m):
+        """Haberi hemen bildirmez: haberdeki kisaltma baska bir ulkenin sirketine ait olabilir (orn. Londra).
+        Hisse ABD'de habere gercekten tepki verirse (hacim + fiyat) bildirir; tepkiyi haber_kontrol izler."""
         self.sayac["haber"] += 1
         semboller = [s for s in (m.get("symbols") or []) if s in self.g]
         if not semboller:
             return
         baslik = (m.get("headline") or "").strip()
-        for s in semboller:
-            self.haberler[s] = baslik
-        fiyatlar = alpaca_anlik(semboller)
         an = et_simdi()
         for s in semboller:
-            c = fiyatlar.get(s)
-            if not c:
-                continue
-            degisim = (c / self.g[s]["onceki"] - 1) * 100
-            print(f"HABER {s} {degisim:+.1f}% {baslik[:90]}")
-            if MOMENTUM_FIYAT_MIN <= c <= MOMENTUM_FIYAT_MAX and CANLI_HABER_MIN <= degisim <= CANLI_DEGISIM_MAX:
-                self.sinyal(s, an, c, degisim, None, None, "haber", c * 0.93)
+            self.haberler[s] = baslik
+            self.haber_bekleyen[s] = {"an": an, "baslik": baslik, "fiyat": self.son_fiyat(s, an)}
+            print(f"HABER {an.strftime('%H:%M')} {s}: {baslik[:90]}")
+
+    def son_fiyat(self, s, an):
+        onceki = [b for b in self.barlar.get(s, []) if b[0] < an]
+        return onceki[-1][4] if onceki else None
+
+    def haber_tepkisi(self, s, k, simdi_an):
+        """Haberden sonra hisse tepki verdi mi? (gerekce, fiyat, degisim) ya da (None, ...)"""
+        g, barlar = self.g[s], self.barlar.get(s, [])
+        t0 = k["an"].floor("min")
+        once = [b for b in barlar if 0 < (t0 - b[0]).total_seconds() <= 600]
+        sonra = [b for b in barlar if b[0] >= t0]
+        if not sonra:
+            return "haberden sonra ABD'de islem yok", None, None
+        c = sonra[-1][4]
+        degisim = (c / g["onceki"] - 1) * 100
+        dk = max(1.0, (simdi_an - t0).total_seconds() / 60)
+        hacim_sonra = sum(b[5] for b in sonra)
+        dolar_sonra = sum(b[4] * b[5] for b in sonra)
+        dk_ort = sum(b[5] for b in once) / 10
+        kat = hacim_sonra / dk / max(dk_ort, 1)
+        ref = k["fiyat"] or (once[-1][4] if once else sonra[0][1])
+        if not (MOMENTUM_FIYAT_MIN <= c <= MOMENTUM_FIYAT_MAX and CANLI_HABER_MIN <= degisim <= CANLI_DEGISIM_MAX):
+            return f"fiyat/degisim uygun degil ({degisim:+.1f}%)", c, degisim
+        if dolar_sonra < CANLI_HABER_MIN_DOLAR:
+            return f"haberden sonra islem az ({dolar_sonra:,.0f} $)", c, degisim
+        if once and kat < CANLI_HABER_HACIM_KAT:
+            return f"hacim artmadi ({kat:.1f}x)", c, degisim
+        if c < ref * 1.01:
+            return f"fiyat yukselmedi ({ref} -> {c})", c, degisim
+        return None, c, degisim
+
+    def haber_kontrol(self, simdi_an=None):
+        simdi_an = simdi_an or et_simdi()
+        for s, k in list(self.haber_bekleyen.items()):
+            gecen = (simdi_an - k["an"]).total_seconds() / 60
+            if gecen < 2:
+                continue                                   # tepkiye en az 2 dk ver
+            neden, c, degisim = self.haber_tepkisi(s, k, simdi_an)
+            if neden is None:
+                del self.haber_bekleyen[s]
+                dip = min([b[3] for b in self.barlar[s] if b[0] >= k["an"].floor("min")])
+                self.sinyal(s, simdi_an, c, degisim, None, None, "haber", dip)
+            elif gecen >= CANLI_HABER_TEPKI_DK:
+                del self.haber_bekleyen[s]
+                print(f"HABER ELENDI {s}: {neden} | {k['baslik'][:70]}")
 
     def sinyal(self, s, an, fiyat, degisim, kat, dolar, tur, dip):
         son = self.son_bildirim.get(s)
@@ -1253,7 +1279,7 @@ class CanliTakip:
         bloklar = []
         for k in self.bekleyen[:6]:
             if k["tur"] == "haber":
-                ust = f"📰 {k['sembol']} · {k['an']} ET · haber geldi, {pct(k['degisim'], 1)}"
+                ust = f"📰 {k['sembol']} · {k['an']} ET · habere hacimle tepki verdi, {pct(k['degisim'], 1)}"
             else:
                 ust = (f"⚡ {k['sembol']} · {k['an']} ET · gün içi zirveyi kırdı, {pct(k['degisim'], 1)} · "
                        f"1 dk hacim {k['kat']}x")
@@ -1328,6 +1354,7 @@ async def _canli_gonderici(takip, bitis):
     son_durum = et_simdi()
     while et_simdi() < bitis:
         await asyncio.sleep(5)
+        takip.haber_kontrol()
         takip.gonder()
         if (et_simdi() - son_durum).total_seconds() >= 600:
             son_durum = et_simdi()
