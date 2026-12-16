@@ -36,6 +36,8 @@ VADE_GUN = 1                                           # ani yukselis: hedef/sto
 ATR_MIN_YUZDE = 6.0                                     # gunluk ortalama oynaklik (ATR/fiyat) en az %6: hareketsiz hisseleri ele
 RVOL_MIN = 1.5                                          # son gun hacmi 20g ortalamanin en az 1,5 kati: ilgi artmali
 BAYAT_GUN, BAYAT_MAX = 7, 2                             # son 7 gunde 2 kez gosterilip kirmayan aday tekrar gosterilmez
+TREND_TOL = 1.0                                        # fiyat EMA21 x bu katsayinin ustunde olmali (1.0 = tam ustunde)
+E21_EGIM_MIN = 0.995                                   # EMA21 son 5 gunde en fazla bu kadar dusmus olabilir
 YAKINLIK = 0.03                                        # 20g zirveye en fazla %3 uzaklik
 MIN_NET_RR = 0.6                                       # komisyon (3$ gidis-donus) dusuldukten sonra min net odul/risk
 RISK_ULKELER = {"China": "Cin", "Hong Kong": "Hong Kong", "Macau": "Makao", "Singapore": "Singapur", "Cayman Islands": "Cayman"}
@@ -287,7 +289,7 @@ def analiz_hisse(sembol, df):
 
     # PATLAMA KURULUMU: sikisma (dar bant) + hacim uyanisi + zirveye yakinlik. Siki trend sarti aranmaz.
     e9, e21, e50 = ema(c, 9), ema(c, 21), ema(c, 50)
-    if not (fiyat > e21.iloc[-1] and e21.iloc[-1] >= e21.iloc[-6] * 0.995):
+    if not (fiyat > e21.iloc[-1] * TREND_TOL and e21.iloc[-1] >= e21.iloc[-6] * E21_EGIM_MIN):
         return None, "trend_yok"
     getiri20 = fiyat / float(c.iloc[-21]) - 1
     if getiri20 < -0.10:

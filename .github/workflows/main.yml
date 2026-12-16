@@ -52,5 +52,6 @@ jobs:
           ZAMAN: ${{ github.event.schedule }}
           GIRDI: ${{ github.event.inputs.mod }}
           KAYNAK: ${{ github.event.inputs.kaynak }}
-        run: python nasdaq_swing_bot.py
+        run: |
+          if [ "$GIRDI" = "deneme" ]; then python deneme_filtre.py; else python nasdaq_swing_bot.py; fi
         # durum/ klasorunu bot kendisi kaydeder (durumu_kaydet), ayri adima gerek yok.
