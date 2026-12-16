@@ -19,7 +19,7 @@ Govde: {"ref":"main","inputs":{"mod":"tara","kaynak":"cron"}}
 Saatler (New York): 08:00 tara, 09:05 radar, 09:50 / 10:15 / 10:45 / 12:00 / 14:30 / 15:30 kirilim,
 11:30 / 13:30 yenile.
 Momentum (gun ici sert yukselenler, Nasdaq + NYSE): 10:00 / 10:45 / 11:45 / 13:00 / 14:15 (govdede mod: momentum).
-Erken momentum (yukselmeye yeni baslayanlar): 09:45-15:45 arasi 15 dakikada bir (govdede mod: erken).
+Erken momentum: zamanlanmadi (16 Ara sinamasi zayifti); istenirse elle mod: erken.
 Canli mod (anlik akis): 08:00 ve 13:50 (govdede mod: canli). Her biri saatlerce acik kalir.
 Token: GitHub fine-grained, sadece YeniClaud, Actions: Read and write.
 
