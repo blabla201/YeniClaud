@@ -170,7 +170,41 @@ def tamamlanmis_gunler(df):
     return df
 
 
+NTFY_SINIR = 3800   # ntfy 4096 bayttan uzun mesaji metin yerine "attachment.txt" dosyasi olarak gonderir
+
+
+def mesaji_bol(mesaj, sinir=NTFY_SINIR):
+    """Uzun mesaji paragraf sinirlarindan, her parca sinirin altinda kalacak sekilde boler."""
+    if len(mesaj.encode("utf-8")) <= sinir:
+        return [mesaj]
+    parcalar, simdiki = [], ""
+    for p in mesaj.split("\n\n"):
+        while len(p.encode("utf-8")) > sinir:                 # tek paragraf bile uzunsa satir satir kes
+            kes = p[:sinir // 4].rfind("\n")
+            kes = kes if kes > 0 else sinir // 4
+            parcalar.append(p[:kes]); p = p[kes:].lstrip("\n")
+        aday = p if not simdiki else simdiki + "\n\n" + p
+        if len(aday.encode("utf-8")) > sinir:
+            parcalar.append(simdiki); simdiki = p
+        else:
+            simdiki = aday
+    if simdiki:
+        parcalar.append(simdiki)
+    return [x for x in parcalar if x.strip()]
+
+
 def bildir(mesaj, baslik="Nasdaq Bot", oncelik="default", etiket="chart_with_upwards_trend"):
+    parcalar = mesaji_bol(mesaj)
+    if len(parcalar) > 1:
+        sonuc = True
+        for i, p in enumerate(parcalar, 1):
+            sonuc = _bildir_tek(p, f"{baslik} ({i}/{len(parcalar)})", oncelik, etiket) and sonuc
+            time.sleep(1)
+        return sonuc
+    return _bildir_tek(mesaj, baslik, oncelik, etiket)
+
+
+def _bildir_tek(mesaj, baslik, oncelik, etiket):
     print(f"[BILDIRIM] {baslik}: {mesaj}")
     if not NTFY_KONU:
         print("UYARI: ntfy konusu bulunamadi, bildirim gonderilmedi.")
