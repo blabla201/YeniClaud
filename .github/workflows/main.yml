@@ -16,6 +16,7 @@ on:
     - cron: '33 18 * * 1-5'   # yenile  (TR 21:33)
     - cron: '27 19 * * 1-5'   # kirilim (TR 22:27)
     - cron: '27 20 * * 1-5'   # kirilim (TR 23:27)
+    - cron: '*/15 14-20 * * 1-5'   # erken momentum, seans boyunca 15 dakikada bir
     - cron: '17 15 * * 1-5'   # momentum (TR 18:17)
     - cron: '17 16 * * 1-5'   # momentum (TR 19:17)
     - cron: '47 17 * * 1-5'   # momentum (TR 20:47)
@@ -23,7 +24,7 @@ on:
   workflow_dispatch:
     inputs:
       mod:
-        description: 'tara, radar, kirilim, yenile veya momentum'
+        description: 'tara, radar, kirilim, yenile, momentum, erken veya erken_sina'
         default: 'tara'
       kaynak:
         description: 'elle veya cron (cron-job.org icin)'

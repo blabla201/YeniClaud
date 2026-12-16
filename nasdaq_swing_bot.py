@@ -56,6 +56,12 @@ MOMENTUM_MIN_DEGISIM = 20.0                             # bugun onceki kapanisa 
 MOMENTUM_MIN_RVOL = 5.0                                 # gecen seans suresine gore hacim, normalin en az 5 kati
 MOMENTUM_MIN_DOLAR = 300_000                            # bugun en az 300 bin $ islem gormus olmali
 MAX_MOMENTUM = 6
+ERKEN_DEGISIM_MIN, ERKEN_DEGISIM_MAX = 5.0, 20.0        # erken momentum: bugun %5-20 arasi yukselmis (henuz cok degil)
+ERKEN_MIN_RVOL = 2.0                                    # gecen seans suresine gore hacim, normalin en az 2 kati
+ERKEN_SON_HACIM_KAT = 3.0                               # son 15 dk hacmi, gunun onceki 5 dk barlarinin ortalamasinin en az 3 kati
+ERKEN_ZIRVE_YAKIN = 0.03                                # fiyat gun ici zirveye en fazla %3 uzak
+ERKEN_MIN_DOLAR = 200_000                               # bugun en az 200 bin $ islem
+MAX_ERKEN = 6
 SIKISMA_PERSENTIL = 0.65                               # Bollinger bant genisligi son 60 gunun en dar %65'inde olmali
 MIN_TEYIT = 2                                          # 9 gercek teyitten en az 2'si
 RSI_ASIRI = 80                                         # RSI 80 ustu adaylar elenir
@@ -73,6 +79,7 @@ ZAMAN_MOD = {
     "47 14 * * 1-5": "kirilim", "3 15 * * 1-5": "kirilim", "43 15 * * 1-5": "kirilim",
     "33 16 * * 1-5": "yenile", "3 17 * * 1-5": "kirilim", "33 18 * * 1-5": "yenile",
     "27 19 * * 1-5": "kirilim", "27 20 * * 1-5": "kirilim",
+    "*/15 14-20 * * 1-5": "erken",
     "17 15 * * 1-5": "momentum", "17 16 * * 1-5": "momentum", "47 17 * * 1-5": "momentum", "17 19 * * 1-5": "momentum",
 }
 # -----------------------------------------
@@ -124,7 +131,7 @@ def mod_gecerli_mi(mod, n=None):
     n = n or et_simdi()
     if mod == "radar":
         return premarket_mi(n)
-    if mod in ("kirilim", "yenile", "momentum"):
+    if mod in ("kirilim", "yenile", "momentum", "erken"):
         return seans_acik(n)
     if mod == "tara":
         return n.weekday() < 5 and _dakika(n) < 960
@@ -883,29 +890,232 @@ def mod_momentum():
     olcumler = momentum_olc(list(borsalar), bugun_et, gecen_dk)
     print(f"momentum: {len(borsalar)} sembol, {len(olcumler)} olcum")
     adaylar = momentum_secim(olcumler, borsalar)
+    yeni_adaylari_bildir(adaylar, MAX_MOMENTUM, len(olcumler), "🚀 MOMENTUM", "Seansta sert yükselen",
+                         "⚠️ Bu hisseler zaten sert yükseldi; çoğu zirveden hızla geri verir. Giriş sadece gün içi zirve "
+                         "hacimle kırılırsa; kovalama. Kırılım kontrolü bu hisseleri de izler.",
+                         "Nasdaq MOMENTUM", "rocket")
+
+
+def yeni_adaylari_bildir(adaylar, en_fazla, olculen, baslik, aciklama, uyari, ntfy_baslik, etiket):
+    """Bugun daha once bildirilmemis adaylari risk kontrolunden gecirip bildirir ve kirilim takibine ekler."""
     bugun = simdi().strftime("%Y-%m-%d")
     kayit = json_oku(ADAY_DOSYA, {"tarih": "", "adaylar": []})
     mevcut = kayit.get("adaylar", []) if kayit.get("tarih") == bugun else []
     bilinen = {a["sembol"] for a in mevcut}
-    yeni = [a for a in adaylar if a["sembol"] not in bilinen][:MAX_MOMENTUM * 2]
+    tum_yeni = [a for a in adaylar if a["sembol"] not in bilinen]
+    yeni = tum_yeni[:en_fazla * 2]
     if not yeni:
-        print("yeni momentum hissesi yok, bildirim gonderilmedi")
+        print("yeni hisse yok, bildirim gonderilmedi")
         return
     risk_ekle(yeni, nasdaq_durdurmalar())
     yeni.sort(key=lambda x: (len(x["risk_kritik"]) > 0, -x["dolar"]))
-    disarida = [a["sembol"] + (" 🚨" if a["risk_kritik"] else "") for a in yeni[MAX_MOMENTUM:]]
-    disarida += [a["sembol"] for a in adaylar if a["sembol"] not in bilinen][MAX_MOMENTUM * 2:]
-    yeni = yeni[:MAX_MOMENTUM]
+    disarida = [a["sembol"] + (" 🚨" if a["risk_kritik"] else "") for a in yeni[en_fazla:]]
+    disarida += [a["sembol"] for a in tum_yeni[en_fazla * 2:]]
+    yeni = yeni[:en_fazla]
     for a in yeni:
         a["haber"] = haber_basligi(a["sembol"])
     json_yaz(ADAY_DOSYA, {"tarih": bugun, "adaylar": mevcut + yeni})
-    mesaj = (f"🚀 MOMENTUM · {tr_zaman()}\nSeansta sert yükselen {len(yeni)} yeni hisse ({len(olcumler)} hisse ölçüldü)\n\n"
-             + "\n\n━━━━━━━━━━\n".join(aday_blogu(i, a) for i, a in enumerate(yeni))
-             + "\n\n⚠️ Bu hisseler zaten sert yükseldi; çoğu zirveden hızla geri verir. Giriş sadece gün içi zirve "
-               "hacimle kırılırsa; kovalama. Kırılım kontrolü bu hisseleri de izler.")
+    mesaj = (f"{baslik} · {tr_zaman()}\n{aciklama} {len(yeni)} yeni hisse ({olculen} hisse ölçüldü)\n\n"
+             + "\n\n━━━━━━━━━━\n".join(aday_blogu(i, a) for i, a in enumerate(yeni)) + "\n\n" + uyari)
     if disarida:
         mesaj += "\n\n➕ Kriterlere uyan diğerleri (🚨 = kritik risk): " + ", ".join(disarida[:15])
-    bildir(mesaj + FOOTER, "Nasdaq MOMENTUM", "high", "rocket")
+    bildir(mesaj + FOOTER, ntfy_baslik, "high", etiket)
+
+
+# ---------------- ERKEN MOMENTUM ----------------
+def gunluk_ozet(semboller, bugun_et):
+    """Onceki gunun kapanisi/zirvesi, 20 gunluk ortalama hacim (bugun haric) ve bugunun (kismi) gunluk mumu."""
+    sonuc = {}
+    for i in range(0, len(semboller), 300):
+        grup = semboller[i:i + 300]
+        for s, x in _ayir(_indir(grup, "1mo"), grup).items():
+            try:
+                x = x.dropna(subset=["Close"])
+                t = x.index.strftime("%Y-%m-%d")
+                once, bug = x[t < bugun_et], x[t == bugun_et]
+                if len(once) < 5:
+                    continue
+                sonuc[s] = {"onceki": float(once["Close"].iloc[-1]), "onceki_yuksek": float(once["High"].iloc[-1]),
+                            "ort_hacim": float(once["Volume"].tail(20).mean()),
+                            "bugun": (bug.iloc[-1] if len(bug) else None)}
+            except Exception:
+                pass
+        time.sleep(1)
+    return sonuc
+
+
+def gun_ici_barlar(semboller, bugun_et):
+    """Bugunun 5 dk barlari (premarket dahil), ET saatiyle."""
+    sonuc = {}
+    for i in range(0, len(semboller), 150):
+        grup, d = semboller[i:i + 150], None
+        for deneme in range(2):
+            try:
+                d = yf.download(grup, period="1d", interval="5m", prepost=True, group_by="ticker",
+                                auto_adjust=True, threads=True, progress=False)
+                break
+            except Exception as e:
+                print("5 dk indirme hatasi:", e)
+                time.sleep(5)
+        for s, x in _ayir(d, grup).items():
+            try:
+                x = x.dropna(subset=["Close"])
+                x.index = x.index.tz_convert(ET) if x.index.tz is not None else x.index.tz_localize(ET)
+                x = x[x.index.strftime("%Y-%m-%d") == bugun_et]
+                if len(x):
+                    sonuc[s] = x
+            except Exception:
+                pass
+        time.sleep(1)
+    return sonuc
+
+
+def erken_degerlendir(x, g, an):
+    """Hareketin basini arar. x: bugunun 5 dk barlari, g: gunluk ozet, an: degerlendirme ani (ET).
+    Sadece 'an'dan once kapanmis barlar kullanilir (sinamada gelecege bakmaz). Uyarsa olcumler, yoksa None."""
+    x = x[x.index + pd.Timedelta(minutes=5) <= an]
+    acilis = an.replace(hour=9, minute=30, second=0, microsecond=0)
+    pm, sn = x[x.index < acilis], x[x.index >= acilis]
+    if len(sn) < 4:
+        return None
+    fiyat, onceki = float(sn["Close"].iloc[-1]), g["onceki"]
+    degisim = (fiyat / onceki - 1) * 100
+    if not (ERKEN_DEGISIM_MIN <= degisim <= ERKEN_DEGISIM_MAX) or not (MOMENTUM_FIYAT_MIN <= fiyat <= MOMENTUM_FIYAT_MAX):
+        return None
+    gecen = (an - acilis).total_seconds() / 60
+    hacim = float(sn["Volume"].sum())
+    dolar = float((sn["Close"] * sn["Volume"]).sum())
+    rvol = hacim / max(g["ort_hacim"] * min(max(gecen / 390, 0.08), 1.0), 1)
+    if rvol < ERKEN_MIN_RVOL or dolar < ERKEN_MIN_DOLAR:
+        return None
+    son3, onceki_bar = sn.tail(3), sn.iloc[:-3]
+    ort_bar = float(onceki_bar["Volume"].mean())
+    if ort_bar <= 0 or float(son3["Volume"].mean()) < ERKEN_SON_HACIM_KAT * ort_bar:
+        return None
+    if fiyat <= float(sn["Close"].iloc[-4]):          # son 15 dakikada yukselmemis
+        return None
+    zirve = float(sn["High"].max())
+    if fiyat < zirve * (1 - ERKEN_ZIRVE_YAKIN):
+        return None
+    pm_zirve = float(pm["High"].max()) if len(pm) else 0.0
+    seviye = max(g["onceki_yuksek"], pm_zirve)
+    if fiyat <= seviye:
+        return None
+    return {"fiyat": fiyat, "degisim": degisim, "rvol": rvol, "dolar": dolar, "zirve": zirve,
+            "son15": (fiyat / float(sn["Close"].iloc[-4]) - 1) * 100,
+            "son_hacim_kat": float(son3["Volume"].mean()) / ort_bar,
+            "seviye": seviye, "seviye_ad": "premarket zirvesi" if pm_zirve > g["onceki_yuksek"] else "dünkü zirve",
+            "dip6": float(sn["Low"].tail(6).min()), "ort_hacim": g["ort_hacim"]}
+
+
+def erken_aday(s, o, borsa):
+    giris = yuv(max(o["zirve"], o["fiyat"]) * 1.003, o["fiyat"])
+    stop = yuv(max(o["dip6"], giris * 0.93), giris)
+    hedef = yuv(giris + 2 * (giris - stop), giris)
+    adet, net_odul, net_risk = net_hesap(giris, stop, hedef)
+    if adet < 1 or net_odul <= 0:
+        return None
+    return {"sembol": s, "tur": "erken", "borsa": borsa, "fiyat": yuv(o["fiyat"]), "giris": giris,
+            "kirilim": yuv(o["zirve"], giris), "stop": stop, "hedef": hedef, "adet": adet,
+            "degisim": round(o["degisim"], 1), "son15": round(o["son15"], 1), "rvol": round(o["rvol"], 1),
+            "son_hacim_kat": round(o["son_hacim_kat"], 1), "seviye": yuv(o["seviye"], giris), "seviye_ad": o["seviye_ad"],
+            "zirve": yuv(o["zirve"]), "dolar": int(o["dolar"]), "ort_hacim": int(o["ort_hacim"]),
+            "net_odul": round(net_odul, 2), "net_risk": round(net_risk, 2),
+            "uyari_gonderildi": False, "kirilim_gonderildi": False}
+
+
+def erken_on_eleme(gunluk, esik=None):
+    """Bugun gun icinde en az %5 yukseligi gormus, fiyat bandindaki hisseler (5 dk veri sadece bunlar icin indirilir)."""
+    esik = ERKEN_DEGISIM_MIN if esik is None else esik
+    liste = []
+    for s, g in gunluk.items():
+        b = g["bugun"]
+        if b is None:
+            continue
+        try:
+            if float(b["High"]) >= g["onceki"] * (1 + esik / 100) and MOMENTUM_FIYAT_MIN <= float(b["Close"]) <= MOMENTUM_FIYAT_MAX * 1.3:
+                liste.append((float(b["Close"]) * float(b["Volume"]), s))
+        except Exception:
+            pass
+    return [s for _, s in sorted(liste, reverse=True)]
+
+
+def mod_erken():
+    """Yukselmeye yeni baslayan hisseler: bugun %5-20, son 15 dk hacim patlamasi, zirvede, dunku/premarket zirveyi geciyor."""
+    n = et_simdi()
+    bugun_et = n.strftime("%Y-%m-%d")
+    borsalar = tum_abd_sembolleri()
+    gunluk = gunluk_ozet(list(borsalar), bugun_et)
+    aday_liste = erken_on_eleme(gunluk)[:400]
+    barlar = gun_ici_barlar(aday_liste, bugun_et)
+    print(f"erken: {len(borsalar)} sembol, {len(gunluk)} gunluk, {len(aday_liste)} on eleme, {len(barlar)} gun ici")
+    adaylar = []
+    for s, x in barlar.items():
+        o = erken_degerlendir(x, gunluk[s], n)
+        a = erken_aday(s, o, borsalar.get(s, "?")) if o else None
+        if a:
+            adaylar.append(a)
+    adaylar.sort(key=lambda a: a["dolar"], reverse=True)
+    yeni_adaylari_bildir(adaylar, MAX_ERKEN, len(gunluk), "🌱 ERKEN MOMENTUM", "Yükselmeye yeni başlayan",
+                         "⚠️ Hareketin başı yakalanmaya çalışıldı; erken sinyallerin bir kısmı birkaç dakikada söner. "
+                         "Giriş sadece gün içi zirve hacimle kırılırsa; stop olmadan girme.",
+                         "Nasdaq ERKEN", "seedling")
+
+
+def mod_erken_sina():
+    """Bugunun verisiyle sinama: seans boyunca her 5 dakikada erken kurallarini uygular (sadece o ana kadarki
+    barlarla), her hissenin ilk sinyalinden sonra ne oldugunu yazar. Bildirim gondermez."""
+    n = et_simdi()
+    bugun_et = n.strftime("%Y-%m-%d")
+    borsalar = tum_abd_sembolleri()
+    gunluk = gunluk_ozet(list(borsalar), bugun_et)
+    aday_liste = erken_on_eleme(gunluk)
+    barlar = gun_ici_barlar(aday_liste[:600], bugun_et)
+    print(f"SINA: {len(gunluk)} hisse, gun icinde %{ERKEN_DEGISIM_MIN:.0f}+ goren {len(aday_liste)}, 5 dk verisi {len(barlar)}")
+    acilis = n.replace(hour=9, minute=50, second=0, microsecond=0)
+    anlar = []
+    t = acilis
+    while t <= n - pd.Timedelta(minutes=30):
+        anlar.append(t)
+        t += pd.Timedelta(minutes=5)
+    sinyaller = []
+    for s, x in barlar.items():
+        for an in anlar:
+            o = erken_degerlendir(x, gunluk[s], an)
+            if not o:
+                continue
+            a = erken_aday(s, o, borsalar.get(s, "?"))
+            if not a:
+                break
+            sonra = x[(x.index >= an) & (x.index < an.replace(hour=16, minute=0))]
+            if sonra.empty:
+                break
+            giris = float(sonra["Open"].iloc[0])           # sinyalden sonraki barin acilisi
+            sonuc, cikis = "acik", float(sonra["Close"].iloc[-1])
+            for _, r in sonra.iterrows():
+                if float(r["Low"]) <= a["stop"]:
+                    sonuc, cikis = "stop", min(float(r["Open"]), a["stop"]); break
+                if float(r["High"]) >= a["hedef"]:
+                    sonuc, cikis = "hedef", max(float(r["Open"]), a["hedef"]); break
+            adet = max(1, math.floor(SERMAYE / giris))
+            sinyaller.append({"s": s, "an": an.strftime("%H:%M"), "degisim": o["degisim"], "giris": giris,
+                              "max": (float(sonra["High"].max()) / giris - 1) * 100,
+                              "min": (float(sonra["Low"].min()) / giris - 1) * 100,
+                              "son": (float(sonra["Close"].iloc[-1]) / giris - 1) * 100,
+                              "sonuc": sonuc, "kz": adet * (cikis - giris) - 2 * KOMISYON})
+            break
+    sinyaller.sort(key=lambda r: r["an"])
+    print(f"SINA: {anlar[0].strftime('%H:%M') if anlar else '-'}-{anlar[-1].strftime('%H:%M') if anlar else '-'} ET arasi, "
+          f"{len(sinyaller)} hisse sinyal verdi")
+    for r in sinyaller:
+        print(f"SINA {r['an']} {r['s']:<6} sinyalde {r['degisim']:+5.1f}%  giris {f2(r['giris'])}  sonra en yuksek {r['max']:+6.1f}%"
+              f"  en dusuk {r['min']:+6.1f}%  simdi {r['son']:+6.1f}%  plan: {r['sonuc']:<5} {r['kz']:+6.2f}$")
+    if sinyaller:
+        k = len(sinyaller)
+        print(f"SINA OZET: +%5 ve ustu goren {sum(r['max'] >= 5 for r in sinyaller)}/{k}, "
+              f"+%10 ve ustu {sum(r['max'] >= 10 for r in sinyaller)}/{k}, simdi giristen yukarida {sum(r['son'] > 0 for r in sinyaller)}/{k}, "
+              f"plan: hedef {sum(r['sonuc'] == 'hedef' for r in sinyaller)}, stop {sum(r['sonuc'] == 'stop' for r in sinyaller)}, "
+              f"acik {sum(r['sonuc'] == 'acik' for r in sinyaller)}, toplam {sum(r['kz'] for r in sinyaller):+.2f}$")
 
 
 AYLAR = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"]
@@ -982,7 +1192,14 @@ def aday_blogu(no, a):
     sat += [f"📦 Adet: {a['adet']}",
             f"💰 Hedefte kazanç: +{a['net_odul']:.1f} $",
             f"💸 Stopta kayıp: −{a['net_risk']:.1f} $"]
-    if a.get("tur") == "momentum":
+    if a.get("tur") == "erken":
+        sat.append(f"🌱 Bugün: {pct(a['degisim'])} · son 15 dk: {pct(a['son15'], 1)} ({a['borsa']})")
+        sat.append(f"🔊 Son 15 dk hacmi: günün önceki ortalamasının {a['son_hacim_kat']} katı")
+        sat.append(f"📊 Günlük hacim: normalin {a['rvol']} katı · {a['dolar'] / 1e6:.1f}M $")
+        sat.append(f"⚡ Geçtiği seviye: {a['seviye_ad']} {f2(a['seviye'])} $")
+        if a.get("haber"):
+            sat.append(f"📰 Haber: {a['haber']}")
+    elif a.get("tur") == "momentum":
         sat.append(f"🚀 Bugün: {pct(a['degisim'])} ({a['borsa']})")
         sat.append(f"🔝 Gün içi zirve: {f2(a['zirve'])} $ (zirveden {pct(-a['zirveden'], 1)})")
         sat.append(f"🔊 Hacim: normalin {a['rvol']} katı · {a['dolar'] / 1e6:.1f}M $")
@@ -1384,7 +1601,8 @@ if __name__ == "__main__":
             print("HATA: ntfy'a mesaj gonderilemedi (konu adi veya baglanti).")
             sys.exit(1)
     try:
-        {"tara": mod_tara, "radar": mod_radar, "yenile": mod_yenile, "momentum": mod_momentum}.get(mod, mod_kirilim)()
+        {"tara": mod_tara, "radar": mod_radar, "yenile": mod_yenile, "momentum": mod_momentum,
+         "erken": mod_erken, "erken_sina": mod_erken_sina}.get(mod, mod_kirilim)()
     except Exception as e:
         bildir(f"Bot hata verdi: {e}", "Bot HATA", "urgent", "warning")
         raise
