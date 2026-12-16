@@ -8,8 +8,13 @@ PROFILLER = {
     "mevcut": {},
     "orta":   {"TREND_TOL": 0.97, "E21_EGIM_MIN": 0.98, "SIKISMA_PERSENTIL": 0.50, "RVOL_MIN": 1.2,
                "MIN_ORT_HACIM": 250_000, "ATR_MIN_YUZDE": 5.0},
+    "sadece_sikisma_gevsek": {"SIKISMA_PERSENTIL": 0.65},
+    "sadece_hacim_gevsek": {"RVOL_MIN": 1.0},
+    "sadece_trend_gevsek": {"TREND_TOL": 0.93, "E21_EGIM_MIN": 0.95},
     "gevsek": {"TREND_TOL": 0.93, "E21_EGIM_MIN": 0.95, "SIKISMA_PERSENTIL": 0.65, "RVOL_MIN": 1.0,
                "MIN_ORT_HACIM": 150_000, "ATR_MIN_YUZDE": 4.0, "MIN_TEYIT": 2},
+    "gevsek_rr": {"TREND_TOL": 0.93, "E21_EGIM_MIN": 0.95, "SIKISMA_PERSENTIL": 0.65, "RVOL_MIN": 1.0,
+                  "MIN_ORT_HACIM": 150_000, "ATR_MIN_YUZDE": 4.0, "MIN_TEYIT": 2, "MIN_NET_RR": 0.3, "YAKINLIK": 0.06},
 }
 VARSAYILAN = {k: getattr(B, k) for p in PROFILLER.values() for k in p}
 
@@ -42,7 +47,7 @@ def main():
         for k, v in VARSAYILAN.items():
             setattr(B, k, ayar.get(k, v))
         t0 = time.time()
-        gunluk, kir, kz, adaylar_son = [], 0, [], []
+        gunluk, kir, kz, adaylar_son, neden = [], 0, [], [], {}
         for geri in range(GUN + 1, -1, -1):          # geri=0: en son gun (sonucu henuz belli degil)
             say = 0
             for s, df in veri.items():
@@ -52,8 +57,9 @@ def main():
                 try:
                     a, _n = B.analiz_hisse(s, df.iloc[:i + 1])
                 except Exception:
-                    a = None
+                    a, _n = None, "hata"
                 if not a:
+                    neden[_n] = neden.get(_n, 0) + 1
                     continue
                 say += 1
                 if geri == 0:
@@ -72,6 +78,7 @@ def main():
         print(f"toplam aday {sum(gunluk)}, kirilim gerceklesen {kir}")
         if n:
             print(f"islem {n}: kazanan {kazanc} (%{100 * kazanc / n:.0f}), ort net {sum(kz) / n:+.2f}$, toplam net {sum(kz):+.2f}$")
+        print("elenme:", ", ".join(f"{k} {v}" for k, v in sorted(neden.items(), key=lambda x: -x[1])))
         print("bugunun adaylari:", ", ".join(adaylar_son) or "-")
 
 
