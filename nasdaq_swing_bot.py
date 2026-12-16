@@ -1206,6 +1206,9 @@ class CanliTakip:
             return
         dk_ort = sum(b[5] for b in gecmis) / 10
         kat = v / max(dk_ort, 1)
+        if self.test and kat >= CANLI_HACIM_KAT / 2:
+            print(f"YAKIN {t.strftime('%H:%M')} {s} {degisim:+.1f}% kat {kat:.1f} dolar {c * v:,.0f} "
+                  f"yesil {c > o} zirve_kirdi {c > onceki_hod} (zirve {onceki_hod})")
         if kat < CANLI_HACIM_KAT or c * v < CANLI_MIN_DOLAR_DK or c <= o or c <= onceki_hod:
             return
         self.sinyal(s, t, c, degisim, kat, c * v, "kirilim", min([b[3] for b in liste[-6:]]))
@@ -1334,17 +1337,18 @@ async def _canli_gonderici(takip, bitis):
 
 def mod_canli(test=False):
     """Alpaca anlik akisini (IEX 1 dk barlar + haberler) dinler; gun ici zirve kirilimi + hacim patlamasi ya da
-    yukselisle gelen haberde aninda bildirir. test=True: 10 dk calisir, bildirim atmaz."""
+    yukselisle gelen haberde aninda bildirir. test=True: 30 dk calisir, bildirim atmaz."""
     if not alpaca_var():
         bildir("🔴 CANLI mod çalışmadı: ALPACA_KEY / ALPACA_SECRET bulunamadı." + FOOTER, "Nasdaq CANLI", "default", "warning")
         return
     n = et_simdi()
-    sure = 10 if test else CANLI_SURE_DK
-    bitis = min(n + pd.Timedelta(minutes=sure), n.replace(hour=16, minute=0, second=0, microsecond=0))
-    if test:
-        bitis = n + pd.Timedelta(minutes=sure)
     borsalar = tum_abd_sembolleri()
     gunluk = gunluk_ozet(list(borsalar), n.strftime("%Y-%m-%d"))
+    simdi_et = et_simdi()                             # sure veri indirildikten sonra baslar
+    if test:
+        bitis = simdi_et + pd.Timedelta(minutes=30)
+    else:
+        bitis = min(n + pd.Timedelta(minutes=CANLI_SURE_DK), n.replace(hour=16, minute=0, second=0, microsecond=0))
     takip = CanliTakip(gunluk, borsalar, test)
     if test:
         takip.baslangic -= pd.Timedelta(minutes=10)   # testte 10 dk gozlem beklemesin (kat hesabi eksik veriyle)
