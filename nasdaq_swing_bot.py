@@ -1207,7 +1207,7 @@ class CanliTakip:
         if not semboller:
             return
         baslik = (m.get("headline") or "").strip()
-        an = et_simdi()
+        an = pd.Timestamp(et_simdi())
         for s in semboller:
             self.haberler[s] = baslik
             self.haber_bekleyen[s] = {"an": an, "baslik": baslik, "fiyat": self.son_fiyat(s, an)}
@@ -1244,7 +1244,7 @@ class CanliTakip:
         return None, c, degisim
 
     def haber_kontrol(self, simdi_an=None):
-        simdi_an = simdi_an or et_simdi()
+        simdi_an = pd.Timestamp(simdi_an or et_simdi())
         for s, k in list(self.haber_bekleyen.items()):
             gecen = (simdi_an - k["an"]).total_seconds() / 60
             if gecen < 2:
@@ -1354,8 +1354,11 @@ async def _canli_gonderici(takip, bitis):
     son_durum = et_simdi()
     while et_simdi() < bitis:
         await asyncio.sleep(5)
-        takip.haber_kontrol()
-        takip.gonder()
+        try:
+            takip.haber_kontrol()
+            takip.gonder()
+        except Exception as e:                       # tek bir hata canli takibi durdurmasin
+            print("canli kontrol hatasi:", repr(e))
         if (et_simdi() - son_durum).total_seconds() >= 600:
             son_durum = et_simdi()
             print(f"DURUM {son_durum.strftime('%H:%M')} ET: {takip.sayac['bar']} bar, {takip.sayac['haber']} haber, "
