@@ -1,4 +1,30 @@
 {
   "tarih": "2026-12-17",
-  "adaylar": []
+  "adaylar": [
+    {
+      "sembol": "BNKK",
+      "tur": "radar",
+      "fiyat": 1.15,
+      "giris": 1.2,
+      "kirilim": 1.19,
+      "stop": 1.1,
+      "hedef": 1.4,
+      "adet": 83,
+      "gap": 47.9,
+      "pm_hacim": 6922505,
+      "pm_dolar": 7953958,
+      "xhacim": 62.2,
+      "net_odul": 13.6,
+      "net_risk": 11.3,
+      "ort_hacim": 111220,
+      "uyari_gonderildi": false,
+      "kirilim_gonderildi": false,
+      "risk_kritik": [],
+      "risk_uyari": [
+        "çok küçük piyasa değeri ~7M$"
+      ],
+      "ay": 15,
+      "haber": "Energy drink maker's cash plunges below $100,000"
+    }
+  ]
 }
