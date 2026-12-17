@@ -75,8 +75,8 @@ CANLI_HABER_HACIM_KAT = 3.0          # haberden sonraki dakikalarin hacmi, haber
 CANLI_HABER_MIN_DOLAR = 10_000       # haberden sonra en az 10 bin $ IEX islemi
 CANLI_GUCLU_DOLAR_DK = 50_000        # kirilim bildirimi icin 1 dk IEX dolar hacmi (10:30'dan sonra 2 kati)
 CANLI_HAZIR_UZAKLIK = 0.015          # "hazirlaniyor": fiyat gun ici zirveye en fazla %1,5 uzak
-CANLI_HAZIR_HACIM_KAT = 4.0          # "hazirlaniyor": son 3 dk hacmi, onceki 10 dk ortalamasinin en az 4 kati
-CANLI_HAZIR_MIN_DOLAR = 40_000       # "hazirlaniyor": son 3 dk IEX dolar hacmi
+CANLI_HAZIR_HACIM_KAT = 5.0          # "hazirlaniyor": son 3 dk hacmi, onceki 10 dk ortalamasinin en az 4 kati
+CANLI_HAZIR_MIN_DOLAR = 75_000       # "hazirlaniyor": son 3 dk IEX dolar hacmi
 CANLI_MAX_BILDIRIM = 15              # bir calismada en fazla bu kadar hisse bildirilir
 CANLI_SAATLIK_MAX = 5                # bir saatte en fazla bu kadar
 # SANAL ISLEM (Alpaca paper hesabi): bot guclu sinyallerde otomatik alim yapar, stop/hedef emirleriyle birlikte
@@ -1384,7 +1384,8 @@ class CanliTakip:
         taban = sum(b[5] for b in liste if 180 <= (t - b[0]).total_seconds() < 780) / 10   # 3-13 dk onceki dakika ortalamasi
         h3 = sum(b[5] for b in son3)
         d3 = sum(b[4] * b[5] for b in son3)
-        if (onceki_hod > 0 and onceki_hod * (1 - CANLI_HAZIR_UZAKLIK) <= c <= onceki_hod
+        yeterli_gecmis = liste[0][0] <= t - pd.Timedelta(minutes=13)      # taban icin en az 13 dk veri
+        if (yeterli_gecmis and degisim >= 4 and onceki_hod > 0 and onceki_hod * (1 - CANLI_HAZIR_UZAKLIK) <= c <= onceki_hod
                 and h3 >= CANLI_HAZIR_HACIM_KAT * 3 * max(taban, 1) and d3 >= CANLI_HAZIR_MIN_DOLAR
                 and (not once3 or c > once3[-1][4])):
             self.sinyal(s, t, c, degisim, h3 / 3 / max(taban, 1), d3, "hazir", dip, zirve=onceki_hod)

@@ -35,7 +35,8 @@ CANLI MOD (Alpaca anlik akis)
 Alpaca'nin ucretsiz anlik akisini (IEX 1 dakikalik barlar + haber akisi) dinler. Tek bir GitHub
 isi olarak 5 saat 45 dakikaya kadar acik kalir (en gec 16:00 New York'ta durur). Uc tur bildirim:
   👀 HAZIRLANIYOR (kirilimdan once): fiyat gun ici zirveye %1,5'ten yakin, son 3 dakikanin hacmi
-     ondan onceki 10 dakikanin dakika ortalamasinin 4 kati, en az 40 bin $ islem ve fiyat yukseliyor.
+     ondan onceki 10 dakikanin dakika ortalamasinin 5 kati, en az 75 bin $ islem, gunluk en az +%4
+     ve fiyat yukseliyor (hisse icin en az 13 dakikalik veri gerekir).
      Hisse basina gunde bir kez.
   ⚡ KIRILIM: bugun %3-25 yukarida, son 1 dk hacmi son 10 dakikanin ortalamasinin 5 kati ve
      en az 50 bin $ (10:30'dan sonra 100 bin $), yesil mum, fiyat gun ici zirvenin ustunde.
