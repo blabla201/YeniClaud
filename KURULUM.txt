@@ -21,6 +21,8 @@ Saatler (New York): 08:00 tara, 09:05 radar, 09:50 / 10:15 / 10:45 / 12:00 / 14:
 Momentum (gun ici sert yukselenler, Nasdaq + NYSE): 10:00 / 10:45 / 11:45 / 13:00 / 14:15 (govdede mod: momentum).
 Erken momentum: zamanlanmadi (16 Ara sinamasi zayifti); istenirse elle mod: erken.
 Canli mod (anlik akis): 08:00 ve 13:50 (govdede mod: canli). Her biri saatlerce acik kalir.
+GitHub'in kendi zamanlayicisi kaldirildi (saatlerce gecikip yinelenen mesajlar uretiyordu);
+butun zamanlama cron-job.org'dan yapilir.
 Token: GitHub fine-grained, sadece YeniClaud, Actions: Read and write.
 
 MOMENTUM MODU
@@ -31,18 +33,18 @@ bulunanlari bildirir; yeni hisse yoksa mesaj atmaz. Bulunanlari kirilim kontrolu
 
 CANLI MOD (Alpaca anlik akis)
 Alpaca'nin ucretsiz anlik akisini (IEX 1 dakikalik barlar + haber akisi) dinler. Tek bir GitHub
-isi olarak 5 saat 45 dakikaya kadar acik kalir (en gec 16:00 New York'ta durur). Iki durumda
-aninda bildirim atar:
-  ⚡ Gun ici zirveyi kirma: bugun %3-25 yukarida, son 1 dk hacmi son 10 dakikanin dakika
-     ortalamasinin 5 kati, yesil mum ve fiyat gun ici zirvenin ustunde.
-  📰 Haber: haberden sonraki 2-10 dakikada hisse ABD'de gercekten tepki verirse: hacim haberden
-     onceki 10 dakikanin en az 3 kati, en az 10 bin $ islem, fiyat haber anina gore %1+ yukarida ve
-     gunluk %2-25 arti. (Haberdeki kisaltma Londra gibi baska bir borsadaki sirkete ait olabilir;
-     ABD'de tepki yoksa haber elenir.)
-Ayni hisse icin 30 dakikada en fazla bir bildirim. Gun sonunda sinyallerin sonucunu
-ozetler ve durum/canli.json'a yazar. Gerekli secret'lar: ALPACA_KEY, ALPACA_SECRET.
-Not: Ucretsiz IEX verisi tum piyasa hacminin kucuk bir kismidir; ince hisselerde bar gelmeyebilir.
-"canli_test" modu 30 dakika calisir, bildirim atmaz (sadece kayit).
+isi olarak 5 saat 45 dakikaya kadar acik kalir (en gec 16:00 New York'ta durur). Uc tur bildirim:
+  👀 HAZIRLANIYOR (kirilimdan once): fiyat gun ici zirveye %1,5'ten yakin, son 3 dakikanin hacmi
+     ondan onceki 10 dakikanin dakika ortalamasinin 4 kati, en az 40 bin $ islem ve fiyat yukseliyor.
+     Hisse basina gunde bir kez.
+  ⚡ KIRILIM: bugun %3-25 yukarida, son 1 dk hacmi son 10 dakikanin ortalamasinin 5 kati ve
+     en az 50 bin $ (10:30'dan sonra 100 bin $), yesil mum, fiyat gun ici zirvenin ustunde.
+  📰 HABER: haberden sonraki 2-10 dakikada hisse ABD'de hacim ve fiyatla tepki verirse.
+Bir calismada en fazla 15, bir saatte en fazla 5 bildirim (17 Ara: sinirsiz ayarda 147 sinyal).
+Ayni hisse icin kirilim/haber bildirimi 30 dakikada en fazla bir kez. Gun sonunda sonuc ozeti
+gelir. Tum dakikalik barlar GitHub'da calismanin "Artifacts" bolumune 30 gun saklanir
+(kurallari gercek veriyle sinamak icin).
+"canli_test" modu 30 dakika calisir, bildirim atmaz.
 
 ERKEN MOMENTUM MODU
 Bugun sadece %5-20 yukselmis (henuz cok degil), son 15 dakikada hacmi gunun onceki
