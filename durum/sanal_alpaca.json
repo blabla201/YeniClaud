@@ -1,8 +1,9 @@
 {
   "2026-12-18": {
     "islem": 3,
-    "brut": -2932.29,
+    "brut": 37.04,
     "komisyon": 4.5,
-    "net": -2936.79
+    "net": 32.54,
+    "not": "pozisyonlar kapanmadi (hata); 18 Ara kapanis degeriyle"
   }
 }
