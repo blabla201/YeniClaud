@@ -33,7 +33,11 @@ bulunanlari bildirir; yeni hisse yoksa mesaj atmaz. Bulunanlari kirilim kontrolu
 
 CANLI MOD (Alpaca anlik akis)
 Alpaca'nin ucretsiz anlik akisini (IEX 1 dakikalik barlar + haber akisi) dinler. Tek bir GitHub
-isi olarak 5 saat 45 dakikaya kadar acik kalir (en gec 16:00 New York'ta durur). Dort tur bildirim:
+isi olarak 5 saat 45 dakikaya kadar acik kalir (en gec 16:00 New York'ta durur). Bes tur bildirim:
+  🟢 YUKSELIS BASLIYOR (09:45-15:30): hisse en az 20 dk %2,5'ten dar bir aralikta bekledikten sonra
+     hacimle (aralik ortalamasinin 5 kati, en az 25 bin $) araligin ustunde yesil kapanir. Hareketin ilk
+     dakikasidir. Stop araligin altina konur (en az %1,5, en fazla %7). Hisse basina gunde bir kez.
+     (17 Ara NN: eski kural 14:39'da 9.32 $, yeni kural 14:38'de 9.14 $.)
   🚀 ACILIS HAMLESI (09:31-10:30): gune dususle baslayan hisseler icin. Yukselisi onceki kapanisa
      degil seans acilisina/gun dibine gore olcer: acilistan en az +%3, onceki kapanisa gore -%5 ile
      +%3 arasi, 1 dk hacim son 10 dk ortalamasinin 3 kati ve en az 25 bin $, yesil mum, seans
@@ -47,7 +51,10 @@ isi olarak 5 saat 45 dakikaya kadar acik kalir (en gec 16:00 New York'ta durur).
      en az 50 bin $ (10:30'dan sonra 100 bin $), yesil mum, fiyat gun ici zirvenin ustunde.
   📰 HABER: haberden sonraki 2-10 dakikada hisse ABD'de hacim ve fiyatla tepki verirse.
 Bir calismada en fazla 15, bir saatte en fazla 5 bildirim (17 Ara: sinirsiz ayarda 147 sinyal).
-Ayni hisse icin kirilim/haber bildirimi 30 dakikada en fazla bir kez. Sanal islem: acilis hamlesinde seans dibinden en az +%4 ve o dakikada en az 50 bin $.
+Ayni hisse icin kirilim/haber bildirimi 30 dakikada en fazla bir kez. Sanal islem: yukselis basliyor uyarisinda 09:45-15:00 ve o dakikada en az 40 bin $.
+Hedefte komisyon sonrasi en az 20 $ kazandirmayacak islem acilmaz. Fiyat girisin 1R ustune cikinca
+stop girise cekilir (kazanan islem zarara donmez).
+Sanal islem: acilis hamlesinde seans dibinden en az +%4 ve o dakikada en az 50 bin $.
 Gun sonunda sonuc ozeti
 gelir. Tum dakikalik barlar GitHub'da calismanin "Artifacts" bolumune 30 gun saklanir
 (kurallari gercek veriyle sinamak icin).
