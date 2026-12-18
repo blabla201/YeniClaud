@@ -82,6 +82,59 @@
       "risk_uyari": [],
       "gap": -0.7,
       "bilanco": null
+    },
+    {
+      "sembol": "OMSW",
+      "tur": "radar",
+      "fiyat": 1.13,
+      "giris": 1.26,
+      "kirilim": 1.25,
+      "stop": 1.16,
+      "hedef": 1.46,
+      "adet": 79,
+      "gap": 116.1,
+      "pm_hacim": 110422727,
+      "pm_dolar": 124777681,
+      "xhacim": 21.8,
+      "net_odul": 12.8,
+      "net_risk": 10.9,
+      "ort_hacim": 5059540,
+      "uyari_gonderildi": false,
+      "kirilim_gonderildi": false,
+      "risk_kritik": [],
+      "risk_uyari": [
+        "Singapur merkezli (SEC/Nasdaq manipülasyon taramasının odağı)",
+        "çok düşük float (~0.5M adet): ani sıçrama ve işlem durdurma riski",
+        "çok küçük piyasa değeri ~18M$",
+        "109 gün önce 1:50 reverse split (Nasdaq: sonrasında tolerans yok)"
+      ],
+      "ay": -85,
+      "haber": null
+    },
+    {
+      "sembol": "CNEY",
+      "tur": "radar",
+      "fiyat": 4.05,
+      "giris": 4.42,
+      "kirilim": 4.4,
+      "stop": 4.07,
+      "hedef": 5.12,
+      "adet": 22,
+      "gap": 45.7,
+      "pm_hacim": 3197743,
+      "pm_dolar": 12950859,
+      "xhacim": 0.3,
+      "net_odul": 12.4,
+      "net_risk": 10.7,
+      "ort_hacim": 12780600,
+      "uyari_gonderildi": false,
+      "kirilim_gonderildi": false,
+      "risk_kritik": [],
+      "risk_uyari": [
+        "Cin merkezli (SEC/Nasdaq manipülasyon taramasının odağı)"
+      ],
+      "ay": 571,
+      "haber": "BC-Most Active Stocks"
     }
   ]
 }
