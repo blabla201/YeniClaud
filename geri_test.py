@@ -90,7 +90,7 @@ def mod_geri_test():
     if not b.alpaca_var():
         print("ALPACA anahtari yok")
         return
-    bugun = b.et_simdi().normalize()
+    bugun = pd.Timestamp(b.et_simdi()).normalize()
     bas = (bugun - pd.Timedelta(days=60)).strftime("%Y-%m-%d")
     bit = bugun.strftime("%Y-%m-%d")
     semboller = sorted(b.tum_abd_sembolleri())
