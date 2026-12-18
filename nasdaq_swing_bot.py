@@ -1242,6 +1242,8 @@ class SanalHesap:
     def __init__(self):
         self.aktif, self.kapatildi = False, False
         self.zirveler = {}            # pozisyon basina gorulen en yuksek fiyat (zaman stopu icin)
+        self.eski_kapatildi = False
+        self.eski_kz = {}             # onceki gunden kalip bugun kapatilan pozisyonlarin kar/zarari
         try:
             hesap = alpaca_paper("GET", "/v2/account")
             self.aktif = hesap.get("status") == "ACTIVE"
@@ -1311,12 +1313,10 @@ class SanalHesap:
             return
         if _dakika(simdi_an) >= SANAL_KAPANIS_DK:
             if not self.kapatildi:
-                alpaca_paper("DELETE", "/v2/orders")
-                time.sleep(2)
-                alpaca_paper("DELETE", "/v2/positions")
-                self.kapatildi = True
-                print("SANAL: gun sonu, tum emirler iptal, pozisyonlar kapatildi")
+                self.hepsini_kapat()
             return
+        if _dakika(simdi_an) >= 570 and not self.eski_kapatildi:
+            self.eski_pozisyonlari_kapat()
         self.basabas()
         self.zaman_stopu()
         for e in alpaca_paper("GET", "/v2/orders", params={"status": "open", "limit": 200}):
@@ -1325,6 +1325,36 @@ class SanalHesap:
                 if yas > 300:
                     alpaca_paper("DELETE", f"/v2/orders/{e['id']}")
                     print("SANAL: dolmayan alim emri iptal", e["symbol"])
+
+    def hepsini_kapat(self, deneme=5):
+        """Gun sonu: emirleri iptal edip pozisyonlari kapatir ve GERCEKTEN kapandigini dogrular.
+        (18 Ara: iptal edilen bracket bacaklari beklenirken kapatma emri gecmedi, pozisyonlar acik kaldi.)"""
+        for i in range(deneme):
+            try:
+                alpaca_paper("DELETE", "/v2/positions", params={"cancel_orders": "true"})
+            except Exception as ex:
+                print("SANAL: kapatma hatasi:", repr(ex))
+            time.sleep(6)
+            kalan = [p["symbol"] for p in alpaca_paper("GET", "/v2/positions")]
+            if not kalan:
+                self.kapatildi = True
+                print(f"SANAL: gun sonu, tum pozisyonlar kapandi ({i + 1}. deneme)")
+                return True
+            print(f"SANAL: {i + 1}. denemede hala acik: {kalan}")
+        return False
+
+    def eski_pozisyonlari_kapat(self):
+        """Onceki gunlerden kalan (bugun alinmamis) pozisyonlari seans acilinca kapatir."""
+        self.eski_kapatildi = True
+        try:
+            bugun = {e["symbol"] for e in self.bugunku_alimlar()}
+            for p in alpaca_paper("GET", "/v2/positions"):
+                if p["symbol"] not in bugun:
+                    self.eski_kz[p["symbol"]] = float(p.get("unrealized_intraday_pl") or 0)   # onceki kapanistan beri (onceki gun raporu kapanis degeriyle yazildi)
+                    alpaca_paper("DELETE", f"/v2/positions/{p['symbol']}", params={"cancel_orders": "true"})
+                    print("SANAL: onceki gunden kalan pozisyon kapatildi", p["symbol"], p["qty"])
+        except Exception as ex:
+            print("SANAL: eski pozisyon kapatma hatasi:", repr(ex))
 
     def basabas(self):
         """Fiyat girisin 1R ustune ciktiysa stop girisin 1 kurus ustune cekilir: kazanan islem zarara donmez."""
@@ -1394,12 +1424,30 @@ class SanalHesap:
             else:
                 x["sat"] += tutar; x["sat_adet"] += float(d["qty"])
             x["emir"].add(d.get("order_id"))
+        try:
+            anlik = {p["symbol"]: float(p["current_price"]) for p in alpaca_paper("GET", "/v2/positions")}
+        except Exception:
+            anlik = {}
         satirlar, brut, komisyon = [], 0.0, 0.0
+        eski = getattr(self, "eski_kz", {})
         for s, x in sem.items():
+            if x["al_adet"] == 0 and s in eski:            # onceki gunden kalan pozisyonun satisi: kar/zarari ayri yazilir
+                kom = MIDAS_KOMISYON
+                brut += eski[s]; komisyon += kom
+                satirlar.append(f"{s}: önceki günden kalan pozisyon kapatıldı, yaklaşık {eski[s]:+.2f} $, komisyon −{kom:.2f} $")
+                continue
+            kalan = x["al_adet"] - x["sat_adet"]
+            acik = ""
+            if abs(kalan) > 1e-6:                      # kapanmamis pozisyon: anlik fiyatla degerle (alis tutarini zarar sayma)
+                fiyat = anlik.get(s)
+                if fiyat is not None:
+                    x["sat"] += kalan * fiyat
+                    acik = f" (AÇIK KALDI, {f2(fiyat)} $ ile değerlendi)"
+                else:
+                    acik = " (AÇIK KALDI, fiyat alınamadı)"
             kz = x["sat"] - x["al"]
             kom = MIDAS_KOMISYON * len(x["emir"])
             brut += kz; komisyon += kom
-            acik = " (acik kaldi!)" if abs(x["al_adet"] - x["sat_adet"]) > 1e-6 else ""
             satirlar.append(f"{s}: {x['al_adet']:.0f} adet, brut {kz:+.2f} $, komisyon −{kom:.2f} $ → net {kz - kom:+.2f} ${acik}")
         net = brut - komisyon
         yol = os.path.join(DURUM_DIR, "sanal_alpaca.json")
