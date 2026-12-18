@@ -33,7 +33,12 @@ bulunanlari bildirir; yeni hisse yoksa mesaj atmaz. Bulunanlari kirilim kontrolu
 
 CANLI MOD (Alpaca anlik akis)
 Alpaca'nin ucretsiz anlik akisini (IEX 1 dakikalik barlar + haber akisi) dinler. Tek bir GitHub
-isi olarak 5 saat 45 dakikaya kadar acik kalir (en gec 16:00 New York'ta durur). Uc tur bildirim:
+isi olarak 5 saat 45 dakikaya kadar acik kalir (en gec 16:00 New York'ta durur). Dort tur bildirim:
+  🚀 ACILIS HAMLESI (09:31-10:30): gune dususle baslayan hisseler icin. Yukselisi onceki kapanisa
+     degil seans acilisina/gun dibine gore olcer: acilistan en az +%3, onceki kapanisa gore -%5 ile
+     +%3 arasi, 1 dk hacim son 10 dk ortalamasinin 3 kati ve en az 25 bin $, yesil mum, seans
+     zirvesinin ustunde. Hisse basina gunde bir kez. (18 Ara: QBTS 09:31'de 9.46 $, eski kural 09:36'da
+     9.92 $; BULL 09:35'te 4.12 $, eski kural 09:47'de 4.20 $.)
   👀 HAZIRLANIYOR (kirilimdan once): fiyat gun ici zirveye %1,5'ten yakin, son 3 dakikanin hacmi
      ondan onceki 10 dakikanin dakika ortalamasinin 5 kati, en az 75 bin $ islem, gunluk en az +%4
      ve fiyat yukseliyor (hisse icin en az 13 dakikalik veri gerekir).
@@ -42,7 +47,8 @@ isi olarak 5 saat 45 dakikaya kadar acik kalir (en gec 16:00 New York'ta durur).
      en az 50 bin $ (10:30'dan sonra 100 bin $), yesil mum, fiyat gun ici zirvenin ustunde.
   📰 HABER: haberden sonraki 2-10 dakikada hisse ABD'de hacim ve fiyatla tepki verirse.
 Bir calismada en fazla 15, bir saatte en fazla 5 bildirim (17 Ara: sinirsiz ayarda 147 sinyal).
-Ayni hisse icin kirilim/haber bildirimi 30 dakikada en fazla bir kez. Gun sonunda sonuc ozeti
+Ayni hisse icin kirilim/haber bildirimi 30 dakikada en fazla bir kez. Sanal islem: acilis hamlesinde seans dibinden en az +%4 ve o dakikada en az 50 bin $.
+Gun sonunda sonuc ozeti
 gelir. Tum dakikalik barlar GitHub'da calismanin "Artifacts" bolumune 30 gun saklanir
 (kurallari gercek veriyle sinamak icin).
 "canli_test" modu 30 dakika calisir, bildirim atmaz.
