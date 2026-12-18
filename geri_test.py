@@ -17,7 +17,7 @@ import pandas as pd
 import nasdaq_swing_bot as b
 
 ET = b.ET
-GUN = 15                     # kac islem gunu
+GUN = 30                     # kac islem gunu (eski 15 = dogrulama donemi, yeni 15 = ilk test donemi)
 GUN_BASINA_HISSE = 160       # her gun en "hareketli" kac hisse incelenir
 SERMAYE, KOMISYON = 200.0, 3.0
 KAYMA = 0.003
@@ -172,6 +172,16 @@ def mod_geri_test():
         print("sonuc yok")
         return
     r = pd.DataFrame(sonuclar)
+    yeni_gunler = set(gunler[-15:])
+    r["donem"] = np.where(r["gun"].isin(yeni_gunler), "yeni15", "eski15")
+    print("\n==== DONEM KARSILASTIRMASI (eski15 = daha once hic bakilmamis donem) ====")
+    for pencere_ad, alt in (("tum sinyaller 09:30-10:00", r[r.dk < 600]), ("gunde tek islem, tum gun", None)):
+        if alt is None:
+            alt = r.sort_values("dk").groupby(["kural", "cikis", "gun"]).head(1)
+        oz = alt.groupby(["kural", "cikis", "donem"]).agg(islem=("net", "size"), isabet=("net", lambda x: (x > 0).mean() * 100),
+                                                          ort_net=("net", "mean"), toplam=("net", "sum")).round(2)
+        print(f"-- {pencere_ad} --")
+        print(oz.unstack("donem").to_string())
     r.to_csv("geri_test_sonuc.csv", index=False)
     pd.set_option("display.width", 220)
     pd.set_option("display.max_columns", 30)
