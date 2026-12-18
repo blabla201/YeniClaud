@@ -1587,6 +1587,18 @@ def mod_sanal_kontrol():
     sh = SanalHesap()
     print("BUGUNKU ALIMLAR", [(e["symbol"], e["status"]) for e in sh.bugunku_alimlar()])
     print("POZISYONLAR", [(p["symbol"], p["qty"], p["unrealized_pl"]) for p in alpaca_paper("GET", "/v2/positions")])
+    alan = ("symbol", "side", "qty", "type", "order_class", "limit_price", "stop_price", "status", "filled_qty",
+            "filled_avg_price", "created_at", "filled_at", "extended_hours")
+    bas = et_simdi().replace(hour=0, minute=0, second=0, microsecond=0).isoformat()
+    for e in alpaca_paper("GET", "/v2/orders", params={"status": "all", "after": bas, "limit": 500, "nested": "true"}):
+        print("EMIR", {k: e.get(k) for k in alan})
+        for b in e.get("legs") or []:
+            print("   BACAK", {k: b.get(k) for k in alan})
+    for p in alpaca_paper("GET", "/v2/positions"):
+        print("POZISYON", {k: p.get(k) for k in ("symbol", "qty", "avg_entry_price", "current_price", "lastday_price",
+                                                 "market_value", "cost_basis", "unrealized_pl", "exchange")})
+    for d in alpaca_paper("GET", "/v2/account/activities/FILL", params={"date": et_simdi().strftime("%Y-%m-%d")}):
+        print("DOLUM", {k: d.get(k) for k in ("symbol", "side", "qty", "price", "transaction_time", "order_id")})
     print("SAAT", alpaca_paper("GET", "/v2/clock"))
 
 
