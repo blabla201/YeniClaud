@@ -92,4 +92,15 @@ gunde ortalama ~1 aday). Daha fazla aday daha fazla yanlis sinyal demektir.
 
 Not: Bot, gec baslayan calismayi ABD saatine gore kontrol eder; piyasa disindaysa eski
 veriyle sinyal uretmez, ntfy'a sessiz bir "atlandi" notu gonderir.
+ANI YUKSELIS (🚀🚀):
+Geri test (30 gun, 1 dk SIP verisi, geri_test.py) sonucu en iyi kural:
+- 09:31-10:00 ET arasi, fiyat 1-10 $, 20 gunluk ort. hacim >= 200 bin
+- 1 dakikalik bar bir onceki bara gore >= %4 yukselmis, hacim onceki 30 dk ortalamasinin >= 10 kati, yesil bar
+- Hisse basina gunde 1 uyari
+Sanal hesap artik YALNIZCA bu kuralla islem yapar (SANAL_SADECE_ANI = True):
+- Islem basina 200 $, limit alim (fiyat x 1.005), 2 dk'da dolmazsa iptal
+- Gunde en fazla 3 islem, ayni anda tek pozisyon, gunluk zarar 25 $'a ulasirsa yeni islem yok
+- Dolunca %6 izleyen stop (trailing stop); 15:50'de her sey kapanir
+Geri test uyarilari: kucuk ornek, en iyi kombinasyon secildi, gercek kayma daha yuksek olabilir.
+
 Yatirim tavsiyesi degildir.
