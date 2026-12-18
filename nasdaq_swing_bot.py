@@ -82,6 +82,11 @@ CANLI_ACILIS_YUKSELIS = 3.0          # seans acilisindan/dibinden en az +%3 (onc
 CANLI_ACILIS_DEGISIM_ALT = -5.0      # onceki kapanisa gore -%5 ile +%3 arasi (ustu normal kirilim kuralina kalir)
 CANLI_ACILIS_HACIM_KAT = 3.0         # 1 dk hacim, son 10 dk ortalamasinin en az 3 kati
 CANLI_ACILIS_DOLAR_DK = 25_000       # 1 dk IEX dolar hacmi (ilk dakikalarda IEX hacmi dusuk)
+CANLI_SIKISMA_PENCERE = (585, 930)   # "yukselis basliyor": 09:45-15:30 ET
+CANLI_SIKISMA_DK = 20                # fiyat en az 20 dk dar bir aralikta beklemis olmali
+CANLI_SIKISMA_ARALIK = 2.5           # o aralik en fazla %2,5 genislikte
+CANLI_SIKISMA_HACIM_KAT = 5.0        # cikis dakikasinin hacmi, aralik suresindeki dakika ortalamasinin 5 kati
+CANLI_SIKISMA_DOLAR_DK = 25_000      # cikis dakikasinda en az 25 bin $ (IEX)
 CANLI_MAX_BILDIRIM = 15              # bir calismada en fazla bu kadar hisse bildirilir
 CANLI_SAATLIK_MAX = 5                # bir saatte en fazla bu kadar
 # SANAL ISLEM (Alpaca paper hesabi): bot guclu sinyallerde otomatik alim yapar, stop/hedef emirleriyle birlikte
@@ -95,6 +100,10 @@ SANAL_KIRILIM_DOLAR = 100_000        # kirilim dakikasinda en az 100 bin $ (IEX)
 SANAL_KIRILIM_DEGISIM = 6.0          # ve gunluk en az +%6
 SANAL_ACILIS_YUKSELIS = 4.0          # acilis hamlesinde sanal islem icin seans dibinden en az +%4
 SANAL_ACILIS_DOLAR = 50_000           # ve o dakikada en az 50 bin $ (IEX)
+SANAL_SIKISMA_PENCERE = (585, 900)   # sikismadan cikis islemleri 09:45-15:00 ET
+SANAL_SIKISMA_DOLAR = 40_000         # cikis dakikasinda en az 40 bin $ (IEX)
+SANAL_MIN_HEDEF_KAR = 20.0           # hedefte komisyon sonrasi en az 20 $ kazandirmayacak islem acilmaz
+SANAL_BASABAS_R = 1.0                # fiyat girisin 1R ustune cikinca stop girise cekilir
 SANAL_KAPANIS_DK = 950               # 15:50 ET: acik pozisyonlar kapatilir
 MIDAS_KOMISYON = 1.5                 # Midas: alista ve satista ayri ayri
 CANLI_BEKLEME_DK = 30                # ayni hisse icin iki bildirim arasi en az 30 dk
@@ -1250,6 +1259,9 @@ class SanalHesap:
             if not (SANAL_KIRILIM_PENCERE[0] <= dk < SANAL_KIRILIM_PENCERE[1]
                     and (k["dolar"] or 0) >= SANAL_KIRILIM_DOLAR and k["degisim"] >= SANAL_KIRILIM_DEGISIM):
                 return None
+        elif k["tur"] == "sikisma":
+            if not (SANAL_SIKISMA_PENCERE[0] <= dk < SANAL_SIKISMA_PENCERE[1] and (k["dolar"] or 0) >= SANAL_SIKISMA_DOLAR):
+                return None
         elif k["tur"] == "acilis":
             if not ((k["dolar"] or 0) >= SANAL_ACILIS_DOLAR and (k.get("yukselis") or 0) >= SANAL_ACILIS_YUKSELIS):
                 return None
@@ -1275,13 +1287,17 @@ class SanalHesap:
         adet = int(min(SANAL_POZISYON_MAX / limit, SANAL_RISK / risk))
         if adet < 1:
             return None
+        hedef_kar = adet * (hedef - limit) - 2 * MIDAS_KOMISYON
+        if hedef_kar < SANAL_MIN_HEDEF_KAR:
+            print(f"SANAL: {k['sembol']} hedefte sadece {hedef_kar:.0f} $ kazandirir, islem acilmadi")
+            return None
         emir = alpaca_paper("POST", "/v2/orders", json={
             "symbol": k["sembol"], "qty": str(adet), "side": "buy", "type": "limit", "limit_price": str(limit),
             "time_in_force": "day", "order_class": "bracket",
             "take_profit": {"limit_price": str(hedef)}, "stop_loss": {"stop_price": str(stop)}})
         print("SANAL ALIM", k["sembol"], adet, limit, stop, hedef, emir.get("id"))
         return (f"🧪 Sanal hesapta alım emri: {adet} adet, en fazla {f2(limit)} $ (≈{adet * limit:,.0f} $), "
-                f"stop {f2(stop)}, hedef {f2(hedef)} · risk ≈{adet * risk:.0f} $")
+                f"stop {f2(stop)}, hedef {f2(hedef)} · risk ≈{adet * risk:.0f} $ · hedefte net ≈+{hedef_kar:.0f} $")
 
     def bakim(self, simdi_an):
         """5 dk icinde dolmayan alim emirlerini iptal eder; 15:50'de her seyi kapatir."""
@@ -1295,12 +1311,39 @@ class SanalHesap:
                 self.kapatildi = True
                 print("SANAL: gun sonu, tum emirler iptal, pozisyonlar kapatildi")
             return
+        self.basabas()
         for e in alpaca_paper("GET", "/v2/orders", params={"status": "open", "limit": 200}):
             if e.get("side") == "buy" and e.get("order_class") == "bracket" and float(e.get("filled_qty") or 0) == 0:
                 yas = (pd.Timestamp.now(tz="UTC") - pd.Timestamp(e["created_at"])).total_seconds()
                 if yas > 300:
                     alpaca_paper("DELETE", f"/v2/orders/{e['id']}")
                     print("SANAL: dolmayan alim emri iptal", e["symbol"])
+
+    def basabas(self):
+        """Fiyat girisin 1R ustune ciktiysa stop girisin 1 kurus ustune cekilir: kazanan islem zarara donmez."""
+        try:
+            fiyatlar = {p["symbol"]: (float(p["avg_entry_price"]), float(p["current_price"]))
+                        for p in alpaca_paper("GET", "/v2/positions")}
+            if not fiyatlar:
+                return
+            emirler, gorulen = [], set()
+            for nested in ("true", "false"):            # bacaklar bazen ust emrin icinde, bazen ayri listelenir
+                for e in alpaca_paper("GET", "/v2/orders", params={"status": "open", "limit": 200, "nested": nested}):
+                    for b in [e] + (e.get("legs") or []):
+                        if b.get("id") not in gorulen:
+                            gorulen.add(b.get("id")); emirler.append(b)
+            for b in emirler:
+                if (b.get("symbol") not in fiyatlar or b.get("type") != "stop" or b.get("side") != "sell"
+                        or not b.get("stop_price")):
+                    continue
+                giris, son = fiyatlar[b["symbol"]]
+                stop = float(b["stop_price"])
+                yeni = _fyt(giris + 0.01)
+                if stop < giris and son >= giris + SANAL_BASABAS_R * (giris - stop):
+                    alpaca_paper("PATCH", f"/v2/orders/{b['id']}", json={"stop_price": str(yeni)})
+                    print("SANAL: basabas stop", b["symbol"], stop, "->", yeni)
+        except Exception as ex:
+            print("basabas hatasi:", repr(ex))
 
     def rapor(self):
         """Bugunun dolan islemlerinden sembol basina kar/zarar, Midas komisyonu dusulmus. Durum dosyasina ekler."""
@@ -1373,6 +1416,10 @@ class CanliTakip:
             del liste[:100]
         self.hod[s] = max(onceki_hod, h)
         degisim = (c / g["onceki"] - 1) * 100
+        # 0a) YUKSELIS BASLIYOR: hisse uzun sure dar aralikta bekledikten sonra hacimle araligin ustune cikti.
+        # Hareketin ilk dakikasidir; stop araligin altina konur (dar stop = ayni riskle daha buyuk pozisyon).
+        if CANLI_SIKISMA_PENCERE[0] <= _dakika(t) < CANLI_SIKISMA_PENCERE[1] and self.sikisma_cikisi(s, t, o, c, v, degisim, liste):
+            return
         # 0) ACILIS HAMLESI: seansin ilk saatinde yukselisi acilisa/gun dibine gore olcer. Gune dususle (gap down)
         # baslayan hisse onceki kapanisi gecene kadar beklenmez; geciken uyari boylece onlenir.
         if CANLI_ACILIS_PENCERE[0] <= _dakika(t) < CANLI_ACILIS_PENCERE[1] and self.acilis_hamlesi(s, t, o, c, v, degisim, liste, gecmis):
@@ -1403,6 +1450,25 @@ class CanliTakip:
                 and h3 >= CANLI_HAZIR_HACIM_KAT * 3 * max(taban, 1) and d3 >= CANLI_HAZIR_MIN_DOLAR
                 and (not once3 or c > once3[-1][4])):
             self.sinyal(s, t, c, degisim, h3 / 3 / max(taban, 1), d3, "hazir", dip, zirve=onceki_hod)
+
+    def sikisma_cikisi(self, s, t, o, c, v, degisim, liste):
+        """Son CANLI_SIKISMA_DK dakika dar aralik (<= %2,5), bu bar hacimle araligin ustunde kapandi."""
+        pencere = [b for b in liste[:-1] if 0 < (t - b[0]).total_seconds() <= CANLI_SIKISMA_DK * 60]
+        if len(pencere) < CANLI_SIKISMA_DK * 0.6:                 # bekleme suresinde yeterince islem olmali
+            return False
+        if pencere[0][0] > t - pd.Timedelta(minutes=CANLI_SIKISMA_DK - 2):
+            return False
+        ust, alt = max(b[2] for b in pencere), min(b[3] for b in pencere)
+        aralik = (ust / alt - 1) * 100
+        if not (MOMENTUM_FIYAT_MIN <= c <= MOMENTUM_FIYAT_MAX and aralik <= CANLI_SIKISMA_ARALIK
+                and CANLI_ACILIS_DEGISIM_ALT <= degisim <= CANLI_DEGISIM_MAX):
+            return False
+        ort = sum(b[5] for b in pencere) / CANLI_SIKISMA_DK
+        kat = v / max(ort, 1)
+        if not (c > o and c > ust and c * v >= CANLI_SIKISMA_DOLAR_DK and kat >= CANLI_SIKISMA_HACIM_KAT):
+            return False
+        self.sinyal(s, t, c, degisim, kat, c * v, "sikisma", alt, zirve=ust, yukselis=aralik, stop_fiyat=alt * 0.998)
+        return True
 
     def acilis_hamlesi(self, s, t, o, c, v, degisim, liste, gecmis):
         """09:31-10:30: fiyat seans acilisindan/dibinden en az +%3, hacimle seans zirvesini kiriyorsa uyari verir."""
@@ -1485,10 +1551,10 @@ class CanliTakip:
                 del self.haber_bekleyen[s]
                 print(f"HABER ELENDI {s}: {neden} | {k['baslik'][:70]}")
 
-    def sinyal(self, s, an, fiyat, degisim, kat, dolar, tur, dip, zirve=None, yukselis=None):
-        anahtar = (s, tur if tur in ("hazir", "acilis") else "diger")
+    def sinyal(self, s, an, fiyat, degisim, kat, dolar, tur, dip, zirve=None, yukselis=None, stop_fiyat=None):
+        anahtar = (s, tur if tur in ("hazir", "acilis", "sikisma") else "diger")
         son = self.son_bildirim.get(anahtar)
-        bekleme = 24 * 60 if tur in ("hazir", "acilis") else CANLI_BEKLEME_DK   # "hazirlaniyor"/"acilis" gunde bir kez
+        bekleme = 24 * 60 if tur in ("hazir", "acilis", "sikisma") else CANLI_BEKLEME_DK   # "hazirlaniyor"/"acilis" gunde bir kez
         if son is not None and (an - son).total_seconds() < bekleme * 60:
             return
         self.son_bildirim[anahtar] = an
@@ -1496,7 +1562,10 @@ class CanliTakip:
             giris = yuv(max(zirve or fiyat, fiyat) * 1.003, fiyat)        # zirve kirilirsa giris
         else:
             giris = yuv(fiyat * 1.003, fiyat)
-        stop = yuv(max(min(dip, giris * 0.97), giris * 0.93), giris)
+        if stop_fiyat:                                                     # dar stop: en az %1,5, en fazla %7
+            stop = yuv(max(min(stop_fiyat, giris * 0.985), giris * 0.93), giris)
+        else:
+            stop = yuv(max(min(dip, giris * 0.97), giris * 0.93), giris)
         hedef = yuv(giris + 2 * (giris - stop), giris)
         saatlik = [x for x in self.gonderilen if (an - x).total_seconds() < 3600]
         gonder = len(self.gonderilen) < CANLI_MAX_BILDIRIM and len(saatlik) < CANLI_SAATLIK_MAX
@@ -1529,6 +1598,9 @@ class CanliTakip:
                 uzak = (k["zirve"] / k["fiyat"] - 1) * 100 if k.get("zirve") else 0
                 ust = (f"👀 {k['sembol']} · {k['an']} ET · HAZIRLANIYOR: zirveye %{uzak:.1f} kaldı, son 3 dk hacim "
                        f"{k['kat']}x, bugün {pct(k['degisim'], 1)}\n⏳ Zirve {f2(k['zirve'])} $ hacimle kırılırsa giriş")
+            elif k["tur"] == "sikisma":
+                ust = (f"🟢 {k['sembol']} · {k['an']} ET · YÜKSELİŞ BAŞLIYOR: {CANLI_SIKISMA_DK} dk %{k['yukselis']:.1f} "
+                       f"aralıkta bekledi, hacimle yukarı çıktı · 1 dk hacim {k['kat']}x · bugün {pct(k['degisim'], 1)}")
             elif k["tur"] == "acilis":
                 ust = (f"🚀 {k['sembol']} · {k['an']} ET · AÇILIŞ HAMLESİ: seans dibinden {pct(k['yukselis'], 1)}, "
                        f"önceki kapanışa göre {pct(k['degisim'], 1)} · 1 dk hacim {k['kat']}x")
