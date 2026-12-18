@@ -37,6 +37,8 @@ isi olarak 5 saat 45 dakikaya kadar acik kalir (en gec 16:00 New York'ta durur).
   🟢 YUKSELIS BASLIYOR (09:45-15:30): hisse en az 20 dk %2,5'ten dar bir aralikta bekledikten sonra
      hacimle (aralik ortalamasinin 5 kati, en az 25 bin $) araligin ustunde yesil kapanir. Hareketin ilk
      dakikasidir. Stop araligin altina konur (en az %1,5, en fazla %7). Hisse basina gunde bir kez.
+     Hisse son 20 gunde gunde en az %4 oynamis olmali; kapanis araligin en az %0,3 ustunde olmali
+     (18 Ara MPT: tek kurusluk, %0,23'luk kirilim yuzunden 500 adet alinmisti).
      (17 Ara NN: eski kural 14:39'da 9.32 $, yeni kural 14:38'de 9.14 $.)
   🚀 ACILIS HAMLESI (09:31-10:30): gune dususle baslayan hisseler icin. Yukselisi onceki kapanisa
      degil seans acilisina/gun dibine gore olcer: acilistan en az +%3, onceki kapanisa gore -%5 ile
@@ -54,6 +56,7 @@ Bir calismada en fazla 15, bir saatte en fazla 5 bildirim (17 Ara: sinirsiz ayar
 Ayni hisse icin kirilim/haber bildirimi 30 dakikada en fazla bir kez. Sanal islem: yukselis basliyor uyarisinda 09:45-15:00 ve o dakikada en az 40 bin $.
 Hedefte komisyon sonrasi en az 20 $ kazandirmayacak islem acilmaz. Fiyat girisin 1R ustune cikinca
 stop girise cekilir (kazanan islem zarara donmez).
+Zaman stopu: alimdan 45 dk sonra fiyat girisin 0,5R ustune hic cikmadiysa islem kapatilir.
 Sanal islem: acilis hamlesinde seans dibinden en az +%4 ve o dakikada en az 50 bin $.
 Gun sonunda sonuc ozeti
 gelir. Tum dakikalik barlar GitHub'da calismanin "Artifacts" bolumune 30 gun saklanir
@@ -64,12 +67,14 @@ SANAL ISLEM (Alpaca paper hesabi, gercek para degil)
 Canli mod guclu sinyallerde Alpaca sanal hesabinda otomatik alim yapar (stop ve hedef emirleriyle):
   - Kirilim: sadece 09:30-10:30 ET, kirilim dakikasinda en az 100 bin $ ve gunluk en az +%6
   - Haber: ABD'de tepki goren haber sinyali (09:30-15:30)
-  - Gunde en fazla 3 islem; gunluk zarar 2 islemlik riske ulasirsa o gun yeni islem yok
-  - Islem basina risk 25 $, pozisyon en fazla 2.000 $ (secret/degisken: SANAL_RISK, SANAL_POZISYON)
+  - Gunluk zarar 2 islemlik riske ulasirsa o gun yeni islem yok
+  - Gercek sermayeye gore: islem basina en fazla 200 $ pozisyon, gunde 1 islem (nakit hesapta 200 $ gunde
+    bir kez kullanilabilir), stopta en fazla 25 $ (degisken: SANAL_POZISYON, SANAL_RISK).
+    Hedefte komisyon sonrasi en az 5 $ kazandirmayacak islem acilmaz.
   - 5 dakikada dolmayan alim emri iptal; 15:50 ET'de tum pozisyonlar kapatilir
   - Aksam "SANAL ISLEM RAPORU": Midas komisyonu (1,5 $ + 1,5 $) dusulmus net sonuc, durum/sanal_alpaca.json
 "sanal_kontrol" modu hesabi kontrol eder, islem yapmaz.
-Gercek paraya gecis olcutu: en az 40 sanal islem ve komisyon sonrasi net arti.
+Gercek paraya gecis olcutu: 200 $ ayariyla en az 20 sanal islem ve komisyon sonrasi net arti.
 
 ERKEN MOMENTUM MODU
 Bugun sadece %5-20 yukselmis (henuz cok degil), son 15 dakikada hacmi gunun onceki

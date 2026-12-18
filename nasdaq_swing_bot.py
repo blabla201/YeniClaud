@@ -27,7 +27,7 @@ import requests
 import yfinance as yf
 
 # ---------------- AYARLAR ----------------
-SERMAYE = float(os.environ.get("SERMAYE", "100"))      # islem basina dolar
+SERMAYE = float(os.environ.get("SERMAYE", "200"))      # islem basina dolar (gercek sermaye ~200 $)
 KOMISYON = 1.50                                        # Midas: alista ve satista ayri ayri
 FIYAT_MIN, FIYAT_MAX = 0.30, 5.00
 MIN_ORT_HACIM = 150_000                                # 20 gunluk ortalama adet (16 gunluk denemeye gore 400k cok az aday birakiyordu)
@@ -87,13 +87,15 @@ CANLI_SIKISMA_DK = 20                # fiyat en az 20 dk dar bir aralikta beklem
 CANLI_SIKISMA_ARALIK = 2.5           # o aralik en fazla %2,5 genislikte
 CANLI_SIKISMA_HACIM_KAT = 5.0        # cikis dakikasinin hacmi, aralik suresindeki dakika ortalamasinin 5 kati
 CANLI_SIKISMA_DOLAR_DK = 25_000      # cikis dakikasinda en az 25 bin $ (IEX)
+CANLI_SIKISMA_MIN_OYNAKLIK = 4.0     # hissenin son 20 gunluk medyan gun ici araligi en az %4 (REIT gibi durgun hisseler elenir)
+CANLI_SIKISMA_KIRILIM = 0.3          # kapanis araligin en az %0,3 ustunde (tek kurusluk kirilim sayilmaz)
 CANLI_MAX_BILDIRIM = 15              # bir calismada en fazla bu kadar hisse bildirilir
 CANLI_SAATLIK_MAX = 5                # bir saatte en fazla bu kadar
 # SANAL ISLEM (Alpaca paper hesabi): bot guclu sinyallerde otomatik alim yapar, stop/hedef emirleriyle birlikte
 ALPACA_PAPER = "https://paper-api.alpaca.markets"
-SANAL_POZISYON_MAX = float(os.environ.get("SANAL_POZISYON", "2000"))   # bir islemde en fazla $
+SANAL_POZISYON_MAX = float(os.environ.get("SANAL_POZISYON", "200"))    # bir islemde en fazla $ (gercek sermaye ~200 $)
 SANAL_RISK = float(os.environ.get("SANAL_RISK", "25"))                 # islem basina stopta kaybedilecek en fazla $
-SANAL_MAX_ISLEM = 3                  # gunde en fazla islem
+SANAL_MAX_ISLEM = 1                  # gunde en fazla islem (nakit hesapta 200 $ gunde bir kez kullanilabilir)
 SANAL_GUNLUK_ZARAR_R = 2             # gunluk zarar bu kadar riske ulasirsa o gun yeni islem yok
 SANAL_KIRILIM_PENCERE = (570, 630)   # kirilim islemleri sadece 09:30-10:30 ET
 SANAL_KIRILIM_DOLAR = 100_000        # kirilim dakikasinda en az 100 bin $ (IEX)
@@ -102,7 +104,9 @@ SANAL_ACILIS_YUKSELIS = 4.0          # acilis hamlesinde sanal islem icin seans 
 SANAL_ACILIS_DOLAR = 50_000           # ve o dakikada en az 50 bin $ (IEX)
 SANAL_SIKISMA_PENCERE = (585, 900)   # sikismadan cikis islemleri 09:45-15:00 ET
 SANAL_SIKISMA_DOLAR = 40_000         # cikis dakikasinda en az 40 bin $ (IEX)
-SANAL_MIN_HEDEF_KAR = 20.0           # hedefte komisyon sonrasi en az 20 $ kazandirmayacak islem acilmaz
+SANAL_MIN_HEDEF_KAR = 5.0            # hedefte komisyon sonrasi en az 5 $ kazandirmayacak islem acilmaz (200 $ ile ~%4 hareket)
+SANAL_ZAMAN_STOP_DK = 45             # alimdan 45 dk sonra fiyat girisin 0,5R ustune hic cikmadiysa islem kapatilir
+SANAL_ZAMAN_STOP_R = 0.5
 SANAL_BASABAS_R = 1.0                # fiyat girisin 1R ustune cikinca stop girise cekilir
 SANAL_KAPANIS_DK = 950               # 15:50 ET: acik pozisyonlar kapatilir
 MIDAS_KOMISYON = 1.5                 # Midas: alista ve satista ayri ayri
@@ -1019,6 +1023,7 @@ def gunluk_ozet(semboller, bugun_et):
                     continue
                 sonuc[s] = {"onceki": float(once["Close"].iloc[-1]), "onceki_yuksek": float(once["High"].iloc[-1]),
                             "ort_hacim": float(once["Volume"].tail(20).mean()),
+                            "oynaklik": float(((once["High"] / once["Low"] - 1) * 100).tail(20).median()),
                             "bugun": (bug.iloc[-1] if len(bug) else None)}
             except Exception:
                 pass
@@ -1236,6 +1241,9 @@ class SanalHesap:
 
     def __init__(self):
         self.aktif, self.kapatildi = False, False
+        self.zirveler = {}            # pozisyon basina gorulen en yuksek fiyat (zaman stopu icin)
+        self.eski_kapatildi = False
+        self.eski_kz = {}             # onceki gunden kalip bugun kapatilan pozisyonlarin kar/zarari
         try:
             hesap = alpaca_paper("GET", "/v2/account")
             self.aktif = hesap.get("status") == "ACTIVE"
@@ -1305,19 +1313,48 @@ class SanalHesap:
             return
         if _dakika(simdi_an) >= SANAL_KAPANIS_DK:
             if not self.kapatildi:
-                alpaca_paper("DELETE", "/v2/orders")
-                time.sleep(2)
-                alpaca_paper("DELETE", "/v2/positions")
-                self.kapatildi = True
-                print("SANAL: gun sonu, tum emirler iptal, pozisyonlar kapatildi")
+                self.hepsini_kapat()
             return
+        if _dakika(simdi_an) >= 570 and not self.eski_kapatildi:
+            self.eski_pozisyonlari_kapat()
         self.basabas()
+        self.zaman_stopu()
         for e in alpaca_paper("GET", "/v2/orders", params={"status": "open", "limit": 200}):
             if e.get("side") == "buy" and e.get("order_class") == "bracket" and float(e.get("filled_qty") or 0) == 0:
                 yas = (pd.Timestamp.now(tz="UTC") - pd.Timestamp(e["created_at"])).total_seconds()
                 if yas > 300:
                     alpaca_paper("DELETE", f"/v2/orders/{e['id']}")
                     print("SANAL: dolmayan alim emri iptal", e["symbol"])
+
+    def hepsini_kapat(self, deneme=5):
+        """Gun sonu: emirleri iptal edip pozisyonlari kapatir ve GERCEKTEN kapandigini dogrular.
+        (18 Ara: iptal edilen bracket bacaklari beklenirken kapatma emri gecmedi, pozisyonlar acik kaldi.)"""
+        for i in range(deneme):
+            try:
+                alpaca_paper("DELETE", "/v2/positions", params={"cancel_orders": "true"})
+            except Exception as ex:
+                print("SANAL: kapatma hatasi:", repr(ex))
+            time.sleep(6)
+            kalan = [p["symbol"] for p in alpaca_paper("GET", "/v2/positions")]
+            if not kalan:
+                self.kapatildi = True
+                print(f"SANAL: gun sonu, tum pozisyonlar kapandi ({i + 1}. deneme)")
+                return True
+            print(f"SANAL: {i + 1}. denemede hala acik: {kalan}")
+        return False
+
+    def eski_pozisyonlari_kapat(self):
+        """Onceki gunlerden kalan (bugun alinmamis) pozisyonlari seans acilinca kapatir."""
+        self.eski_kapatildi = True
+        try:
+            bugun = {e["symbol"] for e in self.bugunku_alimlar()}
+            for p in alpaca_paper("GET", "/v2/positions"):
+                if p["symbol"] not in bugun:
+                    self.eski_kz[p["symbol"]] = float(p.get("unrealized_intraday_pl") or 0)   # onceki kapanistan beri (onceki gun raporu kapanis degeriyle yazildi)
+                    alpaca_paper("DELETE", f"/v2/positions/{p['symbol']}", params={"cancel_orders": "true"})
+                    print("SANAL: onceki gunden kalan pozisyon kapatildi", p["symbol"], p["qty"])
+        except Exception as ex:
+            print("SANAL: eski pozisyon kapatma hatasi:", repr(ex))
 
     def basabas(self):
         """Fiyat girisin 1R ustune ciktiysa stop girisin 1 kurus ustune cekilir: kazanan islem zarara donmez."""
@@ -1345,6 +1382,35 @@ class SanalHesap:
         except Exception as ex:
             print("basabas hatasi:", repr(ex))
 
+    def zaman_stopu(self):
+        """Hareket etmeyen islemden cik: alimdan SANAL_ZAMAN_STOP_DK dk sonra fiyat girisin 0,5R ustune hic
+        cikmadiysa pozisyon (ve bekleyen hedef/stop emirleri) kapatilir; para olu hissede beklemez."""
+        try:
+            pozlar = {p["symbol"]: float(p["current_price"]) for p in alpaca_paper("GET", "/v2/positions")}
+            if not pozlar:
+                return
+            bas = et_simdi().replace(hour=0, minute=0, second=0, microsecond=0).isoformat()
+            simdi_utc = pd.Timestamp.now(tz="UTC")
+            for e in alpaca_paper("GET", "/v2/orders", params={"status": "all", "after": bas, "limit": 500, "nested": "true"}):
+                sem = e.get("symbol")
+                if (sem not in pozlar or e.get("side") != "buy" or e.get("order_class") != "bracket"
+                        or e.get("status") != "filled" or not e.get("filled_at")):
+                    continue
+                giris = float(e["filled_avg_price"])
+                stoplar = [float(b["stop_price"]) for b in e.get("legs") or [] if b.get("type") == "stop" and b.get("stop_price")]
+                if not stoplar or stoplar[0] >= giris:            # stop girise cekilmis: islem korunuyor, dokunma
+                    continue
+                r = giris - stoplar[0]
+                yas_dk = (simdi_utc - pd.Timestamp(e["filled_at"])).total_seconds() / 60
+                en_yuksek = self.zirveler.get(sem, giris)
+                en_yuksek = max(en_yuksek, pozlar[sem])
+                self.zirveler[sem] = en_yuksek
+                if yas_dk >= SANAL_ZAMAN_STOP_DK and en_yuksek < giris + SANAL_ZAMAN_STOP_R * r:
+                    alpaca_paper("DELETE", f"/v2/positions/{sem}", params={"cancel_orders": "true"})
+                    print(f"SANAL: zaman stopu {sem}: {yas_dk:.0f} dk, en yuksek {en_yuksek} < {giris + SANAL_ZAMAN_STOP_R * r:.2f}")
+        except Exception as ex:
+            print("zaman stopu hatasi:", repr(ex))
+
     def rapor(self):
         """Bugunun dolan islemlerinden sembol basina kar/zarar, Midas komisyonu dusulmus. Durum dosyasina ekler."""
         tarih = et_simdi().strftime("%Y-%m-%d")
@@ -1358,12 +1424,30 @@ class SanalHesap:
             else:
                 x["sat"] += tutar; x["sat_adet"] += float(d["qty"])
             x["emir"].add(d.get("order_id"))
+        try:
+            anlik = {p["symbol"]: float(p["current_price"]) for p in alpaca_paper("GET", "/v2/positions")}
+        except Exception:
+            anlik = {}
         satirlar, brut, komisyon = [], 0.0, 0.0
+        eski = getattr(self, "eski_kz", {})
         for s, x in sem.items():
+            if x["al_adet"] == 0 and s in eski:            # onceki gunden kalan pozisyonun satisi: kar/zarari ayri yazilir
+                kom = MIDAS_KOMISYON
+                brut += eski[s]; komisyon += kom
+                satirlar.append(f"{s}: önceki günden kalan pozisyon kapatıldı, yaklaşık {eski[s]:+.2f} $, komisyon −{kom:.2f} $")
+                continue
+            kalan = x["al_adet"] - x["sat_adet"]
+            acik = ""
+            if abs(kalan) > 1e-6:                      # kapanmamis pozisyon: anlik fiyatla degerle (alis tutarini zarar sayma)
+                fiyat = anlik.get(s)
+                if fiyat is not None:
+                    x["sat"] += kalan * fiyat
+                    acik = f" (AÇIK KALDI, {f2(fiyat)} $ ile değerlendi)"
+                else:
+                    acik = " (AÇIK KALDI, fiyat alınamadı)"
             kz = x["sat"] - x["al"]
             kom = MIDAS_KOMISYON * len(x["emir"])
             brut += kz; komisyon += kom
-            acik = " (acik kaldi!)" if abs(x["al_adet"] - x["sat_adet"]) > 1e-6 else ""
             satirlar.append(f"{s}: {x['al_adet']:.0f} adet, brut {kz:+.2f} $, komisyon −{kom:.2f} $ → net {kz - kom:+.2f} ${acik}")
         net = brut - komisyon
         yol = os.path.join(DURUM_DIR, "sanal_alpaca.json")
@@ -1375,7 +1459,7 @@ class SanalHesap:
         return (f"📒 SANAL İŞLEM RAPORU · {tr_zaman()}\nBugün {len(sem)} işlem · brüt {brut:+.2f} $ · Midas komisyonu −{komisyon:.2f} $ "
                 f"· net {net:+.2f} $\n" + ("\n".join(satirlar) if satirlar else "Bugün işlem açılmadı.") +
                 f"\n\nBaşlangıçtan beri: {islem} işlem, net {toplam:+.2f} $ ({len(kayit)} gün)"
-                "\nGerçek para değil; Alpaca sanal hesabı. Gerçeğe geçiş için en az 40 işlem ve komisyon sonrası artı gerekir.")
+                f"\nGerçek para değil; Alpaca sanal hesabı. İşlem başına {SANAL_POZISYON_MAX:.0f} $ (gerçek sermayeye göre). Gerçeğe geçiş için en az 20 işlem ve komisyon sonrası artı gerekir.")
 
 
 class CanliTakip:
@@ -1453,6 +1537,8 @@ class CanliTakip:
 
     def sikisma_cikisi(self, s, t, o, c, v, degisim, liste):
         """Son CANLI_SIKISMA_DK dakika dar aralik (<= %2,5), bu bar hacimle araligin ustunde kapandi."""
+        if self.g.get(s, {}).get("oynaklik", 0) < CANLI_SIKISMA_MIN_OYNAKLIK:
+            return False                     # her gun az oynayan hissede dar aralik normaldir, hedefe gitmez
         pencere = [b for b in liste[:-1] if 0 < (t - b[0]).total_seconds() <= CANLI_SIKISMA_DK * 60]
         if len(pencere) < CANLI_SIKISMA_DK * 0.6:                 # bekleme suresinde yeterince islem olmali
             return False
@@ -1465,7 +1551,7 @@ class CanliTakip:
             return False
         ort = sum(b[5] for b in pencere) / CANLI_SIKISMA_DK
         kat = v / max(ort, 1)
-        if not (c > o and c > ust and c * v >= CANLI_SIKISMA_DOLAR_DK and kat >= CANLI_SIKISMA_HACIM_KAT):
+        if not (c > o and c >= ust * (1 + CANLI_SIKISMA_KIRILIM / 100) and c * v >= CANLI_SIKISMA_DOLAR_DK and kat >= CANLI_SIKISMA_HACIM_KAT):
             return False
         self.sinyal(s, t, c, degisim, kat, c * v, "sikisma", alt, zirve=ust, yukselis=aralik, stop_fiyat=alt * 0.998)
         return True
@@ -1786,7 +1872,7 @@ def mod_canli(test=False):
     if not test:
         json_yaz(os.path.join(DURUM_DIR, "canli.json"), kayit)
         if satirlar:
-            bildir(f"🔴 CANLI özet · {tr_zaman()}\n{len(takip.gonderilen)} bildirim ({len(takip.sinyaller)} sinyalden), 100 $'lık işlemlerle toplam {toplam:+.2f} $\n\n"
+            bildir(f"🔴 CANLI özet · {tr_zaman()}\n{len(takip.gonderilen)} bildirim ({len(takip.sinyaller)} sinyalden), {SERMAYE:.0f} $'lık işlemlerle toplam {toplam:+.2f} $\n\n"
                    + "\n".join(satirlar[:20]) + FOOTER, "Nasdaq CANLI ozet", "low", "bar_chart")
 
 
