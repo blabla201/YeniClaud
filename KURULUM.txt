@@ -67,12 +67,14 @@ SANAL ISLEM (Alpaca paper hesabi, gercek para degil)
 Canli mod guclu sinyallerde Alpaca sanal hesabinda otomatik alim yapar (stop ve hedef emirleriyle):
   - Kirilim: sadece 09:30-10:30 ET, kirilim dakikasinda en az 100 bin $ ve gunluk en az +%6
   - Haber: ABD'de tepki goren haber sinyali (09:30-15:30)
-  - Gunde en fazla 3 islem; gunluk zarar 2 islemlik riske ulasirsa o gun yeni islem yok
-  - Islem basina risk 25 $, pozisyon en fazla 2.000 $ (secret/degisken: SANAL_RISK, SANAL_POZISYON)
+  - Gunluk zarar 2 islemlik riske ulasirsa o gun yeni islem yok
+  - Gercek sermayeye gore: islem basina en fazla 200 $ pozisyon, gunde 1 islem (nakit hesapta 200 $ gunde
+    bir kez kullanilabilir), stopta en fazla 25 $ (degisken: SANAL_POZISYON, SANAL_RISK).
+    Hedefte komisyon sonrasi en az 5 $ kazandirmayacak islem acilmaz.
   - 5 dakikada dolmayan alim emri iptal; 15:50 ET'de tum pozisyonlar kapatilir
   - Aksam "SANAL ISLEM RAPORU": Midas komisyonu (1,5 $ + 1,5 $) dusulmus net sonuc, durum/sanal_alpaca.json
 "sanal_kontrol" modu hesabi kontrol eder, islem yapmaz.
-Gercek paraya gecis olcutu: en az 40 sanal islem ve komisyon sonrasi net arti.
+Gercek paraya gecis olcutu: 200 $ ayariyla en az 20 sanal islem ve komisyon sonrasi net arti.
 
 ERKEN MOMENTUM MODU
 Bugun sadece %5-20 yukselmis (henuz cok degil), son 15 dakikada hacmi gunun onceki

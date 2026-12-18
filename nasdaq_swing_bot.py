@@ -27,7 +27,7 @@ import requests
 import yfinance as yf
 
 # ---------------- AYARLAR ----------------
-SERMAYE = float(os.environ.get("SERMAYE", "100"))      # islem basina dolar
+SERMAYE = float(os.environ.get("SERMAYE", "200"))      # islem basina dolar (gercek sermaye ~200 $)
 KOMISYON = 1.50                                        # Midas: alista ve satista ayri ayri
 FIYAT_MIN, FIYAT_MAX = 0.30, 5.00
 MIN_ORT_HACIM = 150_000                                # 20 gunluk ortalama adet (16 gunluk denemeye gore 400k cok az aday birakiyordu)
@@ -93,9 +93,9 @@ CANLI_MAX_BILDIRIM = 15              # bir calismada en fazla bu kadar hisse bil
 CANLI_SAATLIK_MAX = 5                # bir saatte en fazla bu kadar
 # SANAL ISLEM (Alpaca paper hesabi): bot guclu sinyallerde otomatik alim yapar, stop/hedef emirleriyle birlikte
 ALPACA_PAPER = "https://paper-api.alpaca.markets"
-SANAL_POZISYON_MAX = float(os.environ.get("SANAL_POZISYON", "2000"))   # bir islemde en fazla $
+SANAL_POZISYON_MAX = float(os.environ.get("SANAL_POZISYON", "200"))    # bir islemde en fazla $ (gercek sermaye ~200 $)
 SANAL_RISK = float(os.environ.get("SANAL_RISK", "25"))                 # islem basina stopta kaybedilecek en fazla $
-SANAL_MAX_ISLEM = 3                  # gunde en fazla islem
+SANAL_MAX_ISLEM = 1                  # gunde en fazla islem (nakit hesapta 200 $ gunde bir kez kullanilabilir)
 SANAL_GUNLUK_ZARAR_R = 2             # gunluk zarar bu kadar riske ulasirsa o gun yeni islem yok
 SANAL_KIRILIM_PENCERE = (570, 630)   # kirilim islemleri sadece 09:30-10:30 ET
 SANAL_KIRILIM_DOLAR = 100_000        # kirilim dakikasinda en az 100 bin $ (IEX)
@@ -104,7 +104,7 @@ SANAL_ACILIS_YUKSELIS = 4.0          # acilis hamlesinde sanal islem icin seans 
 SANAL_ACILIS_DOLAR = 50_000           # ve o dakikada en az 50 bin $ (IEX)
 SANAL_SIKISMA_PENCERE = (585, 900)   # sikismadan cikis islemleri 09:45-15:00 ET
 SANAL_SIKISMA_DOLAR = 40_000         # cikis dakikasinda en az 40 bin $ (IEX)
-SANAL_MIN_HEDEF_KAR = 20.0           # hedefte komisyon sonrasi en az 20 $ kazandirmayacak islem acilmaz
+SANAL_MIN_HEDEF_KAR = 5.0            # hedefte komisyon sonrasi en az 5 $ kazandirmayacak islem acilmaz (200 $ ile ~%4 hareket)
 SANAL_ZAMAN_STOP_DK = 45             # alimdan 45 dk sonra fiyat girisin 0,5R ustune hic cikmadiysa islem kapatilir
 SANAL_ZAMAN_STOP_R = 0.5
 SANAL_BASABAS_R = 1.0                # fiyat girisin 1R ustune cikinca stop girise cekilir
@@ -1459,7 +1459,7 @@ class SanalHesap:
         return (f"📒 SANAL İŞLEM RAPORU · {tr_zaman()}\nBugün {len(sem)} işlem · brüt {brut:+.2f} $ · Midas komisyonu −{komisyon:.2f} $ "
                 f"· net {net:+.2f} $\n" + ("\n".join(satirlar) if satirlar else "Bugün işlem açılmadı.") +
                 f"\n\nBaşlangıçtan beri: {islem} işlem, net {toplam:+.2f} $ ({len(kayit)} gün)"
-                "\nGerçek para değil; Alpaca sanal hesabı. Gerçeğe geçiş için en az 40 işlem ve komisyon sonrası artı gerekir.")
+                f"\nGerçek para değil; Alpaca sanal hesabı. İşlem başına {SANAL_POZISYON_MAX:.0f} $ (gerçek sermayeye göre). Gerçeğe geçiş için en az 20 işlem ve komisyon sonrası artı gerekir.")
 
 
 class CanliTakip:
@@ -1872,7 +1872,7 @@ def mod_canli(test=False):
     if not test:
         json_yaz(os.path.join(DURUM_DIR, "canli.json"), kayit)
         if satirlar:
-            bildir(f"🔴 CANLI özet · {tr_zaman()}\n{len(takip.gonderilen)} bildirim ({len(takip.sinyaller)} sinyalden), 100 $'lık işlemlerle toplam {toplam:+.2f} $\n\n"
+            bildir(f"🔴 CANLI özet · {tr_zaman()}\n{len(takip.gonderilen)} bildirim ({len(takip.sinyaller)} sinyalden), {SERMAYE:.0f} $'lık işlemlerle toplam {toplam:+.2f} $\n\n"
                    + "\n".join(satirlar[:20]) + FOOTER, "Nasdaq CANLI ozet", "low", "bar_chart")
 
 
