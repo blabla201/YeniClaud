@@ -182,6 +182,20 @@ def mod_geri_test():
                                            yedi_ustu=("net", lambda x: (x >= 7).mean() * 100),
                                            toplam=("net", "sum")).round(2)
     print(oz.to_string())
+    print("\n==== Sadece 09:30-10:00 sinyalleri ====")
+    erken = r[r.dk < 600]
+    oz2 = erken.groupby(["kural", "cikis"]).agg(islem=("net", "size"), isabet=("net", lambda x: (x > 0).mean() * 100),
+                                                ort_net=("net", "mean"), yedi_ustu=("net", lambda x: (x >= 7).mean() * 100),
+                                                toplam=("net", "sum")).round(2)
+    print(oz2.to_string())
+    print("\n==== GUNDE TEK ISLEM (gunun ilk sinyali, 200 $ sermaye gercegi) ====")
+    for pencere_ad, alt in (("tum gun", r), ("09:30-10:00", erken)):
+        ilk = alt.sort_values("dk").groupby(["kural", "cikis", "gun"]).head(1)
+        oz3 = ilk.groupby(["kural", "cikis"]).agg(islem_gunu=("net", "size"), isabet=("net", lambda x: (x > 0).mean() * 100),
+                                                  ort_net=("net", "mean"), toplam=("net", "sum"),
+                                                  en_kotu=("net", "min"), en_iyi=("net", "max")).round(2)
+        print(f"-- {pencere_ad} --")
+        print(oz3.to_string())
     print("\n==== Saat dilimine gore (kural P3-K10, cikis iz4) ====")
     x = r[(r.kural == "P3-K10") & (r.cikis == "iz4")].copy()
     x["dilim"] = pd.cut(x["dk"], [570, 600, 630, 720, 840, 901], labels=["09:30-10", "10-10:30", "10:30-12", "12-14", "14-15"])
