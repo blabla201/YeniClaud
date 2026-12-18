@@ -92,7 +92,7 @@ def mod_geri_test():
         return
     bugun = pd.Timestamp(b.et_simdi()).normalize()
     bas = (bugun - pd.Timedelta(days=60)).strftime("%Y-%m-%d")
-    bit = bugun.strftime("%Y-%m-%d")
+    bit = (pd.Timestamp.now(tz="UTC") - pd.Timedelta(minutes=30)).strftime("%Y-%m-%dT%H:%M:%SZ")  # ucretsiz plan: son 15 dk SIP yok
     semboller = sorted(b.tum_abd_sembolleri())
     print("sembol:", len(semboller))
     gunluk = gunluk_barlar(semboller, bas, bit)
