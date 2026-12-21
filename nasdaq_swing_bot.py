@@ -90,6 +90,8 @@ CANLI_SIKISMA_DOLAR_DK = 25_000      # cikis dakikasinda en az 25 bin $ (IEX)
 CANLI_SIKISMA_MIN_OYNAKLIK = 4.0     # hissenin son 20 gunluk medyan gun ici araligi en az %4 (REIT gibi durgun hisseler elenir)
 CANLI_SIKISMA_KIRILIM = 0.3          # kapanis araligin en az %0,3 ustunde (tek kurusluk kirilim sayilmaz)
 # ANI YUKSELIS (geri test 30 gun, 1 dk SIP: 09:30-10:00, %+4 bar, 10x hacim, %6 izleyen stop -> 28 islem, ort. +7,7 $/islem)
+CANLI_ANI_AKTIF = False              # KAPALI: gelecege bakmayan geri test (geri_test2, 30 gun) tum giris/cikis
+                                     # seceneklerinde zarar gosterdi; ilk canli gun (21 Ara) 6 sinyalin 6'si zarardaydi
 CANLI_ANI_PENCERE = (571, 600)       # 09:31-10:00 ET
 CANLI_ANI_BAR_GETIRI = 4.0           # 1 dk barin bir onceki bara gore en az %4 yukselisi
 CANLI_ANI_HACIM_KAT = 10.0           # bar hacmi, onceki 30 dk'nin dakika ortalamasinin en az 10 kati
@@ -1575,7 +1577,7 @@ class CanliTakip:
         self.hod[s] = max(onceki_hod, h)
         degisim = (c / g["onceki"] - 1) * 100
         # 00) ANI YUKSELIS: seansin ilk yarim saatinde tek dakikada %4+ sicrama ve 10 kat hacim (hareketin ilk dakikasi)
-        if CANLI_ANI_PENCERE[0] <= _dakika(t) < CANLI_ANI_PENCERE[1] and self.ani_yukselis(s, t, o, c, v, degisim, liste):
+        if CANLI_ANI_AKTIF and CANLI_ANI_PENCERE[0] <= _dakika(t) < CANLI_ANI_PENCERE[1] and self.ani_yukselis(s, t, o, c, v, degisim, liste):
             return
         # 0a) YUKSELIS BASLIYOR: hisse uzun sure dar aralikta bekledikten sonra hacimle araligin ustune cikti.
         # Hareketin ilk dakikasidir; stop araligin altina konur (dar stop = ayni riskle daha buyuk pozisyon).
