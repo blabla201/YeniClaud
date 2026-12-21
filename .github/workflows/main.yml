@@ -23,7 +23,7 @@ concurrency:
 jobs:
   calistir:
     runs-on: ubuntu-latest
-    timeout-minutes: ${{ startsWith(github.event.inputs.mod, 'canli') && 355 || 30 }}
+    timeout-minutes: ${{ (startsWith(github.event.inputs.mod, 'canli') && 355) || (startsWith(github.event.inputs.mod, 'geri_test') && 120) || 30 }}
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6

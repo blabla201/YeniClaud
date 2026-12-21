@@ -2460,7 +2460,8 @@ if __name__ == "__main__":
          "erken": mod_erken, "erken_sina": mod_erken_sina,
          "canli": mod_canli, "canli_test": lambda: mod_canli(test=True),
          "sanal_kontrol": mod_sanal_kontrol,
-         "geri_test": lambda: __import__("geri_test").mod_geri_test()}.get(mod, mod_kirilim)()
+         "geri_test": lambda: __import__("geri_test").mod_geri_test(),
+         "geri_test2": lambda: __import__("geri_test2").mod_geri_test2()}.get(mod, mod_kirilim)()
     except Exception as e:
         bildir(f"Bot hata verdi: {e}", "Bot HATA", "urgent", "warning")
         raise
