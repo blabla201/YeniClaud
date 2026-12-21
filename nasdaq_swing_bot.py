@@ -2464,7 +2464,8 @@ if __name__ == "__main__":
          "sanal_kontrol": mod_sanal_kontrol,
          "geri_test": lambda: __import__("geri_test").mod_geri_test(),
          "geri_test2": lambda: __import__("geri_test2").mod_geri_test2(),
-         "geri_test3": lambda: __import__("geri_test3").mod_geri_test3()}.get(mod, mod_kirilim)()
+         "geri_test3": lambda: __import__("geri_test3").mod_geri_test3(),
+         "geri_test4": lambda: __import__("geri_test4").mod_geri_test4()}.get(mod, mod_kirilim)()
     except Exception as e:
         bildir(f"Bot hata verdi: {e}", "Bot HATA", "urgent", "warning")
         raise
