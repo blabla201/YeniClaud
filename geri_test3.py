@@ -70,6 +70,11 @@ def islem(df, atr, s_kat, cikis):
     zirve = giris
     for i in range(giris_i, son + 1):
         ilk_bar = i == giris_i
+        if ilk_bar:                       # giris dakikasinda dip kirilimdan once mi sonra mi belli degil: kapanisa bak
+            if c[i] <= stop:
+                return int(dk[giris_i]), int(dk[i]), adet * (c[i] - giris) - KOMISYON
+            zirve = max(zirve, c[i])
+            continue
         if l[i] <= stop:
             fyt = stop if ilk_bar else min(o[i], stop)
             return int(dk[giris_i]), int(dk[i]), adet * (fyt - giris) - KOMISYON
