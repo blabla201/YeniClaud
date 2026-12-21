@@ -103,4 +103,14 @@ Sanal hesap artik YALNIZCA bu kuralla islem yapar (SANAL_SADECE_ANI = True):
 - Dolunca %6 izleyen stop (trailing stop); 15:50'de her sey kapanir
 Geri test uyarilari: kucuk ornek, en iyi kombinasyon secildi, gercek kayma daha yuksek olabilir.
 
+GECE SECIMI (secim.py):
+Her sabah ilk canli calismada, onceki gunlerin TUM sinyalleri 1 dk SIP barlariyla 200 $ + komisyonla olculur
+(durum/sinyal_sonuc.json). Son 20 gunde her uyari turu icin:
+- aktif: en az 15 islem, 5 gun, ortalama artida ve iki yarisi da artida -> bildirim + sanal islem
+- deneme: yeterli veri yok -> "DENEME" etiketli bildirim, sanal islem yok
+- kapali: zararda -> bildirim yok, olcum devam eder
+Piyasa durumu IWM (20 gunluk ortalama) ile yukselis/dusus/yatay; o durumda en az 10 islem varsa ve zarardaysa tur kapanir.
+Sonuc her sabah "Gunun secimi" bildirimiyle gelir (durum/secim.json). Elle: mod=secim.
+Ani yukselis olculur ama SECIM_ZORLA_PASIF ile bildirimi kapali (geri testte zararli).
+
 Yatirim tavsiyesi degildir.

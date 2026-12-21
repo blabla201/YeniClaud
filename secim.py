@@ -26,6 +26,7 @@ SONUC_DOSYA = os.path.join(b.DURUM_DIR, "sinyal_sonuc.json")
 SECIM_GUN = 20
 SECIM_MIN_ISLEM = 15
 SECIM_REJIM_MIN = 10
+SECIM_MIN_GUN = 5          # "aktif" icin en az 5 farkli gun (kapatmak kolay, acmak zor)
 KAPANIS_DK = 950          # 15:50
 
 
@@ -112,11 +113,12 @@ def rejimler(gunler):
 
 def istatistik(kayitlar):
     if not kayitlar:
-        return {"islem": 0}
+        return {"islem": 0, "gun": 0}
     net = [x["net"] for x in kayitlar]
     yari = len(net) // 2
     return {"islem": len(net), "isabet": round(100 * sum(n > 0 for n in net) / len(net)), "ort": round(sum(net) / len(net), 2),
-            "toplam": round(sum(net), 2), "ilk_yari": round(sum(net[:yari]), 2), "son_yari": round(sum(net[yari:]), 2)}
+            "toplam": round(sum(net), 2), "ilk_yari": round(sum(net[:yari]), 2), "son_yari": round(sum(net[yari:]), 2),
+            "gun": len({x.get("gun") for x in kayitlar})}
 
 
 def karar(ist, rejim_ist):
@@ -126,6 +128,8 @@ def karar(ist, rejim_ist):
         return "pasif"
     if rejim_ist and rejim_ist["islem"] >= SECIM_REJIM_MIN and rejim_ist["ort"] <= 0:
         return "pasif"
+    if ist["gun"] < SECIM_MIN_GUN:
+        return "ogrenme"                                      # karli gorunuyor ama henuz az gun: acmadan once bekle
     return "aktif"
 
 
@@ -150,7 +154,7 @@ def secim_yap(bildirim=True):
     turler = {}
     for g in gunler:
         for x in sonuclar[g]:
-            turler.setdefault(x["tur"], []).append(dict(x, rejim=rejim_gun.get(g, "bilinmiyor")))
+            turler.setdefault(x["tur"], []).append(dict(x, gun=g, rejim=rejim_gun.get(g, "bilinmiyor")))
     durum, ist_tum = {}, {}
     for tur, liste in sorted(turler.items()):
         ist = istatistik(liste)
@@ -177,10 +181,11 @@ def secim_mesaji(s):
     for tur, d in s["durum"].items():
         g = s["istatistik"][tur]["genel"]
         satir.append(f"{ISARET[d]} {ADLAR.get(tur, tur)}: {g['islem']} işlem, isabet %{g.get('isabet', 0)}, "
-                     f"ort. {g.get('ort', 0):+.2f} $")
+                     f"ort. {g.get('ort', 0):+.2f} $ ({g.get('gun', 0)} gün)")
     if not s["durum"]:
         satir.append("Henüz ölçülecek sinyal yok.")
-    satir.append(f"\nAktif: bildirim + sanal işlem. Deneme: en az {SECIM_MIN_ISLEM} işlem birikene kadar etiketli bildirim. "
+    satir.append(f"\nAktif: bildirim + sanal işlem (en az {SECIM_MIN_ISLEM} işlem, {SECIM_MIN_GUN} gün ve iki dönemde de artı gerekir). "
+                 f"Deneme: yeterli veri birikene kadar etiketli bildirim. "
                  "Kapalı: bildirim yok, ölçülmeye devam eder.")
     return "\n".join(satir)
 
