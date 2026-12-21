@@ -1276,8 +1276,9 @@ class SanalHesap:
             return None
         if any(e["symbol"] == k["sembol"] for e in alimlar):
             return None
-        if alpaca_paper("GET", "/v2/positions") or any(e.get("status") in ("new", "accepted", "partially_filled")
-                                                       for e in alimlar):
+        bugun_sem = {e["symbol"] for e in alimlar}
+        acik_poz = [p for p in alpaca_paper("GET", "/v2/positions") if p["symbol"] in bugun_sem]   # onceki gunden kalan sayilmaz
+        if acik_poz or any(e.get("status") in ("new", "accepted", "partially_filled") for e in alimlar):
             print("SANAL: acik pozisyon/emir var, ayni anda tek islem")
             return None
         if self.gun_kz() <= -SANAL_ANI_GUNLUK_ZARAR:
@@ -1414,6 +1415,7 @@ class SanalHesap:
             for p in alpaca_paper("GET", "/v2/positions"):
                 if p["symbol"] not in bugun:
                     self.eski_kz[p["symbol"]] = float(p.get("unrealized_intraday_pl") or 0)   # onceki kapanistan beri (onceki gun raporu kapanis degeriyle yazildi)
+                    json_yaz(os.path.join(DURUM_DIR, "eski_kz.json"), {"tarih": et_simdi().strftime("%Y-%m-%d"), "kz": self.eski_kz})
                     alpaca_paper("DELETE", f"/v2/positions/{p['symbol']}", params={"cancel_orders": "true"})
                     print("SANAL: onceki gunden kalan pozisyon kapatildi", p["symbol"], p["qty"])
         except Exception as ex:
@@ -1492,12 +1494,17 @@ class SanalHesap:
         except Exception:
             anlik = {}
         satirlar, brut, komisyon = [], 0.0, 0.0
-        eski = getattr(self, "eski_kz", {})
+        eski = dict(getattr(self, "eski_kz", {}))
+        kayitli = json_oku(os.path.join(DURUM_DIR, "eski_kz.json"), {})
+        if kayitli.get("tarih") == tarih:                # sabah calismasi kapatti, rapor ogle calismasinda yaziliyor
+            eski.update(kayitli.get("kz", {}))
         for s, x in sem.items():
-            if x["al_adet"] == 0 and s in eski:            # onceki gunden kalan pozisyonun satisi: kar/zarari ayri yazilir
+            if x["al_adet"] == 0:                        # bugun alinmamis, sadece satilmis: onceki gunden kalan pozisyon
+                kz = eski.get(s, 0.0)                    # satis tutari kar degildir; yalnizca onceki kapanistan beri degisim
                 kom = MIDAS_KOMISYON
-                brut += eski[s]; komisyon += kom
-                satirlar.append(f"{s}: önceki günden kalan pozisyon kapatıldı, yaklaşık {eski[s]:+.2f} $, komisyon −{kom:.2f} $")
+                brut += kz; komisyon += kom
+                satirlar.append(f"{s}: önceki günden kalan pozisyon kapatıldı, dünkü kapanışa göre {kz:+.2f} $, komisyon −{kom:.2f} $"
+                                + ("" if s in eski else " (tutar bulunamadı, 0 sayıldı)"))
                 continue
             kalan = x["al_adet"] - x["sat_adet"]
             acik = ""
@@ -1513,6 +1520,10 @@ class SanalHesap:
             brut += kz; komisyon += kom
             satirlar.append(f"{s}: {x['al_adet']:.0f} adet, brut {kz:+.2f} $, komisyon −{kom:.2f} $ → net {kz - kom:+.2f} ${acik}")
         net = brut - komisyon
+        try:
+            satirlar.append(f"(Kontrol: Alpaca hesabının bugünkü gerçek değişimi {self.gun_kz():+.2f} $, komisyonsuz)")
+        except Exception:
+            pass
         yol = os.path.join(DURUM_DIR, "sanal_alpaca.json")
         kayit = json_oku(yol, {})
         kayit[tarih] = {"islem": len(sem), "brut": round(brut, 2), "komisyon": round(komisyon, 2), "net": round(net, 2)}
@@ -1738,7 +1749,7 @@ class CanliTakip:
             stop = yuv(max(min(dip, giris * 0.97), giris * 0.93), giris)
         hedef = yuv(giris + 2 * (giris - stop), giris)
         saatlik = [x for x in self.gonderilen if (an - x).total_seconds() < 3600]
-        gonder = len(self.gonderilen) < CANLI_MAX_BILDIRIM and len(saatlik) < CANLI_SAATLIK_MAX
+        gonder = tur == "ani" or (len(self.gonderilen) < CANLI_MAX_BILDIRIM and len(saatlik) < CANLI_SAATLIK_MAX)
         k = {"sembol": s, "an": an.strftime("%H:%M"), "tur": tur, "fiyat": fiyat, "degisim": round(degisim, 1),
              "kat": round(kat, 1) if kat else None, "dolar": int(dolar) if dolar else None, "giris": giris,
              "stop": stop, "hedef": hedef, "zirve": yuv(zirve) if zirve else None, "haber": self.haberler.get(s, ""),

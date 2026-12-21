@@ -8,8 +8,9 @@
   },
   "2026-12-21": {
     "islem": 4,
-    "brut": 2987.14,
+    "brut": 22.97,
     "komisyon": 7.5,
-    "net": 2979.64
+    "net": 15.47,
+    "not": "duzeltildi: hesap degisimi 100031.87 -> 100054.84 (eski 3 pozisyon kapanisi + FEAM -16.32)"
   }
 }
