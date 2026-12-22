@@ -90,8 +90,10 @@ CANLI_SIKISMA_DOLAR_DK = 25_000      # cikis dakikasinda en az 25 bin $ (IEX)
 CANLI_SIKISMA_MIN_OYNAKLIK = 4.0     # hissenin son 20 gunluk medyan gun ici araligi en az %4 (REIT gibi durgun hisseler elenir)
 CANLI_SIKISMA_KIRILIM = 0.3          # kapanis araligin en az %0,3 ustunde (tek kurusluk kirilim sayilmaz)
 # ANI YUKSELIS (geri test 30 gun, 1 dk SIP: 09:30-10:00, %+4 bar, 10x hacim, %6 izleyen stop -> 28 islem, ort. +7,7 $/islem)
-CANLI_ANI_AKTIF = False              # KAPALI: gelecege bakmayan geri test (geri_test2, 30 gun) tum giris/cikis
-                                     # seceneklerinde zarar gosterdi; ilk canli gun (21 Ara) 6 sinyalin 6'si zarardaydi
+CANLI_ANI_AKTIF = True               # KAPALI: gelecege bakmayan geri test (geri_test2, 30 gun) tum giris/cikis
+                                     # seceneklerinde zarar gosterdi; ilk canli gun (21 Ara) 6 sinyalin 6'si zarardaydi.
+                                     # Artik acik ama SECIM_ZORLA_PASIF'te: bildirim yok, yalnizca olculur.
+SECIM_ZORLA_PASIF = {"ani"}          # geri testte kanitlanmis zararli turler: gece secimi ne derse desin bildirim yok
 CANLI_ANI_PENCERE = (571, 600)       # 09:31-10:00 ET
 CANLI_ANI_BAR_GETIRI = 4.0           # 1 dk barin bir onceki bara gore en az %4 yukselisi
 CANLI_ANI_HACIM_KAT = 10.0           # bar hacmi, onceki 30 dk'nin dakika ortalamasinin en az 10 kati
@@ -117,7 +119,7 @@ SANAL_MIN_HEDEF_KAR = 5.0            # hedefte komisyon sonrasi en az 5 $ kazand
 SANAL_ZAMAN_STOP_DK = 45             # alimdan 45 dk sonra fiyat girisin 0,5R ustune hic cikmadiysa islem kapatilir
 SANAL_ZAMAN_STOP_R = 0.5
 SANAL_BASABAS_R = 1.0                # fiyat girisin 1R ustune cikinca stop girise cekilir
-SANAL_SADECE_ANI = True              # sanal hesap yalnizca geri testi gecen "ani yukselis" kuralinda islem yapar
+SANAL_SADECE_ANI = False             # eski ayar; artik sanal islem gece seciminde "aktif" turlerle yapilir (secim.py)
 SANAL_ANI_MAX = 3                    # gunde en fazla 3 ani yukselis islemi, ayni anda tek pozisyon
 SANAL_ANI_IZ = 6.0                   # cikis: en yuksek fiyatin %6 altindan izleyen stop (kazanani kostur)
 SANAL_ANI_GUNLUK_ZARAR = 25.0        # gunluk zarar 25 $'a ulasirsa o gun yeni islem yok
@@ -1555,6 +1557,7 @@ class CanliTakip:
         self.haber_bekleyen = {}
         self.gonderilen = []          # bildirilen sinyallerin zamanlari (gunluk/saatlik sinir)
         self.sanal = None
+        self.secim = None             # gece secimi: tur -> aktif / ogrenme / pasif (secim.py)
         self.kayit = []               # tum barlar: ileride kurallari gercek akista sinamak icin
         self.sayac = {"bar": 0, "haber": 0}
         self.baslangic = et_simdi()
@@ -1751,13 +1754,18 @@ class CanliTakip:
             stop = yuv(max(min(dip, giris * 0.97), giris * 0.93), giris)
         hedef = yuv(giris + 2 * (giris - stop), giris)
         saatlik = [x for x in self.gonderilen if (an - x).total_seconds() < 3600]
-        gonder = tur == "ani" or (len(self.gonderilen) < CANLI_MAX_BILDIRIM and len(saatlik) < CANLI_SAATLIK_MAX)
+        secim = "pasif" if tur in SECIM_ZORLA_PASIF else (self.secim or {}).get(tur, "ogrenme")
+        if secim == "pasif":
+            gonder = False                                 # olculmeye devam eder (durum/canli.json), bildirilmez
+        else:
+            gonder = (tur == "ani" and secim == "aktif") or (len(self.gonderilen) < CANLI_MAX_BILDIRIM
+                                                            and len(saatlik) < CANLI_SAATLIK_MAX)
         k = {"sembol": s, "an": an.strftime("%H:%M"), "tur": tur, "fiyat": fiyat, "degisim": round(degisim, 1),
              "kat": round(kat, 1) if kat else None, "dolar": int(dolar) if dolar else None, "giris": giris,
              "stop": stop, "hedef": hedef, "zirve": yuv(zirve) if zirve else None, "haber": self.haberler.get(s, ""),
              "borsa": self.borsalar.get(s, "?"), "bildirildi": gonder,
-             "yukselis": round(yukselis, 1) if yukselis is not None else None}
-        if self.sanal and self.sanal.aktif:
+             "yukselis": round(yukselis, 1) if yukselis is not None else None, "secim": secim}
+        if self.sanal and self.sanal.aktif and secim == "aktif":       # sanal islem yalnizca kanitlanmis turlerde
             try:
                 k["sanal"] = self.sanal.dene(k, an)
             except Exception as e:
@@ -1793,6 +1801,8 @@ class CanliTakip:
             else:
                 ust = (f"⚡ {k['sembol']} · {k['an']} ET · gün içi zirveyi kırdı, {pct(k['degisim'], 1)} · "
                        f"1 dk hacim {k['kat']}x")
+            if k.get("secim") == "ogrenme":
+                ust = "🧪 DENEME (bu uyarı türü henüz kanıtlanmadı) · " + ust
             sat = [ust, f"💲 {f2(k['fiyat'])} $ · 🎯 giriş {f2(k['giris'])} · 🛑 stop {f2(k['stop'])} · ✅ hedef {f2(k['hedef'])}"]
             if k["haber"]:
                 sat.append(f"🗞 {k['haber'][:140]}")
@@ -1939,6 +1949,15 @@ def mod_canli(test=False):
     else:
         bitis = min(n + pd.Timedelta(minutes=CANLI_SURE_DK), n.replace(hour=16, minute=0, second=0, microsecond=0))
     takip = CanliTakip(gunluk, borsalar, test)
+    try:
+        import secim as secim_mod
+        s = json_oku(secim_mod.SECIM_DOSYA, {})
+        if not test and s.get("tarih") != n.strftime("%Y-%m-%d"):
+            s = secim_mod.secim_yap()                 # gunun ilk canli calismasi: gecmis sinyalleri olc, secimi yap
+        takip.secim = s.get("durum") if s.get("tarih") == n.strftime("%Y-%m-%d") else None
+        print("SECIM durumu:", takip.secim)
+    except Exception as e:
+        print("secim hatasi:", repr(e))
     if not test:
         takip.sanal = SanalHesap()
     if test:
@@ -1967,7 +1986,7 @@ def mod_canli(test=False):
     tarih = n.strftime("%Y-%m-%d")
     kayit = json_oku(os.path.join(DURUM_DIR, "canli.json"), {})
     kayit[tarih] = kayit.get(tarih, []) + takip.sinyaller
-    for eski in sorted(kayit)[:-20]:
+    for eski in sorted(kayit)[:-60]:                   # gece secimi son 20 gunu olcer; payli tut
         del kayit[eski]
     if not test:
         json_yaz(os.path.join(DURUM_DIR, "canli.json"), kayit)
@@ -2462,6 +2481,7 @@ if __name__ == "__main__":
          "erken": mod_erken, "erken_sina": mod_erken_sina,
          "canli": mod_canli, "canli_test": lambda: mod_canli(test=True),
          "sanal_kontrol": mod_sanal_kontrol,
+         "secim": lambda: __import__("secim").mod_secim(),
          "geri_test": lambda: __import__("geri_test").mod_geri_test(),
          "geri_test2": lambda: __import__("geri_test2").mod_geri_test2()}.get(mod, mod_kirilim)()
     except Exception as e:

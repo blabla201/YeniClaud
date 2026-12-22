@@ -1,0 +1,85 @@
+{
+  "tarih": "2026-12-21",
+  "rejim": "dusus",
+  "gun_sayisi": 2,
+  "durum": {
+    "haber": "ogrenme",
+    "hazir": "pasif",
+    "kirilim": "pasif",
+    "sikisma": "pasif"
+  },
+  "istatistik": {
+    "haber": {
+      "genel": {
+        "islem": 1,
+        "isabet": 0,
+        "ort": -8.88,
+        "toplam": -8.88,
+        "ilk_yari": 0,
+        "son_yari": -8.88
+      },
+      "rejim": {
+        "islem": 1,
+        "isabet": 0,
+        "ort": -8.88,
+        "toplam": -8.88,
+        "ilk_yari": 0,
+        "son_yari": -8.88
+      }
+    },
+    "hazir": {
+      "genel": {
+        "islem": 26,
+        "isabet": 35,
+        "ort": -0.73,
+        "toplam": -18.86,
+        "ilk_yari": 3.91,
+        "son_yari": -22.77
+      },
+      "rejim": {
+        "islem": 26,
+        "isabet": 35,
+        "ort": -0.73,
+        "toplam": -18.86,
+        "ilk_yari": 3.91,
+        "son_yari": -22.77
+      }
+    },
+    "kirilim": {
+      "genel": {
+        "islem": 141,
+        "isabet": 23,
+        "ort": -3.26,
+        "toplam": -459.26,
+        "ilk_yari": -217.55,
+        "son_yari": -241.71
+      },
+      "rejim": {
+        "islem": 141,
+        "isabet": 23,
+        "ort": -3.26,
+        "toplam": -459.26,
+        "ilk_yari": -217.55,
+        "son_yari": -241.71
+      }
+    },
+    "sikisma": {
+      "genel": {
+        "islem": 33,
+        "isabet": 6,
+        "ort": -3.32,
+        "toplam": -109.67,
+        "ilk_yari": -46.92,
+        "son_yari": -62.75
+      },
+      "rejim": {
+        "islem": 33,
+        "isabet": 6,
+        "ort": -3.32,
+        "toplam": -109.67,
+        "ilk_yari": -46.92,
+        "son_yari": -62.75
+      }
+    }
+  }
+}
