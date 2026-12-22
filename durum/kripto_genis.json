@@ -1,0 +1,1130 @@
+{
+  "al_tut": {
+    "2022": {
+      "BTC/USD": {
+        "islem": 0,
+        "isabet": 0,
+        "net": 0,
+        "acik": -130.86,
+        "toplam": -130.86
+      },
+      "ETH/USD": {
+        "islem": 0,
+        "isabet": 0,
+        "net": 0,
+        "acik": -136.71,
+        "toplam": -136.71
+      },
+      "SOL/USD": {
+        "islem": 0,
+        "isabet": 0,
+        "net": 0,
+        "acik": -189.01,
+        "toplam": -189.01
+      },
+      "LTC/USD": {
+        "islem": 0,
+        "isabet": 0,
+        "net": 0,
+        "acik": -110.46,
+        "toplam": -110.46
+      },
+      "LINK/USD": {
+        "islem": 0,
+        "isabet": 0,
+        "net": 0,
+        "acik": -147.58,
+        "toplam": -147.58
+      },
+      "DOGE/USD": {
+        "islem": 0,
+        "isabet": 0,
+        "net": 0,
+        "acik": -121.47,
+        "toplam": -121.47
+      },
+      "BCH/USD": {
+        "islem": 0,
+        "isabet": 0,
+        "net": 0,
+        "acik": -156.83,
+        "toplam": -156.83
+      },
+      "UNI/USD": {
+        "islem": 0,
+        "isabet": 0,
+        "net": 0,
+        "acik": -142.02,
+        "toplam": -142.02
+      }
+    },
+    "2023": {
+      "BTC/USD": {
+        "islem": 0,
+        "isabet": 0,
+        "net": 0,
+        "acik": 304.41,
+        "toplam": 304.41
+      },
+      "ETH/USD": {
+        "islem": 0,
+        "isabet": 0,
+        "net": 0,
+        "acik": 179.57,
+        "toplam": 179.57
+      },
+      "SOL/USD": {
+        "islem": 0,
+        "isabet": 0,
+        "net": 0,
+        "acik": 178.04,
+        "toplam": 178.04
+      },
+      "LTC/USD": {
+        "islem": 0,
+        "isabet": 0,
+        "net": 0,
+        "acik": 5.51,
+        "toplam": 5.51
+      },
+      "LINK/USD": {
+        "islem": 0,
+        "isabet": 0,
+        "net": 0,
+        "acik": 336.06,
+        "toplam": 336.06
+      },
+      "AVAX/USD": {
+        "islem": 0,
+        "isabet": 0,
+        "net": 0,
+        "acik": 519.2,
+        "toplam": 519.2
+      },
+      "DOGE/USD": {
+        "islem": 0,
+        "isabet": 0,
+        "net": 0,
+        "acik": 55.05,
+        "toplam": 55.05
+      },
+      "BCH/USD": {
+        "islem": 0,
+        "isabet": 0,
+        "net": 0,
+        "acik": 355.43,
+        "toplam": 355.43
+      },
+      "UNI/USD": {
+        "islem": 0,
+        "isabet": 0,
+        "net": 0,
+        "acik": 78.79,
+        "toplam": 78.79
+      },
+      "AAVE/USD": {
+        "islem": 0,
+        "isabet": 0,
+        "net": 0,
+        "acik": 225.33,
+        "toplam": 225.33
+      }
+    },
+    "2024": {
+      "BTC/USD": {
+        "islem": 0,
+        "isabet": 0,
+        "net": 0,
+        "acik": 216.82,
+        "toplam": 216.82
+      },
+      "ETH/USD": {
+        "islem": 0,
+        "isabet": 0,
+        "net": 0,
+        "acik": 83.9,
+        "toplam": 83.9
+      },
+      "SOL/USD": {
+        "islem": 0,
+        "isabet": 0,
+        "net": 0,
+        "acik": 41.62,
+        "toplam": 41.62
+      },
+      "LTC/USD": {
+        "islem": 0,
+        "isabet": 0,
+        "net": 0,
+        "acik": 64.2,
+        "toplam": 64.2
+      },
+      "LINK/USD": {
+        "islem": 0,
+        "isabet": 0,
+        "net": 0,
+        "acik": 62.81,
+        "toplam": 62.81
+      },
+      "AVAX/USD": {
+        "islem": 0,
+        "isabet": 0,
+        "net": 0,
+        "acik": -29.62,
+        "toplam": -29.62
+      },
+      "DOGE/USD": {
+        "islem": 0,
+        "isabet": 0,
+        "net": 0,
+        "acik": 477.73,
+        "toplam": 477.73
+      },
+      "BCH/USD": {
+        "islem": 0,
+        "isabet": 0,
+        "net": 0,
+        "acik": 129.27,
+        "toplam": 129.27
+      },
+      "UNI/USD": {
+        "islem": 0,
+        "isabet": 0,
+        "net": 0,
+        "acik": 147.87,
+        "toplam": 147.87
+      },
+      "AAVE/USD": {
+        "islem": 0,
+        "isabet": 0,
+        "net": 0,
+        "acik": 350.55,
+        "toplam": 350.55
+      }
+    },
+    "2025": {
+      "BTC/USD": {
+        "islem": 0,
+        "isabet": 0,
+        "net": 0,
+        "acik": -13.95,
+        "toplam": -13.95
+      },
+      "ETH/USD": {
+        "islem": 0,
+        "isabet": 0,
+        "net": 0,
+        "acik": -23.91,
+        "toplam": -23.91
+      },
+      "SOL/USD": {
+        "islem": 0,
+        "isabet": 0,
+        "net": 0,
+        "acik": -71.98,
+        "toplam": -71.98
+      },
+      "LTC/USD": {
+        "islem": 0,
+        "isabet": 0,
+        "net": 0,
+        "acik": -50.76,
+        "toplam": -50.76
+      },
+      "LINK/USD": {
+        "islem": 0,
+        "isabet": 0,
+        "net": 0,
+        "acik": -86.17,
+        "toplam": -86.17
+      },
+      "AVAX/USD": {
+        "islem": 0,
+        "isabet": 0,
+        "net": 0,
+        "acik": -133.67,
+        "toplam": -133.67
+      },
+      "DOGE/USD": {
+        "islem": 0,
+        "isabet": 0,
+        "net": 0,
+        "acik": -124.51,
+        "toplam": -124.51
+      },
+      "XRP/USD": {
+        "islem": 0,
+        "isabet": 0,
+        "net": 0,
+        "acik": -39.56,
+        "toplam": -39.56
+      },
+      "BCH/USD": {
+        "islem": 0,
+        "isabet": 0,
+        "net": 0,
+        "acik": 63.16,
+        "toplam": 63.16
+      },
+      "UNI/USD": {
+        "islem": 0,
+        "isabet": 0,
+        "net": 0,
+        "acik": -113.53,
+        "toplam": -113.53
+      },
+      "AAVE/USD": {
+        "islem": 0,
+        "isabet": 0,
+        "net": 0,
+        "acik": -107.05,
+        "toplam": -107.05
+      },
+      "DOT/USD": {
+        "islem": 0,
+        "isabet": 0,
+        "net": 0,
+        "acik": -148.86,
+        "toplam": -148.86
+      }
+    },
+    "2026": {
+      "BTC/USD": {
+        "islem": 0,
+        "isabet": 0,
+        "net": 0,
+        "acik": -99.22,
+        "toplam": -99.22
+      },
+      "ETH/USD": {
+        "islem": 0,
+        "isabet": 0,
+        "net": 0,
+        "acik": -101.57,
+        "toplam": -101.57
+      },
+      "SOL/USD": {
+        "islem": 0,
+        "isabet": 0,
+        "net": 0,
+        "acik": -109.06,
+        "toplam": -109.06
+      },
+      "LTC/USD": {
+        "islem": 0,
+        "isabet": 0,
+        "net": 0,
+        "acik": -96.26,
+        "toplam": -96.26
+      },
+      "LINK/USD": {
+        "islem": 0,
+        "isabet": 0,
+        "net": 0,
+        "acik": -78.57,
+        "toplam": -78.57
+      },
+      "AVAX/USD": {
+        "islem": 0,
+        "isabet": 0,
+        "net": 0,
+        "acik": -116.06,
+        "toplam": -116.06
+      },
+      "DOGE/USD": {
+        "islem": 0,
+        "isabet": 0,
+        "net": 0,
+        "acik": -125.12,
+        "toplam": -125.12
+      },
+      "XRP/USD": {
+        "islem": 0,
+        "isabet": 0,
+        "net": 0,
+        "acik": -120.21,
+        "toplam": -120.21
+      },
+      "BCH/USD": {
+        "islem": 0,
+        "isabet": 0,
+        "net": 0,
+        "acik": -140.74,
+        "toplam": -140.74
+      },
+      "UNI/USD": {
+        "islem": 0,
+        "isabet": 0,
+        "net": 0,
+        "acik": -53.11,
+        "toplam": -53.11
+      },
+      "AAVE/USD": {
+        "islem": 0,
+        "isabet": 0,
+        "net": 0,
+        "acik": -77.48,
+        "toplam": -77.48
+      },
+      "DOT/USD": {
+        "islem": 0,
+        "isabet": 0,
+        "net": 0,
+        "acik": -145.04,
+        "toplam": -145.04
+      }
+    }
+  },
+  "donchian": {
+    "2022": {
+      "BTC/USD": {
+        "islem": 5,
+        "isabet": 0,
+        "net": -78.51,
+        "acik": 0,
+        "toplam": -78.51
+      },
+      "ETH/USD": {
+        "islem": 5,
+        "isabet": 20,
+        "net": -52.34,
+        "acik": 0,
+        "toplam": -52.34
+      },
+      "SOL/USD": {
+        "islem": 4,
+        "isabet": 0,
+        "net": -94.14,
+        "acik": 0,
+        "toplam": -94.14
+      },
+      "LTC/USD": {
+        "islem": 5,
+        "isabet": 0,
+        "net": -82.83,
+        "acik": 0,
+        "toplam": -82.83
+      },
+      "LINK/USD": {
+        "islem": 7,
+        "isabet": 14,
+        "net": -127.0,
+        "acik": 0,
+        "toplam": -127.0
+      },
+      "DOGE/USD": {
+        "islem": 3,
+        "isabet": 33,
+        "net": -49.28,
+        "acik": 0,
+        "toplam": -49.28
+      },
+      "BCH/USD": {
+        "islem": 3,
+        "isabet": 33,
+        "net": -40.59,
+        "acik": 0,
+        "toplam": -40.59
+      },
+      "UNI/USD": {
+        "islem": 4,
+        "isabet": 25,
+        "net": -57.62,
+        "acik": 0,
+        "toplam": -57.62
+      }
+    },
+    "2023": {
+      "BTC/USD": {
+        "islem": 3,
+        "isabet": 67,
+        "net": 71.73,
+        "acik": 72.46,
+        "toplam": 144.19
+      },
+      "ETH/USD": {
+        "islem": 4,
+        "isabet": 50,
+        "net": 9.22,
+        "acik": 60.65,
+        "toplam": 69.87
+      },
+      "SOL/USD": {
+        "islem": 3,
+        "isabet": 33,
+        "net": 0.18,
+        "acik": 0,
+        "toplam": 0.18
+      },
+      "LTC/USD": {
+        "islem": 3,
+        "isabet": 33,
+        "net": -48.92,
+        "acik": -11.08,
+        "toplam": -60.0
+      },
+      "LINK/USD": {
+        "islem": 3,
+        "isabet": 33,
+        "net": -53.76,
+        "acik": 189.48,
+        "toplam": 135.72
+      },
+      "AVAX/USD": {
+        "islem": 3,
+        "isabet": 33,
+        "net": 31.64,
+        "acik": 508.91,
+        "toplam": 540.55
+      },
+      "DOGE/USD": {
+        "islem": 3,
+        "isabet": 33,
+        "net": -33.76,
+        "acik": 54.31,
+        "toplam": 20.55
+      },
+      "BCH/USD": {
+        "islem": 4,
+        "isabet": 50,
+        "net": 50.96,
+        "acik": 16.49,
+        "toplam": 67.45
+      },
+      "UNI/USD": {
+        "islem": 3,
+        "isabet": 33,
+        "net": -8.82,
+        "acik": 100.18,
+        "toplam": 91.36
+      },
+      "AAVE/USD": {
+        "islem": 3,
+        "isabet": 67,
+        "net": 144.02,
+        "acik": 10.28,
+        "toplam": 154.3
+      }
+    },
+    "2024": {
+      "BTC/USD": {
+        "islem": 5,
+        "isabet": 20,
+        "net": 22.7,
+        "acik": 83.27,
+        "toplam": 105.97
+      },
+      "ETH/USD": {
+        "islem": 7,
+        "isabet": 29,
+        "net": -36.07,
+        "acik": 0,
+        "toplam": -36.07
+      },
+      "SOL/USD": {
+        "islem": 3,
+        "isabet": 33,
+        "net": -28.58,
+        "acik": 0,
+        "toplam": -28.58
+      },
+      "LTC/USD": {
+        "islem": 5,
+        "isabet": 40,
+        "net": -20.15,
+        "acik": 0,
+        "toplam": -20.15
+      },
+      "LINK/USD": {
+        "islem": 6,
+        "isabet": 17,
+        "net": -109.93,
+        "acik": 56.08,
+        "toplam": -53.85
+      },
+      "AVAX/USD": {
+        "islem": 5,
+        "isabet": 40,
+        "net": 3.16,
+        "acik": 0,
+        "toplam": 3.16
+      },
+      "DOGE/USD": {
+        "islem": 5,
+        "isabet": 40,
+        "net": 364.89,
+        "acik": 0,
+        "toplam": 364.89
+      },
+      "BCH/USD": {
+        "islem": 6,
+        "isabet": 50,
+        "net": 5.08,
+        "acik": 0,
+        "toplam": 5.08
+      },
+      "UNI/USD": {
+        "islem": 4,
+        "isabet": 25,
+        "net": 31.46,
+        "acik": 97.81,
+        "toplam": 129.27
+      },
+      "AAVE/USD": {
+        "islem": 4,
+        "isabet": 50,
+        "net": 74.93,
+        "acik": 231.46,
+        "toplam": 306.39
+      }
+    },
+    "2025": {
+      "BTC/USD": {
+        "islem": 6,
+        "isabet": 33,
+        "net": -45.12,
+        "acik": 0,
+        "toplam": -45.12
+      },
+      "ETH/USD": {
+        "islem": 6,
+        "isabet": 50,
+        "net": -33.44,
+        "acik": 0,
+        "toplam": -33.44
+      },
+      "SOL/USD": {
+        "islem": 4,
+        "isabet": 50,
+        "net": -7.73,
+        "acik": 0,
+        "toplam": -7.73
+      },
+      "LTC/USD": {
+        "islem": 5,
+        "isabet": 20,
+        "net": -58.34,
+        "acik": 0,
+        "toplam": -58.34
+      },
+      "LINK/USD": {
+        "islem": 5,
+        "isabet": 40,
+        "net": -54.82,
+        "acik": 0,
+        "toplam": -54.82
+      },
+      "AVAX/USD": {
+        "islem": 5,
+        "isabet": 40,
+        "net": -58.05,
+        "acik": 0,
+        "toplam": -58.05
+      },
+      "DOGE/USD": {
+        "islem": 4,
+        "isabet": 25,
+        "net": -38.77,
+        "acik": 0,
+        "toplam": -38.77
+      },
+      "XRP/USD": {
+        "islem": 4,
+        "isabet": 25,
+        "net": -43.97,
+        "acik": 0,
+        "toplam": -43.97
+      },
+      "BCH/USD": {
+        "islem": 4,
+        "isabet": 50,
+        "net": -10.73,
+        "acik": -10.25,
+        "toplam": -20.98
+      },
+      "UNI/USD": {
+        "islem": 4,
+        "isabet": 50,
+        "net": -83.58,
+        "acik": 0,
+        "toplam": -83.58
+      },
+      "AAVE/USD": {
+        "islem": 5,
+        "isabet": 20,
+        "net": -65.7,
+        "acik": 0,
+        "toplam": -65.7
+      },
+      "DOT/USD": {
+        "islem": 4,
+        "isabet": 0,
+        "net": -57.24,
+        "acik": 0,
+        "toplam": -57.24
+      }
+    },
+    "2026": {
+      "BTC/USD": {
+        "islem": 5,
+        "isabet": 40,
+        "net": -4.59,
+        "acik": 0,
+        "toplam": -4.59
+      },
+      "ETH/USD": {
+        "islem": 6,
+        "isabet": 17,
+        "net": -59.1,
+        "acik": 0,
+        "toplam": -59.1
+      },
+      "SOL/USD": {
+        "islem": 6,
+        "isabet": 17,
+        "net": -35.57,
+        "acik": 0,
+        "toplam": -35.57
+      },
+      "LTC/USD": {
+        "islem": 3,
+        "isabet": 33,
+        "net": 25.85,
+        "acik": 0,
+        "toplam": 25.85
+      },
+      "LINK/USD": {
+        "islem": 4,
+        "isabet": 50,
+        "net": 17.57,
+        "acik": 0,
+        "toplam": 17.57
+      },
+      "AVAX/USD": {
+        "islem": 4,
+        "isabet": 25,
+        "net": 4.98,
+        "acik": 0,
+        "toplam": 4.98
+      },
+      "DOGE/USD": {
+        "islem": 4,
+        "isabet": 25,
+        "net": -54.43,
+        "acik": 0,
+        "toplam": -54.43
+      },
+      "XRP/USD": {
+        "islem": 6,
+        "isabet": 17,
+        "net": -48.01,
+        "acik": 0,
+        "toplam": -48.01
+      },
+      "BCH/USD": {
+        "islem": 4,
+        "isabet": 0,
+        "net": -66.95,
+        "acik": 0,
+        "toplam": -66.95
+      },
+      "UNI/USD": {
+        "islem": 3,
+        "isabet": 67,
+        "net": 136.48,
+        "acik": 0,
+        "toplam": 136.48
+      },
+      "AAVE/USD": {
+        "islem": 3,
+        "isabet": 0,
+        "net": -25.6,
+        "acik": 0,
+        "toplam": -25.6
+      },
+      "DOT/USD": {
+        "islem": 4,
+        "isabet": 25,
+        "net": -69.77,
+        "acik": 0,
+        "toplam": -69.77
+      }
+    }
+  },
+  "rsi2": {
+    "2022": {
+      "BTC/USD": {
+        "islem": 0,
+        "isabet": 0,
+        "net": 0,
+        "acik": 0,
+        "toplam": 0
+      },
+      "ETH/USD": {
+        "islem": 1,
+        "isabet": 0,
+        "net": -18.02,
+        "acik": 0,
+        "toplam": -18.02
+      },
+      "SOL/USD": {
+        "islem": 1,
+        "isabet": 0,
+        "net": -19.31,
+        "acik": 0,
+        "toplam": -19.31
+      },
+      "LTC/USD": {
+        "islem": 1,
+        "isabet": 0,
+        "net": -19.97,
+        "acik": 0,
+        "toplam": -19.97
+      },
+      "LINK/USD": {
+        "islem": 0,
+        "isabet": 0,
+        "net": 0,
+        "acik": 0,
+        "toplam": 0
+      },
+      "DOGE/USD": {
+        "islem": 3,
+        "isabet": 33,
+        "net": -67.77,
+        "acik": -10.26,
+        "toplam": -78.03
+      },
+      "BCH/USD": {
+        "islem": 0,
+        "isabet": 0,
+        "net": 0,
+        "acik": 0,
+        "toplam": 0
+      },
+      "UNI/USD": {
+        "islem": 2,
+        "isabet": 50,
+        "net": -19.25,
+        "acik": 0,
+        "toplam": -19.25
+      }
+    },
+    "2023": {
+      "BTC/USD": {
+        "islem": 15,
+        "isabet": 73,
+        "net": 32.62,
+        "acik": 0,
+        "toplam": 32.62
+      },
+      "ETH/USD": {
+        "islem": 12,
+        "isabet": 67,
+        "net": 11.41,
+        "acik": 0,
+        "toplam": 11.41
+      },
+      "SOL/USD": {
+        "islem": 3,
+        "isabet": 33,
+        "net": -2.63,
+        "acik": 0,
+        "toplam": -2.63
+      },
+      "LTC/USD": {
+        "islem": 9,
+        "isabet": 78,
+        "net": -4.52,
+        "acik": 0,
+        "toplam": -4.52
+      },
+      "LINK/USD": {
+        "islem": 3,
+        "isabet": 67,
+        "net": -13.58,
+        "acik": 0,
+        "toplam": -13.58
+      },
+      "AVAX/USD": {
+        "islem": 4,
+        "isabet": 75,
+        "net": -1.33,
+        "acik": -15.57,
+        "toplam": -16.9
+      },
+      "DOGE/USD": {
+        "islem": 4,
+        "isabet": 100,
+        "net": 34.68,
+        "acik": 0,
+        "toplam": 34.68
+      },
+      "BCH/USD": {
+        "islem": 18,
+        "isabet": 67,
+        "net": 13.95,
+        "acik": 0,
+        "toplam": 13.95
+      },
+      "UNI/USD": {
+        "islem": 3,
+        "isabet": 100,
+        "net": 21.82,
+        "acik": 0,
+        "toplam": 21.82
+      },
+      "AAVE/USD": {
+        "islem": 4,
+        "isabet": 75,
+        "net": 31.08,
+        "acik": 0,
+        "toplam": 31.08
+      }
+    },
+    "2024": {
+      "BTC/USD": {
+        "islem": 15,
+        "isabet": 73,
+        "net": 19.11,
+        "acik": 0,
+        "toplam": 19.11
+      },
+      "ETH/USD": {
+        "islem": 10,
+        "isabet": 40,
+        "net": -41.35,
+        "acik": 0,
+        "toplam": -41.35
+      },
+      "SOL/USD": {
+        "islem": 6,
+        "isabet": 50,
+        "net": 12.78,
+        "acik": 0,
+        "toplam": 12.78
+      },
+      "LTC/USD": {
+        "islem": 6,
+        "isabet": 83,
+        "net": 13.44,
+        "acik": 0.71,
+        "toplam": 14.15
+      },
+      "LINK/USD": {
+        "islem": 8,
+        "isabet": 25,
+        "net": -41.9,
+        "acik": 0,
+        "toplam": -41.9
+      },
+      "AVAX/USD": {
+        "islem": 7,
+        "isabet": 43,
+        "net": -28.96,
+        "acik": 0,
+        "toplam": -28.96
+      },
+      "DOGE/USD": {
+        "islem": 10,
+        "isabet": 60,
+        "net": 11.56,
+        "acik": 0,
+        "toplam": 11.56
+      },
+      "BCH/USD": {
+        "islem": 9,
+        "isabet": 33,
+        "net": -55.86,
+        "acik": 0,
+        "toplam": -55.86
+      },
+      "UNI/USD": {
+        "islem": 9,
+        "isabet": 33,
+        "net": -41.67,
+        "acik": 0,
+        "toplam": -41.67
+      },
+      "AAVE/USD": {
+        "islem": 13,
+        "isabet": 62,
+        "net": 53.5,
+        "acik": 0,
+        "toplam": 53.5
+      }
+    },
+    "2025": {
+      "BTC/USD": {
+        "islem": 12,
+        "isabet": 50,
+        "net": 3.44,
+        "acik": 0,
+        "toplam": 3.44
+      },
+      "ETH/USD": {
+        "islem": 8,
+        "isabet": 75,
+        "net": 39.7,
+        "acik": 0,
+        "toplam": 39.7
+      },
+      "SOL/USD": {
+        "islem": 11,
+        "isabet": 55,
+        "net": -18.54,
+        "acik": 0,
+        "toplam": -18.54
+      },
+      "LTC/USD": {
+        "islem": 7,
+        "isabet": 86,
+        "net": 47.63,
+        "acik": 0,
+        "toplam": 47.63
+      },
+      "LINK/USD": {
+        "islem": 6,
+        "isabet": 50,
+        "net": -6.07,
+        "acik": 0,
+        "toplam": -6.07
+      },
+      "AVAX/USD": {
+        "islem": 4,
+        "isabet": 75,
+        "net": -11.68,
+        "acik": 0,
+        "toplam": -11.68
+      },
+      "DOGE/USD": {
+        "islem": 8,
+        "isabet": 38,
+        "net": -47.02,
+        "acik": 0,
+        "toplam": -47.02
+      },
+      "XRP/USD": {
+        "islem": 13,
+        "isabet": 77,
+        "net": 43.96,
+        "acik": 0,
+        "toplam": 43.96
+      },
+      "BCH/USD": {
+        "islem": 6,
+        "isabet": 83,
+        "net": 51.88,
+        "acik": 0,
+        "toplam": 51.88
+      },
+      "UNI/USD": {
+        "islem": 7,
+        "isabet": 71,
+        "net": 29.03,
+        "acik": 0,
+        "toplam": 29.03
+      },
+      "AAVE/USD": {
+        "islem": 10,
+        "isabet": 50,
+        "net": 4.28,
+        "acik": 0,
+        "toplam": 4.28
+      },
+      "DOT/USD": {
+        "islem": 2,
+        "isabet": 0,
+        "net": -6.55,
+        "acik": 0,
+        "toplam": -6.55
+      }
+    },
+    "2026": {
+      "BTC/USD": {
+        "islem": 4,
+        "isabet": 75,
+        "net": 10.79,
+        "acik": 0,
+        "toplam": 10.79
+      },
+      "ETH/USD": {
+        "islem": 4,
+        "isabet": 75,
+        "net": 2.28,
+        "acik": 0,
+        "toplam": 2.28
+      },
+      "SOL/USD": {
+        "islem": 4,
+        "isabet": 25,
+        "net": -5.41,
+        "acik": 0,
+        "toplam": -5.41
+      },
+      "LTC/USD": {
+        "islem": 7,
+        "isabet": 71,
+        "net": 31.63,
+        "acik": 0,
+        "toplam": 31.63
+      },
+      "LINK/USD": {
+        "islem": 4,
+        "isabet": 75,
+        "net": 11.56,
+        "acik": 0,
+        "toplam": 11.56
+      },
+      "AVAX/USD": {
+        "islem": 3,
+        "isabet": 67,
+        "net": 6.86,
+        "acik": 0,
+        "toplam": 6.86
+      },
+      "DOGE/USD": {
+        "islem": 2,
+        "isabet": 50,
+        "net": -1.01,
+        "acik": 0,
+        "toplam": -1.01
+      },
+      "XRP/USD": {
+        "islem": 3,
+        "isabet": 33,
+        "net": 6.76,
+        "acik": 0,
+        "toplam": 6.76
+      },
+      "BCH/USD": {
+        "islem": 2,
+        "isabet": 50,
+        "net": 7.66,
+        "acik": 0,
+        "toplam": 7.66
+      },
+      "UNI/USD": {
+        "islem": 6,
+        "isabet": 50,
+        "net": -49.65,
+        "acik": 0,
+        "toplam": -49.65
+      },
+      "AAVE/USD": {
+        "islem": 5,
+        "isabet": 40,
+        "net": -10.58,
+        "acik": 0,
+        "toplam": -10.58
+      },
+      "DOT/USD": {
+        "islem": 2,
+        "isabet": 50,
+        "net": -2.98,
+        "acik": 0,
+        "toplam": -2.98
+      }
+    }
+  }
+}
