@@ -37,6 +37,17 @@ ADLAR = {"al_tut": "Al-tut (karşılaştırma)", "donchian": "Trend (20 gün kı
 
 
 def kripto_barlar(semboller, timeframe, start):
+    """Her sembol ayri sorgulanir (cok sembollu sorguda bazi semboller eksik donebiliyor)."""
+    out = {}
+    for s in semboller:
+        out.update(_kripto_barlar([s], timeframe, start))
+    eksik = [s for s in semboller if s not in out]
+    if eksik:
+        print("KRIPTO veri yok:", eksik)
+    return out
+
+
+def _kripto_barlar(semboller, timeframe, start):
     basliklar = {"APCA-API-KEY-ID": b.ALPACA_KEY, "APCA-API-SECRET-KEY": b.ALPACA_SECRET} if b.ALPACA_KEY else {}
     ham, token = {}, None
     for _ in range(200):
