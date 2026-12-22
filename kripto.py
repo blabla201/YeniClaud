@@ -227,6 +227,25 @@ def mod_kripto_test():
              + "\n\nKurallar önceden sabit, ayar taraması yok. Yatırım tavsiyesi değildir.", "Kripto test", "default", "coin")
 
 
+KRIPTO_PAPER_STRATEJI = "rsi2"     # Alpaca paper hesapta gercek (sanal parali) emirle izlenen strateji
+
+
+def paper_emir(s, taraf):
+    """Alpaca paper: alis 200 $ notional piyasa emri; satis pozisyonu kapatir. Donus: kisa aciklama."""
+    if not b.ALPACA_KEY:
+        return "paper anahtari yok"
+    try:
+        if taraf == "al":
+            o = b.alpaca_paper("POST", "/v2/orders", json={"symbol": s, "notional": str(int(KRIPTO_SERMAYE)), "side": "buy",
+                                                         "type": "market", "time_in_force": "gtc",
+                                                         "client_order_id": f"kr-{s.replace('/', '')}-{pd.Timestamp.now(tz='UTC'):%Y%m%d%H%M}"})
+            return f"paper alış emri gönderildi ({o.get('status', '?')})"
+        b.alpaca_paper("DELETE", "/v2/positions/" + s.replace("/", ""))
+        return "paper pozisyon kapatıldı"
+    except Exception as e:
+        return f"paper emir hatası: {str(e)[:120]}"
+
+
 def mod_kripto():
     bas = pd.Timestamp(KRIPTO_BASLANGIC, tz="UTC")
     veri = kripto_barlar(KRIPTO_SEMBOLLER, "1Hour", (bas - pd.Timedelta(days=320)).strftime("%Y-%m-%d"))
@@ -248,6 +267,10 @@ def mod_kripto():
                                         if t["net"] is not None else None)):
                     if metin and anahtar not in gorulen:
                         gorulen.add(anahtar)
+                        taze = pd.Timestamp.now(tz="UTC") - pd.Timestamp(t["cikis_ts"] if anahtar.endswith("sat") else t["giris_ts"]) \
+                            < pd.Timedelta(days=2)
+                        if st == KRIPTO_PAPER_STRATEJI and taze:
+                            metin += " · " + paper_emir(s, "sat" if anahtar.endswith("sat") else "al")
                         if st != "grid":                    # grid cok islem yapar; sadece gunluk ozette
                             yeni.append(metin)
     bugun = pd.Timestamp.now(tz="UTC").strftime("%Y-%m-%d")
@@ -265,3 +288,41 @@ def mod_kripto():
         kayit["ozet_gun"] = bugun
     kayit.update({"gorulen": sorted(gorulen), "durum": durum, "guncelleme": str(pd.Timestamp.now(tz="UTC"))})
     b.json_yaz(KRIPTO_DOSYA, kayit)
+
+
+GENIS_SEMBOLLER = ["BTC/USD", "ETH/USD", "SOL/USD", "LTC/USD", "LINK/USD", "AVAX/USD", "DOGE/USD", "XRP/USD",
+                   "BCH/USD", "UNI/USD", "AAVE/USD", "DOT/USD"]
+
+
+def mod_kripto_genis():
+    """Ayni sabit kurallar, daha fazla coin ve 2021'den beri yillik dilimler (gunluk barlar). Grid yok (saatlik veri gerekir,
+    ilk testte zaten zararda)."""
+    veri = kripto_barlar(GENIS_SEMBOLLER, "1Day", "2020-06-01")
+    yillar = list(range(2021, pd.Timestamp.now(tz="UTC").year + 1))
+    tablo, satir = {}, []
+    for st in ["al_tut", "donchian", "rsi2"]:
+        for s, h in veri.items():
+            for y in yillar:
+                d0 = pd.Timestamp(f"{y}-01-01", tz="UTC")
+                parca = h[h.index < pd.Timestamp(f"{y + 1}-01-01", tz="UTC")]
+                if parca.index[0] > d0 - pd.Timedelta(days=210) or parca.index[-1] < d0:
+                    continue                                   # 200 gunluk ortalama icin yeterli gecmis yok
+                o = ozet(FONK[st](parca, d0))
+                tablo.setdefault(st, {}).setdefault(y, []).append((s, o))
+        yil_top = []
+        for y in yillar:
+            lst = tablo.get(st, {}).get(y, [])
+            if lst:
+                yil_top.append(f"{y}: {sum(o['toplam'] for _, o in lst):+.0f}$ ({sum(o['toplam'] > 0 for _, o in lst)}/{len(lst)} coin artı)")
+        hepsi = [o["toplam"] for y in tablo.get(st, {}) for _, o in tablo[st][y]]
+        islem = [o["islem"] for y in tablo.get(st, {}) for _, o in tablo[st][y]]
+        satir.append(f"{ADLAR[st]}: toplam {sum(hepsi):+.0f}$ · {sum(islem)} işlem · coin-yılların {sum(x > 0 for x in hepsi)}/{len(hepsi)}'i artı\n  "
+                     + "\n  ".join(yil_top))
+    for st in tablo:
+        for y in tablo[st]:
+            print(st, y, " ".join(f"{s}:{o['toplam']:+.0f}({o['islem']})" for s, o in tablo[st][y]))
+    b.json_yaz(os.path.join(b.DURUM_DIR, "kripto_genis.json"),
+               {st: {str(y): {s: o for s, o in v} for y, v in tablo[st].items()} for st in tablo})
+    b.bildir(f"🪙 KRİPTO GENİŞ TEST ({len(veri)} coin, 2021'den beri, her coin-yıl 200 $, komisyon dahil)\n\n"
+             + "\n\n".join(satir) + "\n\nKurallar ilk testtekiyle aynı (ayar değişmedi). Yatırım tavsiyesi değildir.",
+             "Kripto geniş test", "default", "coin")

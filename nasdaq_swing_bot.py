@@ -2502,7 +2502,8 @@ if __name__ == "__main__":
          "geri_test2": lambda: __import__("geri_test2").mod_geri_test2(),
          "geri_test5": lambda: __import__("geri_test5").mod_geri_test5(),
          "kripto": lambda: __import__("kripto").mod_kripto(),
-         "kripto_test": lambda: __import__("kripto").mod_kripto_test()}.get(mod, mod_kirilim)()
+         "kripto_test": lambda: __import__("kripto").mod_kripto_test(),
+         "kripto_genis": lambda: __import__("kripto").mod_kripto_genis()}.get(mod, mod_kirilim)()
     except Exception as e:
         bildir(f"Bot hata verdi: {e}", "Bot HATA", "urgent", "warning")
         raise
