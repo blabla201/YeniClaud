@@ -123,6 +123,8 @@ def _gunluk_strateji(d, bas, giris_kosul, cikis_kosul):
 def s_al_tut(h, bas):
     d = gunluk(h)
     d = d[d.index >= bas]
+    if d.empty:
+        return []                                          # baslangictan beri henuz tamamlanmis gun yok
     t = _islem(d.index[0], float(d["Close"].iloc[0]), None, None, KRIPTO_SERMAYE)
     t["anlik"] = round(KRIPTO_SERMAYE / _al(t["giris"]) * _sat(float(d["Close"].iloc[-1])) - KRIPTO_SERMAYE, 2)
     return [t]
