@@ -2276,11 +2276,26 @@ def mod_tara():
     kayit = json_oku(ADAY_DOSYA, {"tarih": "", "adaylar": []})
     mevcut = kayit.get("adaylar", []) if kayit.get("tarih") == bugun_str else []
     json_yaz(ADAY_DOSYA, {"tarih": bugun_str, "adaylar": adaylari_birlestir(mevcut, adaylar)})
+    tg = json_oku(os.path.join(DURUM_DIR, "tara_gecmis.json"), {})     # gece secimi bu listeyi de olcer (secim.py)
+    tg[bugun_str] = [{k: a.get(k) for k in ("sembol", "giris", "stop", "hedef", "adet", "skor")} for a in adaylar]
+    for eski in sorted(tg)[:-60]:
+        del tg[eski]
+    json_yaz(os.path.join(DURUM_DIR, "tara_gecmis.json"), tg)
+    sec = json_oku(os.path.join(DURUM_DIR, "secim.json"), {})
+    tara_durum = (sec.get("durum") or {}).get("tara", "ogrenme")
+    tara_ist = ((sec.get("istatistik") or {}).get("tara") or {}).get("genel") or {}
+    if adaylar and tara_durum == "pasif":
+        bildir(f"📊 TARAMA · {tr_zaman()}\n{len(adaylar)} aday bulundu ama sabah listesi şu an KAPALI: son "
+               f"{tara_ist.get('islem', 0)} işlemde isabet %{tara_ist.get('isabet', 0)}, ortalama {tara_ist.get('ort', 0):+.2f} $ "
+               f"(200 $ ve komisyonla). Adaylar ölçülmeye devam ediyor; sonuçlar düzelirse liste kendiliğinden açılır."
+               + FOOTER, "Nasdaq tarama")
+        return
 
     tarih = tr_zaman()
     son_gun = max((str(df.index[-1].date()) for df in veri.values()), default="-")
     if adaylar:
-        mesaj = (f"📊 TARAMA · {tarih}\n{len(semboller)} hisse tarandı → {len(veri)} filtreyi geçti → {len(adaylar)} aday\n(veri günü {son_gun})\n\n"
+        mesaj = (("🧪 DENEME: sabah listesinin başarısı henüz ölçülüyor, kanıtlanmadı.\n" if tara_durum == "ogrenme" else "")
+                 + f"📊 TARAMA · {tarih}\n{len(semboller)} hisse tarandı → {len(veri)} filtreyi geçti → {len(adaylar)} aday\n(veri günü {son_gun})\n\n"
                  + "\n\n━━━━━━━━━━\n".join(aday_blogu(i, a) for i, a in enumerate(adaylar))
                  + "\n\nℹ️ Alım sinyali, 18:00 kontrolünde hacimle onaylanırsa geçerlidir.")
     else:
