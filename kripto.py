@@ -305,7 +305,7 @@ def mod_kripto_genis():
             for y in yillar:
                 d0 = pd.Timestamp(f"{y}-01-01", tz="UTC")
                 parca = h[h.index < pd.Timestamp(f"{y + 1}-01-01", tz="UTC")]
-                if parca.index[0] > d0 - pd.Timedelta(days=210) or parca.index[-1] < d0:
+                if parca.empty or parca.index[0] > d0 - pd.Timedelta(days=210) or parca.index[-1] < d0:
                     continue                                   # 200 gunluk ortalama icin yeterli gecmis yok
                 o = ozet(FONK[st](parca, d0))
                 tablo.setdefault(st, {}).setdefault(y, []).append((s, o))
