@@ -1,0 +1,20 @@
+{
+ "2026-12-22": [
+  {
+   "sembol": "HOWL",
+   "giris": 1.06,
+   "stop": 0.97,
+   "hedef": 1.33,
+   "adet": 188,
+   "skor": 80.0
+  },
+  {
+   "sembol": "VFS",
+   "giris": 3.17,
+   "stop": 2.94,
+   "hedef": 3.86,
+   "adet": 63,
+   "skor": 60.1
+  }
+ ]
+}

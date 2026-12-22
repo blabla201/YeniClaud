@@ -111,6 +111,8 @@ Her sabah ilk canli calismada, onceki gunlerin TUM sinyalleri 1 dk SIP barlariyl
 - kapali: zararda -> bildirim yok, olcum devam eder
 Piyasa durumu IWM (20 gunluk ortalama) ile yukselis/dusus/yatay; o durumda en az 10 islem varsa ve zarardaysa tur kapanir.
 Sonuc her sabah "Gunun secimi" bildirimiyle gelir (durum/secim.json). Elle: mod=secim.
+Sabah listesi (Tara) da olculur: 5 gun icinde giris ustu kapanista alis, 1. kademede stop girise,
+stop/hedef ya da 10 gun sonunda cikis. Kapaliysa liste gonderilmez, kisa not gelir (durum/tara_gecmis.json).
 Ani yukselis olculur ama SECIM_ZORLA_PASIF ile bildirimi kapali (geri testte zararli).
 
 Yatirim tavsiyesi degildir.

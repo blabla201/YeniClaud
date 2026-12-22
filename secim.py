@@ -92,6 +92,64 @@ def gunu_degerlendir(gun, sinyaller):
     return sonuc
 
 
+TARA_GIRIS_GUN = 5        # sabah listesi: 5 islem gunu icinde giris seviyesinin ustunde kapanis olmazsa islem yok
+TARA_TUTMA_GUN = 10       # en fazla 10 islem gunu tutulur, sonra kapanistan cikilir
+
+
+def tara_degerlendir(bugun):
+    """Sabah listesindeki (Tara) adaylar: gunluk SIP barlariyla. Donus: {gun: [sonuc, ...]} (yalnizca bitmis islemler)."""
+    tg = b.json_oku(os.path.join(b.DURUM_DIR, "tara_gecmis.json"), {})
+    gunler = [g for g in sorted(tg) if g < bugun][-40:]
+    semboller = sorted({a["sembol"] for g in gunler for a in tg[g] if a.get("giris")})
+    if not semboller:
+        return {}
+    bas = (pd.Timestamp(min(gunler)) - pd.Timedelta(days=3)).strftime("%Y-%m-%d")
+    bit = (pd.Timestamp.now(tz="UTC") - pd.Timedelta(minutes=20)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    veri = {}
+    for i in range(0, len(semboller), 200):
+        d, hata = b.alpaca_barlar(semboller[i:i + 200], "1Day", bas, bit, feed="sip")
+        if hata:
+            print("SECIM tara veri hatasi:", hata)
+            return {}
+        veri.update(d)
+    sonuc = {}
+    for g in gunler:
+        for a in tg[g]:
+            df = veri.get(a["sembol"])
+            if df is None or not a.get("giris"):
+                continue
+            df = df.copy()
+            df.index = df.index.tz_convert(ET).strftime("%Y-%m-%d")
+            df = df[(df.index >= g) & (df.index < bugun)]            # yalnizca tamamlanmis gunler
+            giris, stop, hedef = float(a["giris"]), float(a["stop"]), float(a["hedef"])
+            kademe = giris + (hedef - giris) / 3
+            gi = next((i for i in range(min(TARA_GIRIS_GUN, len(df))) if df["Close"].iloc[i] >= giris), None)
+            if gi is None:
+                continue                                              # henuz giris yok ya da hic olmadi
+            fiyat = float(df["Close"].iloc[gi])
+            if fiyat > giris * 1.05 or fiyat >= hedef:
+                continue                                              # giristen cok uzakta kapandi: kovalama, islem yok
+            adet = max(1, math.floor(b.SERMAYE / fiyat))
+            cur_stop, cikis, neden = stop, None, None
+            sonraki = df.iloc[gi + 1:gi + 1 + TARA_TUTMA_GUN]
+            for _, r in sonraki.iterrows():
+                if r["Low"] <= cur_stop:
+                    cikis, neden = min(float(r["Open"]), cur_stop), "stop"
+                    break
+                if r["High"] >= hedef:
+                    cikis, neden = max(float(r["Open"]), hedef), "hedef"
+                    break
+                if r["High"] >= kademe:
+                    cur_stop = max(cur_stop, fiyat)                   # 1. kademede stop girise
+            if cikis is None:
+                if len(sonraki) < TARA_TUTMA_GUN:
+                    continue                                          # islem suruyor: bitince sayilir
+                cikis, neden = float(sonraki["Close"].iloc[-1]), "sure"
+            sonuc.setdefault(g, []).append({"sembol": a["sembol"], "an": "kapanis", "tur": "tara", "sonuc": neden,
+                                            "net": round(adet * (cikis - fiyat) - 2 * b.KOMISYON, 2), "bildirildi": True})
+    return sonuc
+
+
 def rejimler(gunler):
     """Her gun icin o sabah bilinen piyasa durumu (onceki gunun kapanisiyla). Ayrica yarin icin rejim."""
     bas = (pd.Timestamp(min(gunler)) - pd.Timedelta(days=60)).strftime("%Y-%m-%d")
@@ -149,12 +207,22 @@ def secim_yap(bildirim=True):
         del sonuclar[eski]
     b.json_yaz(SONUC_DOSYA, sonuclar)
     gunler = sorted(sonuclar)[-SECIM_GUN:]
+    try:
+        tara = tara_degerlendir(bugun)
+    except Exception as e:
+        print("SECIM tara hatasi:", repr(e))
+        tara = {}
     rejim_gun, bugun_rejim = rejimler(gunler + [bugun]) if gunler else ({}, "bilinmiyor")
     bugun_rejim = rejim_gun.get(bugun, bugun_rejim)
     turler = {}
     for g in gunler:
         for x in sonuclar[g]:
             turler.setdefault(x["tur"], []).append(dict(x, gun=g, rejim=rejim_gun.get(g, "bilinmiyor")))
+    if tara:
+        tara_rejim, _ = rejimler(sorted(tara))
+        for g in sorted(tara):
+            for x in tara[g]:
+                turler.setdefault("tara", []).append(dict(x, gun=g, rejim=tara_rejim.get(g, "bilinmiyor")))
     durum, ist_tum = {}, {}
     for tur, liste in sorted(turler.items()):
         ist = istatistik(liste)
@@ -170,7 +238,7 @@ def secim_yap(bildirim=True):
 
 
 ADLAR = {"hazir": "Hazırlanıyor", "kirilim": "Kırılım", "sikisma": "Yükseliş başlıyor", "acilis": "Açılış hamlesi",
-         "ani": "Ani yükseliş", "haber": "Haber"}
+         "ani": "Ani yükseliş", "haber": "Haber", "tara": "Sabah listesi (Tara)"}
 ISARET = {"aktif": "✅ aktif", "ogrenme": "🧪 deneme", "pasif": "⛔ kapalı"}
 REJIM_AD = {"yukselis": "yükselen 📈", "dusus": "düşen 📉", "yatay": "yatay ↔️", "bilinmiyor": "bilinmiyor"}
 
