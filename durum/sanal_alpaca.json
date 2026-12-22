@@ -12,5 +12,11 @@
     "komisyon": 7.5,
     "net": 15.47,
     "not": "duzeltildi: hesap degisimi 100031.87 -> 100054.84 (eski 3 pozisyon kapanisi + FEAM -16.32)"
+  },
+  "2026-12-22": {
+    "islem": 0,
+    "brut": 0.0,
+    "komisyon": 0.0,
+    "net": 0.0
   }
 }
