@@ -146,6 +146,7 @@ ZAMAN_MOD = {
     "33 16 * * 1-5": "yenile", "3 17 * * 1-5": "kirilim", "33 18 * * 1-5": "yenile",
     "27 19 * * 1-5": "kirilim", "27 20 * * 1-5": "kirilim",
     "17 15 * * 1-5": "momentum", "17 16 * * 1-5": "momentum", "47 17 * * 1-5": "momentum", "17 19 * * 1-5": "momentum",
+    "17 5 * * *": "kripto",          # kripto ileriye donuk sanal test: her gun 08:17 TR (gecikmesi onemsiz)
 }
 # -----------------------------------------
 
@@ -2498,7 +2499,10 @@ if __name__ == "__main__":
          "sanal_kontrol": mod_sanal_kontrol,
          "secim": lambda: __import__("secim").mod_secim(),
          "geri_test": lambda: __import__("geri_test").mod_geri_test(),
-         "geri_test2": lambda: __import__("geri_test2").mod_geri_test2()}.get(mod, mod_kirilim)()
+         "geri_test2": lambda: __import__("geri_test2").mod_geri_test2(),
+         "geri_test5": lambda: __import__("geri_test5").mod_geri_test5(),
+         "kripto": lambda: __import__("kripto").mod_kripto(),
+         "kripto_test": lambda: __import__("kripto").mod_kripto_test()}.get(mod, mod_kirilim)()
     except Exception as e:
         bildir(f"Bot hata verdi: {e}", "Bot HATA", "urgent", "warning")
         raise

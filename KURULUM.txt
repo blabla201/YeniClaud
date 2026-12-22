@@ -116,3 +116,13 @@ stop/hedef ya da 10 gun sonunda cikis. Kapaliysa liste gonderilmez, kisa not gel
 Ani yukselis olculur ama SECIM_ZORLA_PASIF ile bildirimi kapali (geri testte zararli).
 
 Yatirim tavsiyesi degildir.
+
+
+KRIPTO BOTU (kripto.py)
+-----------------------
+Komisyonu dusuk piyasada (%0,25 + %0,05 kayma varsayimi) BTC, ETH, SOL icin onceden sabit 3 strateji + al-tut karsilastirmasi:
+Trend (20 gun kirilim / 10 gun dip), Dususte al (RSI2, 200 gun ortalamanin ustunde), Grid (ayda bir kurulan 10 kademe).
+kripto_test : son ~2,5 yil, 6 aylik dilimlerde gecmis test (elle calistir).
+kripto      : 22.12.2026'dan itibaren ileriye donuk SANAL test. GitHub her gun 05:17 UTC'de kendisi calistirir
+              (cron-job.org gerekmez). Yeni alis/satislar ve gunluk ozet ntfy'a gelir. Durum: durum/kripto.json.
+Gercek emir YOK.
