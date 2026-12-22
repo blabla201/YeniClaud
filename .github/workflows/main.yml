@@ -3,6 +3,8 @@ name: Nasdaq Bot
 # Zamanlama cron-job.org'dan yapilir (KURULUM.txt). GitHub'in kendi zamanlayicisi calismalari
 # saatlerce geciktirip yinelenen/eski mesajlara yol actigi icin kaldirildi.
 on:
+  schedule:
+    - cron: '17 5 * * *'     # yalnizca kripto modu (gunluk; GitHub gecikmesi bu mod icin sorun degil)
   workflow_dispatch:
     inputs:
       mod:
