@@ -199,7 +199,12 @@ def mod_geri_test6():
             fiyat = float(d["Close"].iloc[i])
             if not (2 <= fiyat <= 50) or hv.iloc[i] < 500_000:
                 continue
-            for etiket, kom in (("3$", 3.0), ("0.4$", 0.4)):
+            etiketler = (("3$", 3.0), ("0.4$", 0.4))
+            if kural in ("DIRENC", "BAYRAK", "FIB", "HO20_50"):       # grafik kontrolu filtresi ise yariyor mu?
+                gk = b.grafik_kontrol(d.iloc[max(0, i - 80):i + 1])
+                if gk:
+                    etiketler += (("3$G" + ("iyi" if gk["puan"] >= 3 else "zyf"), 3.0),)
+            for etiket, kom in etiketler:
                 r = islem(d, kural, i, p, lambda g, c_, kom=kom: math.floor(200 / g) * (c_ - g) - kom)
                 if r:
                     sonuc.setdefault(kural, {}).setdefault(etiket, []).append((r[0], r[1]))
