@@ -120,6 +120,37 @@ def sinyaller_tez(d):
     return out
 
 
+def sinyaller_mum(d):
+    """Klasik dip donus mumlari. Hepsi icin on kosul: son 10 gunde en az %5 dusus (dipte olmali).
+    CEKIC: alt golge >= 2 x govde, ust golge <= govde/2 (ya da cok kucuk), govde ust ucte.
+    YUTAN: dun kirmizi, bugun yesil ve bugunun govdesi dunku govdeyi tamamen sariyor.
+    DOJI : govde <= gun araliginin %10'u; ONAY: ertesi gun kapanis doji tepesinin ustunde (o gun sinyal sayilir).
+    SABAH_YILDIZI: 2 gun once buyuk kirmizi, dun kucuk govde (asagi bosluklu), bugun yesil ve ilk mumun ortasini geciyor.
+    Islem: ertesi acilista giris, stop = formasyonun en dusugu, hedef = 2 x risk, en fazla 10 gun."""
+    o, h, l, c = (d[k].to_numpy(float) for k in ("Open", "High", "Low", "Close"))
+    out = []
+    for i in range(12, len(c) - 1):
+        if not c[i - 1] <= 0.95 * c[i - 11:i - 1].max():
+            continue
+        govde = abs(c[i] - o[i])
+        aralik = h[i] - l[i]
+        if aralik <= 0:
+            continue
+        alt_g, ust_g = min(o[i], c[i]) - l[i], h[i] - max(o[i], c[i])
+        if govde > 0 and alt_g >= 2 * govde and ust_g <= max(govde * 0.5, aralik * 0.1):
+            out.append(("M_CEKIC", i, {"stop": l[i], "r2": True, "gun": 10}))
+        if c[i - 1] < o[i - 1] and c[i] > o[i] and o[i] <= c[i - 1] and c[i] >= o[i - 1] and govde > abs(c[i - 1] - o[i - 1]):
+            out.append(("M_YUTAN", i, {"stop": min(l[i], l[i - 1]), "r2": True, "gun": 10}))
+        a1 = h[i - 1] - l[i - 1]
+        if a1 > 0 and abs(c[i - 1] - o[i - 1]) <= 0.1 * a1 and c[i] > h[i - 1]:
+            out.append(("M_DOJI", i, {"stop": min(l[i], l[i - 1]), "r2": True, "gun": 10}))
+        g2 = o[i - 2] - c[i - 2]
+        if g2 > 0 and g2 >= 0.6 * (h[i - 2] - l[i - 2]) and abs(c[i - 1] - o[i - 1]) <= 0.3 * g2 \
+                and max(o[i - 1], c[i - 1]) < c[i - 2] and c[i] > o[i] and c[i] > (o[i - 2] + c[i - 2]) / 2:
+            out.append(("M_SABAH", i, {"stop": min(l[i - 2:i + 1]), "r2": True, "gun": 10}))
+    return out
+
+
 def islem(d, kural, i, p, maliyet):
     """Giris sinyal gununden sonraki acilista. maliyet(giris, cikis) -> net."""
     o, h, l, c = (d[k].to_numpy(float) for k in ("Open", "High", "Low", "Close"))
@@ -131,6 +162,8 @@ def islem(d, kural, i, p, maliyet):
         return None
     stop = p.get("stop")
     hedef = p.get("hedef") or (giris + p["hedef_x"] if p.get("hedef_x") else None)
+    if p.get("r2") and p.get("stop") is not None:
+        hedef = giris + 2 * (giris - p["stop"])
     if stop is not None and stop >= giris:
         return None
     maks = p.get("gun", 250)
@@ -161,7 +194,8 @@ def islem(d, kural, i, p, maliyet):
 
 def _rapor(baslik, sonuc, dilimler):
     satir = [baslik]
-    for kural in ["HO50", "HO20_50", "DIRENC", "BAYRAK", "FIB", "T_DEMA", "T_%R", "T_CCI", "T_DI", "T_RSI", "T_MFI"]:
+    for kural in ["HO50", "HO20_50", "DIRENC", "BAYRAK", "FIB", "T_DEMA", "T_%R", "T_CCI", "T_DI", "T_RSI", "T_MFI",
+                  "M_CEKIC", "M_YUTAN", "M_DOJI", "M_SABAH"]:
         for etiket, lst in sorted(sonuc.get(kural, {}).items()):
             if not lst:
                 continue
@@ -195,12 +229,12 @@ def mod_geri_test6():
         if len(d) < 120 or not (1.5 <= d["Close"].median() <= 60) or d["Volume"].median() < 300_000:
             continue
         hv = _sma(d["Volume"], 20)
-        for kural, i, p in sinyaller(d) + sinyaller_tez(d):
+        for kural, i, p in sinyaller(d) + sinyaller_tez(d) + sinyaller_mum(d):
             fiyat = float(d["Close"].iloc[i])
             if not (2 <= fiyat <= 50) or hv.iloc[i] < 500_000:
                 continue
             etiketler = (("3$", 3.0), ("0.4$", 0.4))
-            if kural in ("DIRENC", "BAYRAK", "FIB", "HO20_50"):       # grafik kontrolu filtresi ise yariyor mu?
+            if kural in ("DIRENC", "BAYRAK", "FIB", "HO20_50") or kural.startswith("M_"):       # grafik kontrolu filtresi ise yariyor mu?
                 gk = b.grafik_kontrol(d.iloc[max(0, i - 80):i + 1])
                 if gk:
                     etiketler += (("3$G" + ("iyi" if gk["puan"] >= 3 else "zyf"), 3.0),)
@@ -216,7 +250,7 @@ def mod_geri_test6():
     ksonuc = {}
     for s, d in kr.items():
         d = d[d.index < simdi.normalize()]
-        for kural, i, p in sinyaller(d) + sinyaller_tez(d):
+        for kural, i, p in sinyaller(d) + sinyaller_tez(d) + sinyaller_mum(d):
             r = islem(d, kural, i, p, lambda g, c_: 200 / (g * 1.003) * c_ * 0.997 - 200)
             if r:
                 ksonuc.setdefault(kural, {}).setdefault("%0.6", []).append((r[0], r[1]))
