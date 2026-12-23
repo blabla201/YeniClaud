@@ -1,6 +1,8 @@
 """GERI TEST 6: Gedik Yatirim teknik analiz egitimindeki kurallar, gunluk barlarla, gelecegi bilmeden.
 Hisse: Nasdaq listesi (bugunku liste -> batan sirketler eksik, sonuclar olmasi gerekenden IYI gorunebilir),
-sinyal gunu fiyat 2-50 $, son 20 gun ortalama hacim >= 500 bin. Kripto: 12 coin.
+sinyal gunu GERCEK fiyat 2-50 $, son 20 gun ortalama hacim >= 500 bin.
+Sinyaller bolunme/birlesmeye gore duzeltilmis fiyatla hesaplanir; adet ve fiyat elemesi o gunku gercek fiyatla.
+Ayni hissede ayni kuralin islemi surerken gelen yeni sinyal alinmaz. Kripto: 12 coin.
 Sinyal gun kapanisinda; giris ERTESI GUN ACILISTA. 200 $ islem. Hisse: Midas 3 $ ve 0,40 $; kripto: %0,6 gidis-donus.
 
 Kurallar (sunumdaki haliyle):
@@ -14,14 +16,15 @@ Kurallar (sunumdaki haliyle):
              yukari donus mumu (kapanis > dunku tepe) -> al. Stop = %61,8 alti (%78,6), hedef = onceki tepe, en fazla 20 gun.
 """
 import math
-import os
+from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 import pandas as pd
 
 import nasdaq_swing_bot as b
 
-GUN = 900
+GUN = 1010            # 5 x 180 gunluk dilim + gostergelerin isinmasi icin ~110 gun
+DILIM = 5
 
 
 def _sma(x, n):
@@ -96,10 +99,6 @@ def _ind(d):
     return {k: x.to_numpy() for k, x in dict(c=c, dema=dema, wr=wr, cci=cci, pdi=pdi, mdi=mdi, rsi=rsi, mfi=mfi).items()}
 
 
-def _yukari(x, esik, i):
-    return x[i] > esik[i] if hasattr(esik, "__len__") else x[i] > esik
-
-
 def sinyaller_tez(d):
     """Her indikatorun yaygin yorumu: alis sinyali -> giris; cikis sinyali ya da 30 gun (kesisimlerde 250 gun)."""
     z = _ind(d)
@@ -152,7 +151,7 @@ def sinyaller_mum(d):
 
 
 def islem(d, kural, i, p, maliyet):
-    """Giris sinyal gununden sonraki acilista. maliyet(giris, cikis) -> net."""
+    """Giris sinyal gununden sonraki acilista. maliyet(giris, cikis) -> net. Donus: (net, sinyal gunu, cikis sirasi)."""
     o, h, l, c = (d[k].to_numpy(float) for k in ("Open", "High", "Low", "Close"))
     s20 = pd.Series(c).rolling(20).mean().to_numpy()
     s50 = pd.Series(c).rolling(50).mean().to_numpy()
@@ -164,8 +163,8 @@ def islem(d, kural, i, p, maliyet):
     hedef = p.get("hedef") or (giris + p["hedef_x"] if p.get("hedef_x") else None)
     if p.get("r2") and p.get("stop") is not None:
         hedef = giris + 2 * (giris - p["stop"])
-    if stop is not None and stop >= giris:
-        return None
+    if (stop is not None and stop >= giris) or (hedef is not None and hedef <= giris):
+        return None                                         # acilis stopun altinda ya da hedefin ustunde: islem yok
     maks = p.get("gun", 250)
     son = min(len(c) - 1, j0 + maks)
     cikis = None
@@ -186,10 +185,9 @@ def islem(d, kural, i, p, maliyet):
             cikis = c[j]
             break
     if cikis is None:
-        if son < j0 + maks and (p.get("cikis") or p.get("cikis_dizi") is not None) and maks > 30:
-            return None                                     # islem suruyor: sayma
-        cikis = c[son]
-    return maliyet(giris, cikis), d.index[i]
+        # sure doldu ya da islem hala acik: son kapanistan degerlenir (acik kazananlari atmak sonucu kotu gosterir)
+        cikis, j = c[son], son
+    return maliyet(giris, cikis), d.index[i], j
 
 
 def _rapor(baslik, sonuc, dilimler):
@@ -209,39 +207,61 @@ def _rapor(baslik, sonuc, dilimler):
     return satir
 
 
+def _degerlendir(d, sinyaller_, maliyet_yap, uygun=None):
+    """Sinyalleri sirayla isler; ayni kuralda acik islem varken geleni atlar. Uretir: (kural, i, net listesi, gun)."""
+    mesgul = {}
+    for kural, i, p in sorted(sinyaller_, key=lambda x: x[1]):
+        if i < mesgul.get(kural, -1) or (uygun is not None and not uygun(i)):
+            continue
+        r = islem(d, kural, i, p, maliyet_yap(i))
+        if r:
+            mesgul[kural] = r[2]
+            yield kural, i, r[0], r[1]
+
+
 def mod_geri_test6():
     bit = (pd.Timestamp.now(tz="UTC") - pd.Timedelta(minutes=30)).strftime("%Y-%m-%dT%H:%M:%SZ")
     bas = (pd.Timestamp.now(tz="UTC") - pd.Timedelta(days=GUN)).strftime("%Y-%m-%d")
     simdi = pd.Timestamp.now(tz="UTC")
-    dilimler = [(simdi - pd.Timedelta(days=180 * (k + 1)), simdi - pd.Timedelta(days=180 * k)) for k in range(4)][::-1]
+    dilimler = [(simdi - pd.Timedelta(days=180 * (k + 1)), simdi - pd.Timedelta(days=180 * k)) for k in range(DILIM)][::-1]
     # --- hisse
     semb = b.nasdaq_sembolleri()
-    hisse = {}
-    for k in range(0, len(semb), 200):
-        d, hata = b.alpaca_barlar(semb[k:k + 200], "1Day", bas, bit, feed="sip")
-        if hata:
-            print("veri hatasi", hata)
-            continue
-        hisse.update(d)
-    print("hisse verisi:", len(hisse))
+    hisse, ham, eksik = {}, {}, 0
+    def indir(is_):
+        k, tip = is_
+        return tip, b.alpaca_barlar(semb[k:k + 200], "1Day", bas, bit, feed="sip", duzeltme=tip)
+    with ThreadPoolExecutor(4) as havuz:
+        for tip, (d, hata) in havuz.map(indir, [(k, t) for k in range(0, len(semb), 200) for t in ("split", "raw")]):
+            if hata:
+                print("veri hatasi", tip, hata)
+                eksik += 1
+            (hisse if tip == "split" else ham).update(d)
+    print("hisse verisi:", len(hisse), "| bolunme/birlesme gecirmis:",
+          sum(1 for s in hisse if s in ham and abs(ham[s]["Close"].iloc[0] / hisse[s]["Close"].iloc[0] - 1) > 0.02))
     sonuc = {}
+    kullanilan = set()
     for s, d in hisse.items():
-        if len(d) < 120 or not (1.5 <= d["Close"].median() <= 60) or d["Volume"].median() < 300_000:
+        r = ham.get(s)
+        if len(d) < 120 or r is None or not r.index.equals(d.index):
             continue
-        hv = _sma(d["Volume"], 20)
-        for kural, i, p in sinyaller(d) + sinyaller_tez(d) + sinyaller_mum(d):
-            fiyat = float(d["Close"].iloc[i])
-            if not (2 <= fiyat <= 50) or hv.iloc[i] < 500_000:
-                continue
-            etiketler = (("3$", 3.0), ("0.4$", 0.4))
-            if kural in ("DIRENC", "BAYRAK", "FIB", "HO20_50") or kural.startswith("M_"):       # grafik kontrolu filtresi ise yariyor mu?
+        hv = _sma(r["Volume"], 20).to_numpy()
+        ham_c, ham_o = r["Close"].to_numpy(float), r["Open"].to_numpy(float)
+
+        def maliyet_yap(i):                                  # brut sonuc: adet o gunku GERCEK acilis fiyatiyla
+            adet = math.floor(200 / ham_o[i + 1]) if ham_o[i + 1] > 0 else 0
+            return lambda g, c_: adet * ham_o[i + 1] * (c_ / g - 1)
+
+        for kural, i, brut, gun in _degerlendir(d, sinyaller(d) + sinyaller_tez(d) + sinyaller_mum(d), maliyet_yap,
+                                                lambda i: 2 <= ham_c[i] <= 50 and hv[i] >= 500_000):
+            kullanilan.add(s)
+            etiketler = [("3$", 3.0), ("0.4$", 0.4)]
+            if kural in ("DIRENC", "BAYRAK", "FIB", "HO20_50") or kural.startswith("M_"):   # grafik kontrolu ise yariyor mu?
                 gk = b.grafik_kontrol(d.iloc[max(0, i - 80):i + 1])
                 if gk:
-                    etiketler += (("3$G" + ("iyi" if gk["puan"] >= 3 else "zyf"), 3.0),)
+                    etiketler.append(("3$G" + ("iyi" if gk["puan"] >= 3 else "zyf"), 3.0))
             for etiket, kom in etiketler:
-                r = islem(d, kural, i, p, lambda g, c_, kom=kom: math.floor(200 / g) * (c_ - g) - kom)
-                if r:
-                    sonuc.setdefault(kural, {}).setdefault(etiket, []).append((r[0], r[1]))
+                sonuc.setdefault(kural, {}).setdefault(etiket, []).append((brut - kom, gun))
+    print("kosula giren hisse:", len(kullanilan))
     rapor = _rapor("HISSE (Nasdaq, 200 $/islem):", sonuc, dilimler)
     # --- kripto
     import kripto
@@ -250,11 +270,12 @@ def mod_geri_test6():
     ksonuc = {}
     for s, d in kr.items():
         d = d[d.index < simdi.normalize()]
-        for kural, i, p in sinyaller(d) + sinyaller_tez(d) + sinyaller_mum(d):
-            r = islem(d, kural, i, p, lambda g, c_: 200 / (g * 1.003) * c_ * 0.997 - 200)
-            if r:
-                ksonuc.setdefault(kural, {}).setdefault("%0.6", []).append((r[0], r[1]))
+        for kural, _, net, gun in _degerlendir(d, sinyaller(d) + sinyaller_tez(d) + sinyaller_mum(d),
+                                               lambda i: lambda g, c_: 200 / (g * 1.003) * c_ * 0.997 - 200):
+            ksonuc.setdefault(kural, {}).setdefault("%0.6", []).append((net, gun))
     rapor += [""] + _rapor("KRIPTO (12 coin, 200 $/islem):", ksonuc, dilimler)
+    if eksik:
+        rapor.insert(0, f"⚠️ VERİ EKSİK: {eksik} veri grubu indirilemedi, sonuçlara güvenme.")
     print("\n".join(rapor))
     open("geri_test6_sonuc.txt", "w").write("\n".join(rapor))
     b.bildir("📚 GEDİK SUNUMU KURALLARI – GEÇMİŞ TEST (yaklaşık 2,5 yıl, günlük, ertesi gün açılışta giriş)\n\n"

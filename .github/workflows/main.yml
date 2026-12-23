@@ -18,8 +18,8 @@ permissions:
   contents: write
 
 concurrency:
-  # canli mod saatlerce surer; diger modlari bekletmesin diye ayri grupta
-  group: nasdaq-bot-${{ startsWith(github.event.inputs.mod, 'canli') && 'canli' || 'diger' }}
+  # canli mod saatlerce surer, geri testler dakikalarca; sabah taramasini bekletmesinler diye ayri gruplarda
+  group: nasdaq-bot-${{ startsWith(github.event.inputs.mod, 'canli') && 'canli' || startsWith(github.event.inputs.mod, 'geri_test') && 'test' || 'diger' }}
   cancel-in-progress: false
 
 jobs:
