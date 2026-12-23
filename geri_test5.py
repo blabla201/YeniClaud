@@ -14,18 +14,18 @@ HEDEF_R = [1.0, 1.5, 2.0, "kapanis"]
 KOMISYONLAR = [3.0, 0.4]
 
 
-def _sim(k, df, atr, m, R, kom):
+def _sim(k, df, atr, m, R, kom, kapanis=950):
     sa, dk = (int(x) for x in k["an"].split(":"))
     t0 = sa * 60 + dk
     dak = df.index.hour * 60 + df.index.minute
-    sonra = df[(dak > t0) & (dak < 950)]
+    sonra = df[(dak > t0) & (dak < kapanis)]
     giris = float(k["giris"])
     kiran = sonra[sonra["High"] >= giris] if k["tur"] == "hazir" else sonra
     if kiran.empty:
         return None
     sonra = sonra.loc[kiran.index[0]:]
-    if k["tur"] != "hazir":
-        giris = float(sonra["Open"].iloc[0])
+    ac = float(sonra["Open"].iloc[0])
+    giris = max(giris, ac) if k["tur"] == "hazir" else ac       # hazir: zirvenin ustunde acildiysa o fiyattan alinir
     stop = float(k["stop"]) if m == "orijinal" else giris - m * atr
     if stop >= giris:
         return None
@@ -79,7 +79,7 @@ def mod_geri_test5():
             for m in STOP_KAT:
                 for R in HEDEF_R:
                     for kom in KOMISYONLAR:
-                        r = _sim(k, df, atr, m, R, kom)
+                        r = _sim(k, df, atr, m, R, kom, b.pozisyon_kapatma_dk(gun))
                         if r is not None:
                             sonuc.setdefault((k["tur"], m, R, kom), []).append((gun, r))
     satir = []

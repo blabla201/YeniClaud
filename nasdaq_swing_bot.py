@@ -123,7 +123,6 @@ SANAL_SADECE_ANI = False             # eski ayar; artik sanal islem gece secimin
 SANAL_ANI_MAX = 3                    # gunde en fazla 3 ani yukselis islemi, ayni anda tek pozisyon
 SANAL_ANI_IZ = 6.0                   # cikis: en yuksek fiyatin %6 altindan izleyen stop (kazanani kostur)
 SANAL_ANI_GUNLUK_ZARAR = 25.0        # gunluk zarar 25 $'a ulasirsa o gun yeni islem yok
-SANAL_KAPANIS_DK = 950               # 15:50 ET: acik pozisyonlar kapatilir
 MIDAS_KOMISYON = 1.5                 # Midas: alista ve satista ayri ayri
 CANLI_BEKLEME_DK = 30                # ayni hisse icin iki bildirim arasi en az 30 dk
 ALPACA_WS_IEX = "wss://stream.data.alpaca.markets/v2/iex"
@@ -181,15 +180,57 @@ def _dakika(n):
     return n.hour * 60 + n.minute
 
 
+# Alpaca takvimi alinamazsa kullanilan yedek (NYSE/Nasdaq resmi takvimi)
+TATILLER = {"2026-12-25", "2027-01-01", "2027-01-18", "2027-02-15", "2027-03-26", "2027-05-31", "2027-06-18",
+            "2027-07-05", "2027-09-06", "2027-11-25", "2027-12-24"}
+YARIM_GUNLER = {"2026-11-27", "2026-12-24", "2027-11-26"}          # 13:00 ET kapanis
+_TAKVIM = {}                          # gun -> kapanis dakikasi (0 = borsa kapali)
+
+
+def _takvim_yukle(gun):
+    """Gunun ayini Alpaca takviminden okur. Olmazsa yedek listelerle o gunu belirler."""
+    d = datetime.strptime(gun, "%Y-%m-%d")
+    bas = d.replace(day=1)
+    bit = (bas + timedelta(days=32)).replace(day=1) - timedelta(days=1)
+    try:
+        if not alpaca_var():
+            raise RuntimeError("Alpaca anahtari yok")
+        acik = {x["date"]: int(x["close"][:2]) * 60 + int(x["close"][-2:])
+                for x in alpaca_paper("GET", "/v2/calendar", params={"start": f"{bas:%Y-%m-%d}", "end": f"{bit:%Y-%m-%d}"})}
+        if not acik:
+            raise RuntimeError("takvim bos")
+        for i in range((bit - bas).days + 1):
+            g = f"{bas + timedelta(days=i):%Y-%m-%d}"
+            _TAKVIM[g] = acik.get(g, 0)
+    except Exception as e:
+        print("borsa takvimi alinamadi, yedek liste kullaniliyor:", e)
+        _TAKVIM[gun] = 0 if d.weekday() >= 5 or gun in TATILLER else 780 if gun in YARIM_GUNLER else 960
+
+
+def kapanis_dk(gun=None):
+    """O gun borsanin kapanis dakikasi (ET): normal 960, yarim gun 780, tatil/hafta sonu 0."""
+    gun = gun or et_simdi()
+    if not isinstance(gun, str):
+        gun = gun.strftime("%Y-%m-%d")
+    if gun not in _TAKVIM:
+        _takvim_yukle(gun)
+    return _TAKVIM[gun]
+
+
+def pozisyon_kapatma_dk(gun=None):
+    """Gun ici islemlerin kapatildigi dakika: borsa kapanisindan 10 dk once (normal gun 15:50, yarim gun 12:50)."""
+    return kapanis_dk(gun) - 10
+
+
 def seans_acik(n=None):
-    """ABD normal seansi (09:30-16:00 ET, hafta ici). Resmi tatiller kontrol edilmez."""
+    """ABD normal seansi (09:30'dan o gunun kapanisina kadar). Tatil ve yarim gunler dahil."""
     n = n or et_simdi()
-    return n.weekday() < 5 and 570 <= _dakika(n) < 960
+    return 570 <= _dakika(n) < kapanis_dk(n)
 
 
 def premarket_mi(n=None):
     n = n or et_simdi()
-    return n.weekday() < 5 and 240 <= _dakika(n) < 570
+    return kapanis_dk(n) > 0 and 240 <= _dakika(n) < 570
 
 
 def mod_gecerli_mi(mod, n=None):
@@ -198,11 +239,11 @@ def mod_gecerli_mi(mod, n=None):
     if mod == "radar":
         return premarket_mi(n)
     if mod == "canli":
-        return premarket_mi() or seans_acik()
+        return premarket_mi(n) or seans_acik(n)
     if mod in ("kirilim", "yenile", "momentum", "erken"):
         return seans_acik(n)
     if mod == "tara":
-        return n.weekday() < 5 and _dakika(n) < 960
+        return _dakika(n) < kapanis_dk(n)
     return True
 
 
@@ -217,7 +258,7 @@ def bugune_ait(m):
 def tamamlanmis_gunler(df):
     """Seans bitmeden calisildiysa bugunun yarim gunluk mumunu atar (hacim/kapanis yaniltir)."""
     n = et_simdi()
-    if n.weekday() < 5 and _dakika(n) < 960:
+    if _dakika(n) < kapanis_dk(n):
         return df[df.index.strftime("%Y-%m-%d") < n.strftime("%Y-%m-%d")]
     return df
 
@@ -591,13 +632,14 @@ def alpaca_var():
     return bool(ALPACA_KEY and ALPACA_SECRET)
 
 
-def alpaca_barlar(semboller, timeframe, start, end, feed="sip"):
-    """Cok sembollu bar sorgusu. Dondurur: ({sembol: DataFrame}, hata_mesaji_veya_None)."""
+def alpaca_barlar(semboller, timeframe, start, end, feed="sip", duzeltme="raw"):
+    """Cok sembollu bar sorgusu. Dondurur: ({sembol: DataFrame}, hata_mesaji_veya_None).
+    duzeltme="split": hisse bolunme/birlesmelerine gore duzeltilmis fiyat ve hacim (gunler arasi karsilastirma icin sart)."""
     basliklar = {"APCA-API-KEY-ID": ALPACA_KEY, "APCA-API-SECRET-KEY": ALPACA_SECRET}
     ham, token = {}, None
     for _ in range(40):
         prm = {"symbols": ",".join(semboller), "timeframe": timeframe, "start": start, "end": end,
-               "limit": 10000, "feed": feed, "adjustment": "raw"}
+               "limit": 10000, "feed": feed, "adjustment": duzeltme}
         if token:
             prm["page_token"] = token
         try:
@@ -612,6 +654,8 @@ def alpaca_barlar(semboller, timeframe, start, end, feed="sip"):
         token = j.get("next_page_token")
         if not token:
             break
+    else:
+        print(f"UYARI: bar sorgusu sayfa sinirina takildi, veri eksik ({len(semboller)} sembol, {timeframe})")
     cikti = {}
     for sym, lst in ham.items():
         df = pd.DataFrame(lst)
@@ -1328,7 +1372,7 @@ class SanalHesap:
         dk = _dakika(an)
         if k["tur"] == "ani":
             return self.ani_al(k, an)
-        if SANAL_SADECE_ANI:
+        if SANAL_SADECE_ANI or dk >= pozisyon_kapatma_dk(an) - 20:      # kapanisa cok az kaldi (yarim gun dahil)
             return None
         if k["tur"] == "kirilim":
             if not (SANAL_KIRILIM_PENCERE[0] <= dk < SANAL_KIRILIM_PENCERE[1]
@@ -1341,7 +1385,7 @@ class SanalHesap:
             if not ((k["dolar"] or 0) >= SANAL_ACILIS_DOLAR and (k.get("yukselis") or 0) >= SANAL_ACILIS_YUKSELIS):
                 return None
         elif k["tur"] == "haber":
-            if not (570 <= dk < SANAL_KAPANIS_DK - 20):
+            if not (570 <= dk):
                 return None
         else:
             return None
@@ -1378,7 +1422,7 @@ class SanalHesap:
         """5 dk icinde dolmayan alim emirlerini iptal eder; 15:50'de her seyi kapatir."""
         if not self.aktif:
             return
-        if _dakika(simdi_an) >= SANAL_KAPANIS_DK:
+        if _dakika(simdi_an) >= pozisyon_kapatma_dk(simdi_an):
             if not self.kapatildi:
                 self.hepsini_kapat()
             return
@@ -1834,6 +1878,10 @@ class CanliTakip:
             if not sonra:
                 satirlar.append(f"{k['an']} {k['sembol']}: sonrasinda bar yok")
                 continue
+            giris = max(k["giris"], sonra[0][1])       # fiyat girisin ustunde acildiysa o fiyattan alinir
+            if giris >= k["hedef"]:
+                satirlar.append(f"{k['an']} {k['sembol']}: fiyat hedefin ustune sicradi, islem yok")
+                continue
             en_y, en_d, son = max(b[2] for b in sonra), min(b[3] for b in sonra), sonra[-1][4]
             sonuc, cikis = "acik", son
             for b in sonra:
@@ -1841,11 +1889,11 @@ class CanliTakip:
                     sonuc, cikis = "stop", min(b[1], k["stop"]); break
                 if b[2] >= k["hedef"]:
                     sonuc, cikis = "hedef", max(b[1], k["hedef"]); break
-            adet = max(1, math.floor(SERMAYE / k["giris"]))
-            kz = adet * (cikis - k["giris"]) - 2 * KOMISYON
+            adet = max(1, math.floor(SERMAYE / giris))
+            kz = adet * (cikis - giris) - 2 * KOMISYON
             toplam += kz
-            satirlar.append(f"{k['an']} {k['sembol']} ({k['tur']}): en yuksek {pct((en_y / k['giris'] - 1) * 100, 1)}, "
-                            f"en dusuk {pct((en_d / k['giris'] - 1) * 100, 1)}, {sonuc} {kz:+.2f}$")
+            satirlar.append(f"{k['an']} {k['sembol']} ({k['tur']}): en yuksek {pct((en_y / giris - 1) * 100, 1)}, "
+                            f"en dusuk {pct((en_d / giris - 1) * 100, 1)}, {sonuc} {kz:+.2f}$")
         return satirlar, toplam
 
 
@@ -1948,7 +1996,8 @@ def mod_canli(test=False):
     if test:
         bitis = simdi_et + pd.Timedelta(minutes=30)
     else:
-        bitis = min(n + pd.Timedelta(minutes=CANLI_SURE_DK), n.replace(hour=16, minute=0, second=0, microsecond=0))
+        bitis = min(n + pd.Timedelta(minutes=CANLI_SURE_DK), n.replace(hour=0, minute=0, second=0, microsecond=0)
+                    + pd.Timedelta(minutes=kapanis_dk(n) or 960))
     takip = CanliTakip(gunluk, borsalar, test)
     try:
         import secim as secim_mod
@@ -1973,7 +2022,7 @@ def mod_canli(test=False):
     asyncio.run(ana())
     takip.gonder()
     canli_barlari_yaz(takip)
-    if takip.sanal and takip.sanal.aktif and _dakika(et_simdi()) >= SANAL_KAPANIS_DK:
+    if takip.sanal and takip.sanal.aktif and _dakika(et_simdi()) >= pozisyon_kapatma_dk():
         try:
             takip.sanal.bakim(pd.Timestamp(et_simdi()))
             time.sleep(5)
@@ -2184,7 +2233,7 @@ def pozisyonlari_yonet():
                 if r["High"] >= t["hedef"]:
                     cikis, neden = max(acilis, t["hedef"]), "HEDEF"
                     break
-                tamam = ts.date() < bugun_et or _dakika(n_et) >= 960
+                tamam = ts.date() < bugun_et or _dakika(n_et) >= kapanis_dk(n_et)
                 if not tamam:                 # bugunun mumu henuz kapanmadi: sure/iz suren stop icin bekle
                     break
                 if gun >= t.get("vade", VADE_GUN):
