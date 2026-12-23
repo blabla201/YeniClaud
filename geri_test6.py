@@ -1,0 +1,170 @@
+"""GERI TEST 6: Gedik Yatirim teknik analiz egitimindeki kurallar, gunluk barlarla, gelecegi bilmeden.
+Hisse: Nasdaq listesi (bugunku liste -> batan sirketler eksik, sonuclar olmasi gerekenden IYI gorunebilir),
+sinyal gunu fiyat 2-50 $, son 20 gun ortalama hacim >= 500 bin. Kripto: 12 coin.
+Sinyal gun kapanisinda; giris ERTESI GUN ACILISTA. 200 $ islem. Hisse: Midas 3 $ ve 0,40 $; kripto: %0,6 gidis-donus.
+
+Kurallar (sunumdaki haliyle):
+  HO50     : fiyat 50 gunluk ortalamayi yukari keserse al, asagi keserse sat ("ilk yorum").
+  HO20_50  : 20 gunluk ortalama 50 gunlugu yukari keserse al, asagi keserse sat ("ikinci yorum").
+  DIRENC   : kapanis son 60 gunun zirvesini hacim >= 1,5 x ortalama ile gecerse al (hacimsiz kirilim = boga tuzagi, alinmaz).
+             Stop: kirilan seviyenin %3 alti (tuzak), en fazla 20 gun.
+  BAYRAK   : son 10 gunde >= %20 yukselis (sap = X), ardindan 3-10 gun dar bant (genislik <= %10, hacim sapin altinda),
+             kapanis bandin ustunde ve hacim >= 1,5 x ortalama -> al. Hedef = giris + X, stop = bant dibi, en fazla 20 gun.
+  FIB      : yukselis trendinde (kapanis > 50 HO), son 40 gunun dip->tepe hareketinin %38,2-%61,8 geri cekilme bolgesinde
+             yukari donus mumu (kapanis > dunku tepe) -> al. Stop = %61,8 alti (%78,6), hedef = onceki tepe, en fazla 20 gun.
+"""
+import math
+import os
+
+import numpy as np
+import pandas as pd
+
+import nasdaq_swing_bot as b
+
+GUN = 900
+
+
+def _sma(x, n):
+    return x.rolling(n).mean()
+
+
+def sinyaller(d):
+    """d: gunluk OHLCV. Donus: [(kural, sinyal_idx, parametreler)]; giris sinyal gununden sonraki acilista."""
+    c, h, l, v = (d[k].to_numpy(float) for k in ("Close", "High", "Low", "Volume"))
+    s20 = pd.Series(c).rolling(20).mean().to_numpy()
+    s50 = pd.Series(c).rolling(50).mean().to_numpy()
+    hv = pd.Series(v).rolling(20).mean().shift(1).to_numpy()
+    tepe60 = pd.Series(h).rolling(60).max().shift(1).to_numpy()
+    out = []
+    for i in range(60, len(c) - 1):
+        if c[i] > s50[i] and c[i - 1] <= s50[i - 1]:
+            out.append(("HO50", i, {"cikis": "ho50"}))
+        if s20[i] > s50[i] and s20[i - 1] <= s50[i - 1]:
+            out.append(("HO20_50", i, {"cikis": "ho2050"}))
+        hacimli = v[i] >= 1.5 * hv[i]
+        if c[i] > tepe60[i] and c[i - 1] <= tepe60[i - 1] and hacimli:
+            out.append(("DIRENC", i, {"stop": tepe60[i] * 0.97, "gun": 20}))
+        if hacimli:
+            for k in range(3, 11):
+                a0, a1 = i - k - 10, i - k
+                if a0 < 0:
+                    break
+                sl, sh = l[a0:a1].min(), h[a0:a1].max()
+                if sl <= 0 or (sh - sl) / sl < 0.20:
+                    continue
+                ust, alt = h[a1:i].max(), l[a1:i].min()
+                if (ust - alt) / ust > 0.10 or v[a1:i].mean() >= v[a0:a1].mean():
+                    continue
+                if c[i] > ust and c[i - 1] <= ust:
+                    out.append(("BAYRAK", i, {"stop": alt, "hedef_x": sh - sl, "gun": 20}))
+                break
+        if c[i] > s50[i] and c[i] > h[i - 1]:
+            ph, pl = h[i - 40:i], l[i - 40:i]
+            ti = int(np.argmax(ph))
+            if 0 < ti < 39:
+                di = int(np.argmin(pl[:ti + 1]))
+                tp, dp = ph[ti], pl[di]
+                if ti > di and tp > dp:
+                    f382, f618, f786 = tp - 0.382 * (tp - dp), tp - 0.618 * (tp - dp), tp - 0.786 * (tp - dp)
+                    if f618 <= l[i] <= f382 and c[i] < tp:
+                        out.append(("FIB", i, {"stop": f786, "hedef": tp, "gun": 20}))
+    return out
+
+
+def islem(d, kural, i, p, maliyet):
+    """Giris sinyal gununden sonraki acilista. maliyet(giris, cikis) -> net."""
+    o, h, l, c = (d[k].to_numpy(float) for k in ("Open", "High", "Low", "Close"))
+    s20 = pd.Series(c).rolling(20).mean().to_numpy()
+    s50 = pd.Series(c).rolling(50).mean().to_numpy()
+    j0 = i + 1
+    giris = o[j0]
+    if giris <= 0:
+        return None
+    stop = p.get("stop")
+    hedef = p.get("hedef") or (giris + p["hedef_x"] if p.get("hedef_x") else None)
+    if stop is not None and stop >= giris:
+        return None
+    maks = p.get("gun", 250)
+    son = min(len(c) - 1, j0 + maks)
+    cikis = None
+    for j in range(j0, son + 1):
+        if stop is not None and l[j] <= stop:
+            cikis = min(o[j], stop) if j > j0 else stop
+            break
+        if hedef is not None and h[j] >= hedef:
+            cikis = max(o[j], hedef) if j > j0 else hedef
+            break
+        if p.get("cikis") == "ho50" and c[j] < s50[j]:
+            cikis = c[j]
+            break
+        if p.get("cikis") == "ho2050" and s20[j] < s50[j]:
+            cikis = c[j]
+            break
+    if cikis is None:
+        if son < j0 + maks:
+            return None                                     # islem suruyor: sayma
+        cikis = c[son]
+    return maliyet(giris, cikis), d.index[i]
+
+
+def _rapor(baslik, sonuc, dilimler):
+    satir = [baslik]
+    for kural in ["HO50", "HO20_50", "DIRENC", "BAYRAK", "FIB"]:
+        for etiket, lst in sorted(sonuc.get(kural, {}).items()):
+            if not lst:
+                continue
+            v = [x[0] for x in lst]
+            parca = []
+            for (a, z) in dilimler:
+                w = [x[0] for x in lst if a <= x[1] < z]
+                parca.append(f"{sum(w) / len(w):+.2f}" if w else "-")
+            satir.append(f"{kural:8s} {etiket:6s} n={len(v):5d} isabet=%{100 * sum(x > 0 for x in v) / len(v):3.0f} "
+                         f"ort={sum(v) / len(v):+6.2f}$  6 aylik dilimler(ort): " + " ".join(parca))
+    return satir
+
+
+def mod_geri_test6():
+    bit = (pd.Timestamp.now(tz="UTC") - pd.Timedelta(minutes=30)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    bas = (pd.Timestamp.now(tz="UTC") - pd.Timedelta(days=GUN)).strftime("%Y-%m-%d")
+    simdi = pd.Timestamp.now(tz="UTC")
+    dilimler = [(simdi - pd.Timedelta(days=180 * (k + 1)), simdi - pd.Timedelta(days=180 * k)) for k in range(4)][::-1]
+    # --- hisse
+    semb = b.nasdaq_sembolleri()
+    hisse = {}
+    for k in range(0, len(semb), 200):
+        d, hata = b.alpaca_barlar(semb[k:k + 200], "1Day", bas, bit, feed="sip")
+        if hata:
+            print("veri hatasi", hata)
+            continue
+        hisse.update(d)
+    print("hisse verisi:", len(hisse))
+    sonuc = {}
+    for s, d in hisse.items():
+        if len(d) < 120 or not (1.5 <= d["Close"].median() <= 60) or d["Volume"].median() < 300_000:
+            continue
+        hv = _sma(d["Volume"], 20)
+        for kural, i, p in sinyaller(d):
+            fiyat = float(d["Close"].iloc[i])
+            if not (2 <= fiyat <= 50) or hv.iloc[i] < 500_000:
+                continue
+            for etiket, kom in (("3$", 3.0), ("0.4$", 0.4)):
+                r = islem(d, kural, i, p, lambda g, c_, kom=kom: math.floor(200 / g) * (c_ - g) - kom)
+                if r:
+                    sonuc.setdefault(kural, {}).setdefault(etiket, []).append((r[0], r[1]))
+    rapor = _rapor("HISSE (Nasdaq, 200 $/islem):", sonuc, dilimler)
+    # --- kripto
+    import kripto
+    kr = kripto.kripto_barlar(["BTC/USD", "ETH/USD", "SOL/USD", "LTC/USD", "LINK/USD", "AVAX/USD", "DOGE/USD",
+                                "XRP/USD", "BCH/USD", "UNI/USD", "AAVE/USD", "DOT/USD"], "1Day", bas)
+    ksonuc = {}
+    for s, d in kr.items():
+        d = d[d.index < simdi.normalize()]
+        for kural, i, p in sinyaller(d):
+            r = islem(d, kural, i, p, lambda g, c_: 200 / (g * 1.003) * c_ * 0.997 - 200)
+            if r:
+                ksonuc.setdefault(kural, {}).setdefault("%0.6", []).append((r[0], r[1]))
+    rapor += [""] + _rapor("KRIPTO (12 coin, 200 $/islem):", ksonuc, dilimler)
+    print("\n".join(rapor))
+    open("geri_test6_sonuc.txt", "w").write("\n".join(rapor))
+    b.bildir("📚 GEDİK SUNUMU KURALLARI – GEÇMİŞ TEST (yaklaşık 2,5 yıl, günlük, ertesi gün açılışta giriş)\n\n"
+             + "\n".join(rapor) + "\n\nYatırım tavsiyesi değildir.", "Geri test 6", "default", "books")
