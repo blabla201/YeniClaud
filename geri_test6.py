@@ -71,6 +71,55 @@ def sinyaller(d):
     return out
 
 
+def _ind(d):
+    """Tez (Marmara Univ. 2019, BIST30) en iyi siraladigi DEMA, %R, CCI, DI ve en kotu siraladigi RSI, MFI."""
+    c, h, l, v = (d[k].astype(float) for k in ("Close", "High", "Low", "Volume"))
+    e = c.ewm(span=20, adjust=False).mean()
+    dema = 2 * e - e.ewm(span=20, adjust=False).mean()
+    wr = -100 * (h.rolling(14).max() - c) / (h.rolling(14).max() - l.rolling(14).min())
+    tp = (h + l + c) / 3
+    cci = (tp - tp.rolling(20).mean()) / (0.015 * tp.rolling(20).apply(lambda x: np.abs(x - x.mean()).mean(), raw=True))
+    up, dn = h.diff(), -l.diff()
+    pdm = up.where((up > dn) & (up > 0), 0.0)
+    mdm = dn.where((dn > up) & (dn > 0), 0.0)
+    tr = pd.concat([h - l, (h - c.shift()).abs(), (l - c.shift()).abs()], axis=1).max(axis=1)
+    atr = tr.ewm(alpha=1 / 14, adjust=False).mean()
+    pdi = 100 * pdm.ewm(alpha=1 / 14, adjust=False).mean() / atr
+    mdi = 100 * mdm.ewm(alpha=1 / 14, adjust=False).mean() / atr
+    fark = c.diff()
+    rsi = 100 - 100 / (1 + fark.clip(lower=0).ewm(alpha=1 / 14, adjust=False).mean()
+                       / (-fark.clip(upper=0)).ewm(alpha=1 / 14, adjust=False).mean())
+    para = tp * v
+    pozitif = para.where(tp > tp.shift(), 0.0).rolling(14).sum()
+    negatif = para.where(tp < tp.shift(), 0.0).rolling(14).sum()
+    mfi = 100 - 100 / (1 + pozitif / negatif)
+    return {k: x.to_numpy() for k, x in dict(c=c, dema=dema, wr=wr, cci=cci, pdi=pdi, mdi=mdi, rsi=rsi, mfi=mfi).items()}
+
+
+def _yukari(x, esik, i):
+    return x[i] > esik[i] if hasattr(esik, "__len__") else x[i] > esik
+
+
+def sinyaller_tez(d):
+    """Her indikatorun yaygin yorumu: alis sinyali -> giris; cikis sinyali ya da 30 gun (kesisimlerde 250 gun)."""
+    z = _ind(d)
+    c, dema, wr, cci, pdi, mdi, rsi, mfi = (z[k] for k in ("c", "dema", "wr", "cci", "pdi", "mdi", "rsi", "mfi"))
+    kurallar = {
+        "T_DEMA": (lambda i: c[i] > dema[i] and c[i - 1] <= dema[i - 1], c < dema, 250),
+        "T_%R": (lambda i: wr[i] > -80 and wr[i - 1] <= -80, (wr < -20) & (np.roll(wr, 1) >= -20), 30),
+        "T_CCI": (lambda i: cci[i] > -100 and cci[i - 1] <= -100, (cci < 100) & (np.roll(cci, 1) >= 100), 30),
+        "T_DI": (lambda i: pdi[i] > mdi[i] and pdi[i - 1] <= mdi[i - 1], mdi > pdi, 250),
+        "T_RSI": (lambda i: rsi[i] > 30 and rsi[i - 1] <= 30, (rsi < 70) & (np.roll(rsi, 1) >= 70), 30),
+        "T_MFI": (lambda i: mfi[i] > 20 and mfi[i - 1] <= 20, (mfi < 80) & (np.roll(mfi, 1) >= 80), 30),
+    }
+    out = []
+    for i in range(60, len(c) - 1):
+        for ad, (giris, cikis, gun) in kurallar.items():
+            if giris(i):
+                out.append((ad, i, {"cikis_dizi": cikis, "gun": gun}))
+    return out
+
+
 def islem(d, kural, i, p, maliyet):
     """Giris sinyal gununden sonraki acilista. maliyet(giris, cikis) -> net."""
     o, h, l, c = (d[k].to_numpy(float) for k in ("Open", "High", "Low", "Close"))
@@ -100,8 +149,11 @@ def islem(d, kural, i, p, maliyet):
         if p.get("cikis") == "ho2050" and s20[j] < s50[j]:
             cikis = c[j]
             break
+        if p.get("cikis_dizi") is not None and p["cikis_dizi"][j]:
+            cikis = c[j]
+            break
     if cikis is None:
-        if son < j0 + maks:
+        if son < j0 + maks and (p.get("cikis") or p.get("cikis_dizi") is not None) and maks > 30:
             return None                                     # islem suruyor: sayma
         cikis = c[son]
     return maliyet(giris, cikis), d.index[i]
@@ -109,7 +161,7 @@ def islem(d, kural, i, p, maliyet):
 
 def _rapor(baslik, sonuc, dilimler):
     satir = [baslik]
-    for kural in ["HO50", "HO20_50", "DIRENC", "BAYRAK", "FIB"]:
+    for kural in ["HO50", "HO20_50", "DIRENC", "BAYRAK", "FIB", "T_DEMA", "T_%R", "T_CCI", "T_DI", "T_RSI", "T_MFI"]:
         for etiket, lst in sorted(sonuc.get(kural, {}).items()):
             if not lst:
                 continue
@@ -143,7 +195,7 @@ def mod_geri_test6():
         if len(d) < 120 or not (1.5 <= d["Close"].median() <= 60) or d["Volume"].median() < 300_000:
             continue
         hv = _sma(d["Volume"], 20)
-        for kural, i, p in sinyaller(d):
+        for kural, i, p in sinyaller(d) + sinyaller_tez(d):
             fiyat = float(d["Close"].iloc[i])
             if not (2 <= fiyat <= 50) or hv.iloc[i] < 500_000:
                 continue
@@ -159,7 +211,7 @@ def mod_geri_test6():
     ksonuc = {}
     for s, d in kr.items():
         d = d[d.index < simdi.normalize()]
-        for kural, i, p in sinyaller(d):
+        for kural, i, p in sinyaller(d) + sinyaller_tez(d):
             r = islem(d, kural, i, p, lambda g, c_: 200 / (g * 1.003) * c_ * 0.997 - 200)
             if r:
                 ksonuc.setdefault(kural, {}).setdefault("%0.6", []).append((r[0], r[1]))
