@@ -186,8 +186,7 @@ def islem(d, kural, i, p, maliyet):
             cikis = c[j]
             break
     if cikis is None:
-        if son < j0 + maks and (p.get("cikis") or p.get("cikis_dizi") is not None) and maks > 30:
-            return None                                     # islem suruyor: sayma
+        # sure doldu ya da islem hala acik: son kapanistan degerlenir (acik kazananlari atmak sonucu kotu gosterir)
         cikis = c[son]
     return maliyet(giris, cikis), d.index[i]
 
@@ -225,14 +224,16 @@ def mod_geri_test6():
         hisse.update(d)
     print("hisse verisi:", len(hisse))
     sonuc = {}
+    kullanilan = set()
     for s, d in hisse.items():
-        if len(d) < 120 or not (1.5 <= d["Close"].median() <= 60) or d["Volume"].median() < 300_000:
+        if len(d) < 120:
             continue
         hv = _sma(d["Volume"], 20)
         for kural, i, p in sinyaller(d) + sinyaller_tez(d) + sinyaller_mum(d):
             fiyat = float(d["Close"].iloc[i])
             if not (2 <= fiyat <= 50) or hv.iloc[i] < 500_000:
                 continue
+            kullanilan.add(s)
             etiketler = (("3$", 3.0), ("0.4$", 0.4))
             if kural in ("DIRENC", "BAYRAK", "FIB", "HO20_50") or kural.startswith("M_"):       # grafik kontrolu filtresi ise yariyor mu?
                 gk = b.grafik_kontrol(d.iloc[max(0, i - 80):i + 1])
@@ -242,6 +243,7 @@ def mod_geri_test6():
                 r = islem(d, kural, i, p, lambda g, c_, kom=kom: math.floor(200 / g) * (c_ - g) - kom)
                 if r:
                     sonuc.setdefault(kural, {}).setdefault(etiket, []).append((r[0], r[1]))
+    print("kosula giren hisse:", len(kullanilan))
     rapor = _rapor("HISSE (Nasdaq, 200 $/islem):", sonuc, dilimler)
     # --- kripto
     import kripto
