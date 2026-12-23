@@ -226,7 +226,7 @@ def mod_geri_test6():
     dilimler = [(simdi - pd.Timedelta(days=180 * (k + 1)), simdi - pd.Timedelta(days=180 * k)) for k in range(DILIM)][::-1]
     # --- hisse
     semb = b.nasdaq_sembolleri()
-    hisse, ham = {}, {}
+    hisse, ham, eksik = {}, {}, 0
     def indir(is_):
         k, tip = is_
         return tip, b.alpaca_barlar(semb[k:k + 200], "1Day", bas, bit, feed="sip", duzeltme=tip)
@@ -234,6 +234,7 @@ def mod_geri_test6():
         for tip, (d, hata) in havuz.map(indir, [(k, t) for k in range(0, len(semb), 200) for t in ("split", "raw")]):
             if hata:
                 print("veri hatasi", tip, hata)
+                eksik += 1
             (hisse if tip == "split" else ham).update(d)
     print("hisse verisi:", len(hisse), "| bolunme/birlesme gecirmis:",
           sum(1 for s in hisse if s in ham and abs(ham[s]["Close"].iloc[0] / hisse[s]["Close"].iloc[0] - 1) > 0.02))
@@ -273,6 +274,8 @@ def mod_geri_test6():
                                                lambda i: lambda g, c_: 200 / (g * 1.003) * c_ * 0.997 - 200):
             ksonuc.setdefault(kural, {}).setdefault("%0.6", []).append((net, gun))
     rapor += [""] + _rapor("KRIPTO (12 coin, 200 $/islem):", ksonuc, dilimler)
+    if eksik:
+        rapor.insert(0, f"⚠️ VERİ EKSİK: {eksik} veri grubu indirilemedi, sonuçlara güvenme.")
     print("\n".join(rapor))
     open("geri_test6_sonuc.txt", "w").write("\n".join(rapor))
     b.bildir("📚 GEDİK SUNUMU KURALLARI – GEÇMİŞ TEST (yaklaşık 2,5 yıl, günlük, ertesi gün açılışta giriş)\n\n"

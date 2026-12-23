@@ -46,6 +46,8 @@ def mod_geri_test5():
     canli = b.json_oku(b.os.path.join(b.DURUM_DIR, "canli.json"), {})
     sonuc = {}
     for gun in sorted(canli):
+        if gun >= b.et_simdi().strftime("%Y-%m-%d"):
+            continue                                          # bugun bitmedi: ucretsiz SIP verisi yok
         ilk, gor = [], set()
         for k in sorted(canli[gun], key=lambda x: x["an"]):
             if k.get("tur") in ("hazir", "kirilim") and k.get("giris") and (k["sembol"], k["tur"]) not in gor:

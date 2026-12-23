@@ -643,7 +643,11 @@ def alpaca_barlar(semboller, timeframe, start, end, feed="sip", duzeltme="raw"):
         if token:
             prm["page_token"] = token
         try:
-            r = requests.get(ALPACA_BARS, params=prm, headers=basliklar, timeout=30)
+            for deneme in range(8):
+                r = requests.get(ALPACA_BARS, params=prm, headers=basliklar, timeout=30)
+                if r.status_code != 429:                  # 429: dakikada 200 istek siniri; bekleyip ayni sayfayi tekrar iste
+                    break
+                time.sleep(10)
         except Exception as e:
             return {}, f"baglanti hatasi: {e}"
         if r.status_code != 200:
