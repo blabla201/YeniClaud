@@ -1,5 +1,5 @@
 {
-  "tarih": "2026-12-22",
+  "tarih": "2026-12-23",
   "adaylar": [
     {
       "sembol": "HOWL",
@@ -38,7 +38,7 @@
       "fib_destek": null,
       "risk_kritik": [],
       "risk_uyari": [],
-      "gap": -2.9,
+      "gap": NaN,
       "bilanco": null
     },
     {
@@ -80,62 +80,8 @@
       "fib_destek": null,
       "risk_kritik": [],
       "risk_uyari": [],
-      "gap": -0.0,
+      "gap": null,
       "bilanco": null
-    },
-    {
-      "sembol": "VBIO",
-      "tur": "radar",
-      "fiyat": 2.28,
-      "giris": 2.52,
-      "kirilim": 2.51,
-      "stop": 2.32,
-      "hedef": 2.92,
-      "adet": 79,
-      "gap": 57.3,
-      "pm_hacim": 27963246,
-      "pm_dolar": 63775775,
-      "xhacim": 2.1,
-      "net_odul": 28.6,
-      "net_risk": 18.8,
-      "ort_hacim": 13169680,
-      "uyari_gonderildi": false,
-      "kirilim_gonderildi": false,
-      "risk_kritik": [],
-      "risk_uyari": [
-        "şirket bilgisi alınamadı (Yahoo): float/piyasa değeri/ülke kontrolü yapılamadı",
-        "113 gün önce 1:25 reverse split (Nasdaq: sonrasında tolerans yok)",
-        "21 gün önce 1:4 reverse split (Nasdaq: sonrasında tolerans yok)"
-      ],
-      "ay": -13,
-      "haber": "Valion Bio Projects Nearly $20 Million in Annual Cost Savings and Appoints Interim CFO"
-    },
-    {
-      "sembol": "PMAX",
-      "tur": "radar",
-      "fiyat": 1.82,
-      "giris": 1.86,
-      "kirilim": 1.85,
-      "stop": 1.71,
-      "hedef": 2.16,
-      "adet": 107,
-      "gap": 65.4,
-      "pm_hacim": 8102163,
-      "pm_dolar": 14741885,
-      "xhacim": 11.4,
-      "net_odul": 29.1,
-      "net_risk": 19.05,
-      "ort_hacim": 713115,
-      "uyari_gonderildi": false,
-      "kirilim_gonderildi": false,
-      "risk_kritik": [],
-      "risk_uyari": [
-        "şirket bilgisi alınamadı (Yahoo): float/piyasa değeri/ülke kontrolü yapılamadı",
-        "249 gün önce 1:10 reverse split (Nasdaq: sonrasında tolerans yok)",
-        "4 gün önce 1:4 reverse split (Nasdaq: sonrasında tolerans yok)"
-      ],
-      "ay": -45,
-      "haber": "Powell Max Acquires Minority Stake in Remington Firearms Parent Blackrod"
     }
   ]
 }
