@@ -2109,9 +2109,41 @@ def aday_blogu(no, a):
         fb = a.get("fib_destek")
         if fb:
             sat.append(f"📐 Fibonacci destek: {f2(fb['fiyat'])} $")
+        gk = a.get("grafik")
+        if gk:
+            sat.append(f"🧭 Grafik kontrolü: {gk['puan']}/4 · " + " · ".join(gk["detay"]))
     if a.get("bilanco"):
         sat.append(f"📅 Bilanço: {a['bilanco']} (riskli)")
     return "\n".join(sat + risk_listesi(a))
+
+
+def grafik_kontrol(df):
+    """Tezdeki 4 indikatorle grafik kontrolu (gunluk, son tamamlanmis gun). Her biri yukselis lehine mi?
+    DEMA(20): kapanis ustunde · Williams %R(14): -20 altinda (asiri alimda degil) · CCI(20): 0 ile 200 arasi ·
+    DI(14): +DI > -DI. Donus: {"puan": 0-4, "detay": [...]} ya da None."""
+    try:
+        if df is None or len(df) < 40:
+            return None
+        c, h, l = (df[k].astype(float) for k in ("Close", "High", "Low"))
+        e = c.ewm(span=20, adjust=False).mean()
+        dema = 2 * e - e.ewm(span=20, adjust=False).mean()
+        wr = -100 * (h.rolling(14).max() - c) / (h.rolling(14).max() - l.rolling(14).min())
+        tp = (h + l + c) / 3
+        sapma = tp.rolling(20).apply(lambda x: abs(x - x.mean()).mean(), raw=True)
+        cci = (tp - tp.rolling(20).mean()) / (0.015 * sapma)
+        up, dn = h.diff(), -l.diff()
+        tr = pd.concat([h - l, (h - c.shift()).abs(), (l - c.shift()).abs()], axis=1).max(axis=1)
+        atr = tr.ewm(alpha=1 / 14, adjust=False).mean()
+        pdi = 100 * up.where((up > dn) & (up > 0), 0.0).ewm(alpha=1 / 14, adjust=False).mean() / atr
+        mdi = 100 * dn.where((dn > up) & (dn > 0), 0.0).ewm(alpha=1 / 14, adjust=False).mean() / atr
+        k = [("DEMA", c.iloc[-1] > dema.iloc[-1], "fiyat üstünde" if c.iloc[-1] > dema.iloc[-1] else "fiyat altında"),
+             ("%R", wr.iloc[-1] < -20, f"{wr.iloc[-1]:.0f}" + (" aşırı alım" if wr.iloc[-1] >= -20 else "")),
+             ("CCI", 0 < cci.iloc[-1] < 200, f"{cci.iloc[-1]:.0f}"),
+             ("DI", pdi.iloc[-1] > mdi.iloc[-1], "+DI üstte" if pdi.iloc[-1] > mdi.iloc[-1] else "−DI üstte")]
+        return {"puan": sum(bool(x[1]) for x in k), "detay": [f"{'✅' if x[1] else '❌'}{x[0]} {x[2]}" for x in k]}
+    except Exception as e:
+        print("grafik kontrol hatasi:", e)
+        return None
 
 
 def bilanco_yakin(sembol, gun=7):
@@ -2274,11 +2306,13 @@ def mod_tara():
         onceki = float(veri[a["sembol"]]["Close"].iloc[-1])
         a["gap"] = premarket_gap(a["sembol"], onceki)
         a["bilanco"] = bilanco_yakin(a["sembol"])
+        a["grafik"] = grafik_kontrol(veri[a["sembol"]])
     kayit = json_oku(ADAY_DOSYA, {"tarih": "", "adaylar": []})
     mevcut = kayit.get("adaylar", []) if kayit.get("tarih") == bugun_str else []
     json_yaz(ADAY_DOSYA, {"tarih": bugun_str, "adaylar": adaylari_birlestir(mevcut, adaylar)})
     tg = json_oku(os.path.join(DURUM_DIR, "tara_gecmis.json"), {})     # gece secimi bu listeyi de olcer (secim.py)
-    tg[bugun_str] = [{k: a.get(k) for k in ("sembol", "giris", "stop", "hedef", "adet", "skor")} for a in adaylar]
+    tg[bugun_str] = [dict({k: a.get(k) for k in ("sembol", "giris", "stop", "hedef", "adet", "skor")},
+                          grafik=(a.get("grafik") or {}).get("puan")) for a in adaylar]
     for eski in sorted(tg)[:-60]:
         del tg[eski]
     json_yaz(os.path.join(DURUM_DIR, "tara_gecmis.json"), tg)

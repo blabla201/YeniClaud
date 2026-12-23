@@ -145,8 +145,11 @@ def tara_degerlendir(bugun):
                 if len(sonraki) < TARA_TUTMA_GUN:
                     continue                                          # islem suruyor: bitince sayilir
                 cikis, neden = float(sonraki["Close"].iloc[-1]), "sure"
-            sonuc.setdefault(g, []).append({"sembol": a["sembol"], "an": "kapanis", "tur": "tara", "sonuc": neden,
-                                            "net": round(adet * (cikis - fiyat) - 2 * b.KOMISYON, 2), "bildirildi": True})
+            x = {"sembol": a["sembol"], "an": "kapanis", "tur": "tara", "sonuc": neden,
+                 "net": round(adet * (cikis - fiyat) - 2 * b.KOMISYON, 2), "bildirildi": True}
+            sonuc.setdefault(g, []).append(x)
+            if a.get("grafik") is not None:                   # grafik kontrolu ise yariyor mu? ayri olculur (yalniz bilgi)
+                sonuc[g].append(dict(x, tur="tara_g_iyi" if a["grafik"] >= 3 else "tara_g_zayif"))
     return sonuc
 
 
@@ -222,7 +225,7 @@ def secim_yap(bildirim=True):
         tara_rejim, _ = rejimler(sorted(tara))
         for g in sorted(tara):
             for x in tara[g]:
-                turler.setdefault("tara", []).append(dict(x, gun=g, rejim=tara_rejim.get(g, "bilinmiyor")))
+                turler.setdefault(x["tur"], []).append(dict(x, gun=g, rejim=tara_rejim.get(g, "bilinmiyor")))
     durum, ist_tum = {}, {}
     for tur, liste in sorted(turler.items()):
         ist = istatistik(liste)
@@ -238,7 +241,8 @@ def secim_yap(bildirim=True):
 
 
 ADLAR = {"hazir": "Hazırlanıyor", "kirilim": "Kırılım", "sikisma": "Yükseliş başlıyor", "acilis": "Açılış hamlesi",
-         "ani": "Ani yükseliş", "haber": "Haber", "tara": "Sabah listesi (Tara)"}
+         "ani": "Ani yükseliş", "haber": "Haber", "tara": "Sabah listesi (Tara)",
+         "tara_g_iyi": "Sabah listesi, grafik 3-4/4", "tara_g_zayif": "Sabah listesi, grafik 0-2/4"}
 ISARET = {"aktif": "✅ aktif", "ogrenme": "🧪 deneme", "pasif": "⛔ kapalı"}
 REJIM_AD = {"yukselis": "yükselen 📈", "dusus": "düşen 📉", "yatay": "yatay ↔️", "bilinmiyor": "bilinmiyor"}
 
