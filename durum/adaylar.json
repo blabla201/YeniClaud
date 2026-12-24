@@ -1,4 +1,56 @@
 {
   "tarih": "2026-12-24",
-  "adaylar": []
+  "adaylar": [
+    {
+      "sembol": "RGP",
+      "tur": "radar",
+      "fiyat": 2.67,
+      "giris": 2.7,
+      "kirilim": 2.69,
+      "stop": 2.48,
+      "hedef": 3.14,
+      "adet": 74,
+      "gap": 32.2,
+      "pm_hacim": 1596700,
+      "pm_dolar": 4263189,
+      "xhacim": 0.8,
+      "net_odul": 29.56,
+      "net_risk": 19.28,
+      "ort_hacim": 1901500,
+      "uyari_gonderildi": false,
+      "kirilim_gonderildi": false,
+      "risk_kritik": [],
+      "risk_uyari": [],
+      "ay": -25,
+      "haber": "Resources Connection Shares Skyrocket After $74 Million Business Sale"
+    },
+    {
+      "sembol": "JUNS",
+      "tur": "radar",
+      "fiyat": 4.3,
+      "giris": 4.49,
+      "kirilim": 4.47,
+      "stop": 4.13,
+      "hedef": 5.21,
+      "adet": 44,
+      "gap": 46.4,
+      "pm_hacim": 12244746,
+      "pm_dolar": 52692815,
+      "xhacim": 0.3,
+      "net_odul": 28.68,
+      "net_risk": 18.84,
+      "ort_hacim": 35194140,
+      "uyari_gonderildi": false,
+      "kirilim_gonderildi": false,
+      "risk_kritik": [
+        "piyasa değeri ~4.6M$ (5M$ altı: Nasdaq silme eşiği; Yahoo verisi, doğrula)"
+      ],
+      "risk_uyari": [
+        "çok düşük float (~1.0M adet): ani sıçrama ve işlem durdurma riski",
+        "139 gün önce 1:75 reverse split (Nasdaq: sonrasında tolerans yok)"
+      ],
+      "ay": 91,
+      "haber": "PharmAla Biotech (CSE: MDMA) Achieves First Profitable Year, Expands Global Rights to ALA-002, and Secures Jap"
+    }
+  ]
 }
