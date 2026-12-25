@@ -21,6 +21,7 @@ from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 import pandas as pd
 
+import grafik_yorum
 import nasdaq_swing_bot as b
 
 GUN = 1010            # 5 x 180 gunluk dilim + gostergelerin isinmasi icin ~110 gun
@@ -259,6 +260,9 @@ def mod_geri_test6():
                 gk = b.grafik_kontrol(d.iloc[max(0, i - 80):i + 1])
                 if gk:
                     etiketler.append(("3$G" + ("iyi" if gk["puan"] >= 3 else "zyf"), 3.0))
+                y = grafik_yorum.yorumla(d.iloc[max(0, i - 120):i + 1])                     # sade yorum ise yariyor mu?
+                if y and y["denge"]:
+                    etiketler.append(("3$Y" + ("iyi" if y["denge"] > 0 else "zyf"), 3.0))
             for etiket, kom in etiketler:
                 sonuc.setdefault(kural, {}).setdefault(etiket, []).append((brut - kom, gun))
     print("kosula giren hisse:", len(kullanilan))

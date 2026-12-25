@@ -2173,6 +2173,8 @@ def aday_blogu(no, a):
         gk = a.get("grafik")
         if gk:
             sat.append(f"🧭 Grafik kontrolü: {gk['puan']}/4 · " + " · ".join(gk["detay"]))
+        if a.get("yorum"):
+            sat.append(a["yorum"])
     if a.get("bilanco"):
         sat.append(f"📅 Bilanço: {a['bilanco']} (riskli)")
     return "\n".join(sat + risk_listesi(a))
@@ -2204,6 +2206,17 @@ def grafik_kontrol(df):
         return {"puan": sum(bool(x[1]) for x in k), "detay": [f"{'✅' if x[1] else '❌'}{x[0]} {x[2]}" for x in k]}
     except Exception as e:
         print("grafik kontrol hatasi:", e)
+        return None
+
+
+def grafik_yorum_metni(df):
+    """Adayin grafiginin sade yorumu (grafik_yorum.py); yalniz tamamlanmis gunlerle. Hata olursa mesaj yine gider."""
+    try:
+        import grafik_yorum
+        y = grafik_yorum.yorumla(tamamlanmis_gunler(df))
+        return grafik_yorum.metin(y) if y else None
+    except Exception as e:
+        print("grafik yorumu hatasi:", repr(e))
         return None
 
 
@@ -2368,6 +2381,7 @@ def mod_tara():
         a["gap"] = premarket_gap(a["sembol"], onceki)
         a["bilanco"] = bilanco_yakin(a["sembol"])
         a["grafik"] = grafik_kontrol(veri[a["sembol"]])
+        a["yorum"] = grafik_yorum_metni(veri[a["sembol"]])
     kayit = json_oku(ADAY_DOSYA, {"tarih": "", "adaylar": []})
     mevcut = kayit.get("adaylar", []) if kayit.get("tarih") == bugun_str else []
     json_yaz(ADAY_DOSYA, {"tarih": bugun_str, "adaylar": adaylari_birlestir(mevcut, adaylar)})
@@ -2431,6 +2445,8 @@ def mod_yenile():
         onceki = float(veri[a["sembol"]]["Close"].iloc[-1])
         a["gap"] = premarket_gap(a["sembol"], onceki)
         a["bilanco"] = bilanco_yakin(a["sembol"])
+        a["grafik"] = grafik_kontrol(tamamlanmis_gunler(veri[a["sembol"]]))
+        a["yorum"] = grafik_yorum_metni(veri[a["sembol"]])
     sinir14 = (simdi() - timedelta(days=14)).strftime("%Y-%m-%d")
     gecmis = {k: [d for d in v if d >= sinir14] for k, v in gecmis.items() if any(d >= sinir14 for d in v)}
     json_yaz(GECMIS_DOSYA, gecmis)
