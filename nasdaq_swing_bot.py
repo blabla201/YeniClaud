@@ -151,11 +151,19 @@ ZAMAN_MOD = {
 
 
 def konu_bul():
-    """ntfy konusu: once NTFY_KONU (GitHub secret), yoksa gomulu konu."""
-    k = (os.environ.get("NTFY_KONU") or "").strip()
-    if k and "BURAYA" not in k:
-        return k, "ortam degiskeni"
-    return "nasdaq-claud-8axkh9njyd", "gomulu (repo herkese acik: NTFY_KONU secret'i onerilir)"
+    """ntfy konusu yalnizca NTFY_KONU secret'indan gelir (repo herkese acik: koda konu adi yazma).
+    Tam adres (https://ntfy.sh/konu) girilmisse konu kismi alinir. Gecersizse sebebi soylenir, deger yazdirilmaz."""
+    k = (os.environ.get("NTFY_KONU") or "").strip().strip("\"'").strip()
+    if not k:
+        return "", "YOK: NTFY_KONU secret'i bos"
+    bicim = "secret"
+    if "ntfy.sh/" in k:
+        k, bicim = k.split("ntfy.sh/", 1)[1].split("?")[0].strip("/ "), "secret (tam adresten alindi)"
+    if re.fullmatch(r"[-_A-Za-z0-9]{1,64}", k):
+        return k, bicim
+    neden = [ad for ad, var in (("bosluk ya da satir sonu", re.search(r"\s", k)), ("Turkce/ozel harf", not k.isascii()),
+                                ("/ isareti", "/" in k), ("64 karakterden uzun", len(k) > 64)) if var]
+    return "", "GECERSIZ: " + (", ".join(neden) or "izin verilmeyen isaret") + " (yalniz harf, rakam, - ve _ olabilir)"
 
 
 NTFY_KONU, KONU_KAYNAK = konu_bul()
@@ -2559,7 +2567,7 @@ if __name__ == "__main__":
     else:
         mod = ZAMAN_MOD.get(os.environ.get("ZAMAN", ""), "kirilim")
     if not NTFY_KONU:
-        print("HATA: ntfy konusu bulunamadi. Repo secret'larina NTFY_KONU adiyla konu adini ekleyin.")
+        print("HATA: ntfy konusu kullanilamiyor:", KONU_KAYNAK)
         sys.exit(1)
     # cron-job.org gibi dis zamanlayicidan gelen cagri (kaynak=cron) zamanlanmis calisma gibi islenir:
     # saat kontrolu yapilir, "Bot calisti" mesaji atilmaz, tara yenile'ye cevrilmez.
