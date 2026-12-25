@@ -13,6 +13,7 @@ Veri: yfinance (ucretsiz, gecikmeli olabilir). Yatirim tavsiyesi degildir.
 import asyncio
 import json
 import math
+import hashlib
 import os
 import re
 import subprocess
@@ -150,12 +151,25 @@ ZAMAN_MOD = {
 # -----------------------------------------
 
 
+ESKI_KONU_OZET = "6a39f0427b1ac9bc"      # eskiden kodda yazili olan konunun ozeti: kullanilirsa uyar
+
+
 def konu_bul():
-    """ntfy konusu: once NTFY_KONU (GitHub secret), yoksa gomulu konu."""
-    k = (os.environ.get("NTFY_KONU") or "").strip()
-    if k and "BURAYA" not in k:
-        return k, "ortam degiskeni"
-    return "nasdaq-claud-8axkh9njyd", "gomulu (repo herkese acik: NTFY_KONU secret'i onerilir)"
+    """ntfy konusu yalnizca NTFY_KONU secret'indan gelir (repo herkese acik: koda konu adi yazma).
+    Tam adres (https://ntfy.sh/konu) girilmisse konu kismi alinir. Gecersizse sebebi soylenir, deger yazdirilmaz."""
+    k = (os.environ.get("NTFY_KONU") or "").strip().strip("\"'").strip()
+    if not k:
+        return "", "YOK: NTFY_KONU secret'i bos"
+    bicim = "secret"
+    if "ntfy.sh/" in k:
+        k, bicim = k.split("ntfy.sh/", 1)[1].split("?")[0].strip("/ "), "secret (tam adresten alindi)"
+    if re.fullmatch(r"[-_A-Za-z0-9]{1,64}", k):
+        if hashlib.sha256(k.encode()).hexdigest()[:16] == ESKI_KONU_OZET:
+            bicim += " - UYARI: bu, repo gecmisinde herkese acik olan ESKI konu; yeni bir ad sec"
+        return k, bicim
+    neden = [ad for ad, var in (("bosluk ya da satir sonu", re.search(r"\s", k)), ("Turkce/ozel harf", not k.isascii()),
+                                ("/ isareti", "/" in k), ("64 karakterden uzun", len(k) > 64)) if var]
+    return "", "GECERSIZ: " + (", ".join(neden) or "izin verilmeyen isaret") + " (yalniz harf, rakam, - ve _ olabilir)"
 
 
 NTFY_KONU, KONU_KAYNAK = konu_bul()
@@ -2165,6 +2179,8 @@ def aday_blogu(no, a):
         gk = a.get("grafik")
         if gk:
             sat.append(f"🧭 Grafik kontrolü: {gk['puan']}/4 · " + " · ".join(gk["detay"]))
+        if a.get("yorum"):
+            sat.append(a["yorum"])
     if a.get("bilanco"):
         sat.append(f"📅 Bilanço: {a['bilanco']} (riskli)")
     return "\n".join(sat + risk_listesi(a))
@@ -2196,6 +2212,17 @@ def grafik_kontrol(df):
         return {"puan": sum(bool(x[1]) for x in k), "detay": [f"{'✅' if x[1] else '❌'}{x[0]} {x[2]}" for x in k]}
     except Exception as e:
         print("grafik kontrol hatasi:", e)
+        return None
+
+
+def grafik_yorum_metni(df):
+    """Adayin grafiginin sade yorumu (grafik_yorum.py); yalniz tamamlanmis gunlerle. Hata olursa mesaj yine gider."""
+    try:
+        import grafik_yorum
+        y = grafik_yorum.yorumla(tamamlanmis_gunler(df))
+        return grafik_yorum.metin(y) if y else None
+    except Exception as e:
+        print("grafik yorumu hatasi:", repr(e))
         return None
 
 
@@ -2360,6 +2387,7 @@ def mod_tara():
         a["gap"] = premarket_gap(a["sembol"], onceki)
         a["bilanco"] = bilanco_yakin(a["sembol"])
         a["grafik"] = grafik_kontrol(veri[a["sembol"]])
+        a["yorum"] = grafik_yorum_metni(veri[a["sembol"]])
     kayit = json_oku(ADAY_DOSYA, {"tarih": "", "adaylar": []})
     mevcut = kayit.get("adaylar", []) if kayit.get("tarih") == bugun_str else []
     json_yaz(ADAY_DOSYA, {"tarih": bugun_str, "adaylar": adaylari_birlestir(mevcut, adaylar)})
@@ -2423,6 +2451,8 @@ def mod_yenile():
         onceki = float(veri[a["sembol"]]["Close"].iloc[-1])
         a["gap"] = premarket_gap(a["sembol"], onceki)
         a["bilanco"] = bilanco_yakin(a["sembol"])
+        a["grafik"] = grafik_kontrol(tamamlanmis_gunler(veri[a["sembol"]]))
+        a["yorum"] = grafik_yorum_metni(veri[a["sembol"]])
     sinir14 = (simdi() - timedelta(days=14)).strftime("%Y-%m-%d")
     gecmis = {k: [d for d in v if d >= sinir14] for k, v in gecmis.items() if any(d >= sinir14 for d in v)}
     json_yaz(GECMIS_DOSYA, gecmis)
@@ -2559,7 +2589,7 @@ if __name__ == "__main__":
     else:
         mod = ZAMAN_MOD.get(os.environ.get("ZAMAN", ""), "kirilim")
     if not NTFY_KONU:
-        print("HATA: ntfy konusu bulunamadi. Repo secret'larina NTFY_KONU adiyla konu adini ekleyin.")
+        print("HATA: ntfy konusu kullanilamiyor:", KONU_KAYNAK)
         sys.exit(1)
     # cron-job.org gibi dis zamanlayicidan gelen cagri (kaynak=cron) zamanlanmis calisma gibi islenir:
     # saat kontrolu yapilir, "Bot calisti" mesaji atilmaz, tara yenile'ye cevrilmez.
