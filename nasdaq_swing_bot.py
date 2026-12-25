@@ -13,6 +13,7 @@ Veri: yfinance (ucretsiz, gecikmeli olabilir). Yatirim tavsiyesi degildir.
 import asyncio
 import json
 import math
+import hashlib
 import os
 import re
 import subprocess
@@ -150,6 +151,9 @@ ZAMAN_MOD = {
 # -----------------------------------------
 
 
+ESKI_KONU_OZET = "6a39f0427b1ac9bc"      # eskiden kodda yazili olan konunun ozeti: kullanilirsa uyar
+
+
 def konu_bul():
     """ntfy konusu yalnizca NTFY_KONU secret'indan gelir (repo herkese acik: koda konu adi yazma).
     Tam adres (https://ntfy.sh/konu) girilmisse konu kismi alinir. Gecersizse sebebi soylenir, deger yazdirilmaz."""
@@ -160,6 +164,8 @@ def konu_bul():
     if "ntfy.sh/" in k:
         k, bicim = k.split("ntfy.sh/", 1)[1].split("?")[0].strip("/ "), "secret (tam adresten alindi)"
     if re.fullmatch(r"[-_A-Za-z0-9]{1,64}", k):
+        if hashlib.sha256(k.encode()).hexdigest()[:16] == ESKI_KONU_OZET:
+            bicim += " - UYARI: bu, repo gecmisinde herkese acik olan ESKI konu; yeni bir ad sec"
         return k, bicim
     neden = [ad for ad, var in (("bosluk ya da satir sonu", re.search(r"\s", k)), ("Turkce/ozel harf", not k.isascii()),
                                 ("/ isareti", "/" in k), ("64 karakterden uzun", len(k) > 64)) if var]

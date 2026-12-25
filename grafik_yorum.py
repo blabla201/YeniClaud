@@ -104,4 +104,4 @@ def yorumla(df):
 
 
 def metin(y):
-    return f"🧠 Grafik yorumu: {y['sonuc']}\n" + "\n".join("   • " + s for s in y["satirlar"])
+    return f"🧠 Grafik yorumu: {y['sonuc']}\n" + "\n".join("   • " + s for s in y["satirlar"]) + "\n   (Yalnız bilgi: geçmiş testte kazananı seçmedi.)"
