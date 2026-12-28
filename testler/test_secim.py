@@ -1,0 +1,70 @@
+import pandas as pd
+import pytest
+
+G = "2026-12-22"
+
+
+def bar(b, *satir):
+    """satir: (saat, acilis, en yuksek, en dusuk, kapanis)"""
+    return pd.DataFrame([x[1:] for x in satir], columns=["Open", "High", "Low", "Close"],
+                        index=pd.DatetimeIndex([f"{G} {x[0]}" for x in satir]).tz_localize(b.ET))
+
+
+def sinyal(tur="radar", an="09:07"):
+    return {"sembol": "AAA", "tur": tur, "an": an, "giris": 10.0, "stop": 9.5, "hedef": 11.0}
+
+
+@pytest.mark.parametrize("satirlar,beklenen", [
+    ([("09:30", 9.8, 9.9, 9.7, 9.8)], None),                                                      # giris hic asilmadi
+    ([("09:30", 9.8, 10.1, 9.7, 10.0), ("09:31", 10.0, 11.2, 9.9, 11.0)], (17.0, "hedef")),
+    ([("09:30", 9.8, 10.1, 9.7, 10.0), ("09:31", 10.0, 10.1, 9.4, 9.6)], (-13.0, "stop")),
+    ([("09:30", 9.8, 10.1, 9.7, 10.0), ("15:49", 10.2, 10.3, 10.1, 10.2), ("15:55", 10.9, 11.5, 10.9, 11.4)], (1.0, "kapanis")),
+    ([("09:30", 10.6, 10.9, 10.5, 10.8)], None),                                                  # %5'ten fazla ustunde acildi
+    ([("09:30", 11.5, 12.0, 11.4, 11.9)], None),                                                  # hedefin ustunde acildi
+])
+def test_radar_sonucu(b, s, satirlar, beklenen):
+    assert s.sinyal_sonucu(sinyal(), bar(b, *satirlar)) == beklenen
+
+
+def test_uyaridan_onceki_barlar_sayilmaz(b, s):
+    df = bar(b, ("10:00", 10, 11.5, 9.9, 11), ("14:52", 9.7, 9.8, 9.6, 9.7))
+    assert s.sinyal_sonucu(sinyal("momentum", "14:51"), df) is None
+
+
+def test_karar(s):
+    ist = dict(islem=20, ort=2, ilk_yari=10, son_yari=5, gun=6)
+    assert s.karar(ist, None) == "aktif"
+    assert s.karar(dict(ist, gun=3), None) == "ogrenme"
+    assert s.karar(dict(ist, islem=14, ort=-5), None) == "ogrenme"
+    assert s.karar(dict(ist, ort=-1), None) == "pasif"
+    assert s.karar(ist, dict(islem=10, ort=-1)) == "pasif"
+
+
+def test_secim_radari_kapatir_ve_veri_hatasinda_yazmaz(b, s, monkeypatch):
+    gunler = ["2026-12-21", "2026-12-22", "2026-12-23"]
+    b.json_yaz(s.UYARI_DOSYA, {g: [dict(sinyal(), sembol=f"S{i}") for i in range(6)] for g in gunler})
+    monkeypatch.setattr(s, "tara_degerlendir", lambda x: {})
+    monkeypatch.setattr(s, "rejimler", lambda g: ({x: "yatay" for x in g}, "yatay"))
+    monkeypatch.setattr(b, "et_simdi", lambda: pd.Timestamp("2026-12-28 08:00", tz=b.ET))
+    monkeypatch.setattr(b, "alpaca_barlar", lambda *a, **k: ({}, "HTTP 500"))
+    assert s.secim_yap(False)["durum"] == {} and b.json_oku(s.UYARI_SONUC_DOSYA, {}) == {}
+
+    def barlar(semboller, tf, bas, bit, **k):
+        i = pd.DatetimeIndex([f"{bas[:10]} 09:30", f"{bas[:10]} 09:31"]).tz_localize(b.ET).tz_convert("UTC")
+        df = pd.DataFrame({"Open": [9.8, 10], "High": [10.1, 10.1], "Low": [9.7, 9.4], "Close": [10, 9.6]}, index=i)
+        return {x: df for x in semboller}, None
+    monkeypatch.setattr(b, "alpaca_barlar", barlar)
+    r = s.secim_yap(False)
+    assert r["durum"] == {"radar": "pasif"} and r["istatistik"]["radar"]["genel"]["islem"] == 18
+    assert "Radar" in s.secim_mesaji(r)
+
+
+def test_sabah_listesi_ve_yenileme_ayri_olculur(b, s, monkeypatch):
+    gun = pd.bdate_range("2026-12-01", periods=14, tz=b.ET)
+    df = pd.DataFrame({"Open": 10.0, "High": 10.2, "Low": 9.9, "Close": 10.1}, index=gun)
+    df.iloc[-3:, df.columns.get_loc("Close")] = 5.0                   # 10 gun siniri disinda: sonucu etkilememeli
+    a = {"giris": 10.0, "stop": 9.0, "hedef": 13.0}
+    b.json_yaz(b.DURUM_DIR + "/tara_gecmis.json", {"2026-12-01": [dict(a, sembol="AAA"), dict(a, sembol="BBB", tur="yenile")]})
+    monkeypatch.setattr(b, "alpaca_barlar", lambda *x, **k: ({"AAA": df, "BBB": df}, None))
+    r = s.tara_degerlendir("2026-12-28")["2026-12-01"]
+    assert [(x["tur"], x["sonuc"], x["net"]) for x in r] == [("tara", "sure", -3.0), ("yenile", "sure", -3.0)]

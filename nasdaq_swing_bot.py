@@ -46,6 +46,8 @@ RISK_ULKELER = {"China": "Cin", "Hong Kong": "Hong Kong", "Macau": "Makao", "Sin
 HALT_KODLARI = {"T1": "haber bekleniyor", "T2": "haber aciklandi", "T5": "volatilite durdurması", "T6": "olağandışı hareket",
                 "T12": "ek bilgi bekleniyor", "H4": "Nasdaq uygunluk eksikligi", "H9": "gecikmiş bildirim", "H10": "SEC işlem askısı",
                 "H11": "düzenleyici durdurma", "LUDP": "volatilite duraklaması", "LUDS": "volatilite duraklaması", "D": "listeden çıkarma"}
+TARA_GIRIS_GUN = 5                                     # sabah listesi: 5 islem gunu icinde giris ustunde kapanis olmazsa islem yok
+TARA_TUTMA_GUN = 10                                    # sabah listesi: en fazla 10 islem gunu tutulur (olcum ve sanal islem ayni)
 RADAR_FIYAT_MIN, RADAR_FIYAT_MAX = 0.10, 10.0           # radar fiyat bandi (swing taramasi 0,30-5$ kalir)
 RADAR_MIN_GAP = 15.0                                    # premarket en az %15 yukari
 RADAR_MIN_PM_HACIM = 300_000                            # premarket adet
@@ -870,6 +872,37 @@ def aylik_degisim(sembol):
     return None
 
 
+def uyari_kaydet(adaylar, an=None):
+    """Radar / momentum / erken uyarilari: gece secimi (secim.py) sonucunu olcsun diye saatiyle saklanir."""
+    if not adaylar:
+        return
+    n = et_simdi()
+    yol, gun = os.path.join(DURUM_DIR, "uyari_gecmis.json"), n.strftime("%Y-%m-%d")
+    g = json_oku(yol, {})
+    liste = g.setdefault(gun, [])
+    bilinen = {(x["sembol"], x["tur"]) for x in liste}
+    for a in adaylar:
+        if (a["sembol"], a["tur"]) not in bilinen:
+            liste.append(dict({k: a[k] for k in ("sembol", "tur", "giris", "stop", "hedef")}, an=an or n.strftime("%H:%M")))
+    for eski in sorted(g)[:-60]:
+        del g[eski]
+    json_yaz(yol, g)
+
+
+def tur_durumu(tur):
+    """Gece seciminin bu uyari turu icin karari ve son istatistigi: ("aktif" | "ogrenme" | "pasif", {...})."""
+    s = json_oku(os.path.join(DURUM_DIR, "secim.json"), {})
+    return (s.get("durum") or {}).get(tur, "ogrenme"), ((s.get("istatistik") or {}).get(tur) or {}).get("genel") or {}
+
+
+def kapali_notu(ist):
+    return (f"Bu uyarı şu an KAPALI: son {ist.get('islem', 0)} işlemde isabet %{ist.get('isabet', 0)}, ortalama "
+            f"{ist.get('ort', 0):+.2f} $ ({SERMAYE:.0f} $ ve komisyonla). Ölçülmeye devam ediyor; sonuçlar düzelirse kendiliğinden açılır.")
+
+
+DENEME_NOTU = "🧪 DENEME: bu uyarının başarısı henüz ölçülüyor, kanıtlanmadı.\n"
+
+
 def mod_radar():
     """Premarket'te %15+ yukari giden, hacimli, 0,30-5$ hisseleri bulur (diger botlarin gosterdigi gap hisseleri)."""
     semboller = nasdaq_sembolleri()
@@ -949,13 +982,17 @@ def mod_radar():
     kayit = json_oku(ADAY_DOSYA, {"tarih": "", "adaylar": []})
     mevcut = [a for a in kayit.get("adaylar", []) if a.get("tur") != "radar"] if kayit.get("tarih") == bugun else []
     json_yaz(ADAY_DOSYA, {"tarih": bugun, "adaylar": mevcut + adaylar})
+    uyari_kaydet(adaylar)
 
     tarih = tr_zaman()
-    if adaylar:
-        mesaj = (f"🔥 RADAR · {tarih}\nPremarket'te hareketli {len(adaylar)} hisse ({len(olcumler)} hisse ölçüldü)\n\n"
+    durum, ist = tur_durumu("radar")
+    if adaylar and durum == "pasif":
+        mesaj = f"🔥 RADAR · {tarih}\n{len(adaylar)} hisse bulundu ama gösterilmiyor. {kapali_notu(ist)}"
+    elif adaylar:
+        mesaj = ((DENEME_NOTU if durum == "ogrenme" else "") + f"🔥 RADAR · {tarih}\nPremarket'te hareketli {len(adaylar)} hisse ({len(olcumler)} hisse ölçüldü)\n\n"
                  + "\n\n━━━━━━━━━━\n".join(aday_blogu(i, a) for i, a in enumerate(adaylar))
                  + f"\n\n⚠️ Bunlar çoğunlukla mikro-kap ve haberle şişmiş hisselerdir, açılıştan sonra geri verebilir. "
-                   f"Kapanışla alım sinyali ve hacim teyidi olmadan girme. Sanal takip {RADAR_VADE_GUN} gün.")
+                   f"Ölçüm kuralı: seansta giriş seviyesi aşılırsa alınmış, gün sonunda satılmış sayılır.")
     else:
         mesaj = (f"🔥 RADAR · {tarih}\nŞu an kriterlere uyan hisse yok ({len(olcumler)} hisse ölçüldü).\n"
                  f"Kriter: premarket %{RADAR_MIN_GAP:.0f}+ yükseliş, {RADAR_MIN_PM_HACIM:,}+ adet hacim, fiyat {RADAR_FIYAT_MIN}–{RADAR_FIYAT_MAX} $.")
@@ -1079,7 +1116,12 @@ def yeni_adaylari_bildir(adaylar, en_fazla, olculen, baslik, aciklama, uyari, nt
     for a in yeni:
         a["haber"] = haber_basligi(a["sembol"])
     json_yaz(ADAY_DOSYA, {"tarih": bugun, "adaylar": mevcut + yeni})
-    mesaj = (f"{baslik} · {tr_zaman()}\n{aciklama} {len(yeni)} yeni hisse ({olculen} hisse ölçüldü)\n\n"
+    uyari_kaydet(yeni)
+    durum, _ = tur_durumu(yeni[0]["tur"])
+    if durum == "pasif":
+        print(f"{ntfy_baslik}: tur kapali, bildirim gonderilmedi, olculmeye devam ediyor")
+        return
+    mesaj = ((DENEME_NOTU if durum == "ogrenme" else "") + f"{baslik} · {tr_zaman()}\n{aciklama} {len(yeni)} yeni hisse ({olculen} hisse ölçüldü)\n\n"
              + "\n\n━━━━━━━━━━\n".join(aday_blogu(i, a) for i, a in enumerate(yeni)) + "\n\n" + uyari)
     if disarida:
         mesaj += "\n\n➕ Kriterlere uyan diğerleri (🚨 = kritik risk): " + ", ".join(disarida[:15])
@@ -2248,7 +2290,7 @@ def pozisyonlari_yonet():
         if t.get("durum") != "acik":
             continue
         try:
-            d = yf.Ticker(t["sembol"]).history(period="15d", interval="1d", auto_adjust=True)
+            d = yf.Ticker(t["sembol"]).history(period="2mo", interval="1d", auto_adjust=True)
             d = d[d.index.strftime("%Y-%m-%d") > t["tarih"]]
             if d.empty:
                 continue
@@ -2270,6 +2312,10 @@ def pozisyonlari_yonet():
                 if gun >= t.get("vade", VADE_GUN):
                     cikis, neden = float(r["Close"]), "SURE DOLDU"
                     break
+                if t.get("kural") == "tara":  # secim.py olcumuyle ayni: 1. kademede stop girise, baska iz suren stop yok
+                    if r["High"] >= t["giris"] + (t["hedef"] - t["giris"]) / 3:
+                        stop_cur = max(stop_cur, t["giris"])
+                    continue
                 # PDF: kardaysak, gunun en dusugunun altini ertesi gun icin stop yap
                 yeni_stop = yuv(float(r["Low"]), t["giris"])
                 if r["Close"] > t["giris"] and stop_cur < yeni_stop < r["Close"]:
@@ -2393,7 +2439,8 @@ def mod_tara():
     json_yaz(ADAY_DOSYA, {"tarih": bugun_str, "adaylar": adaylari_birlestir(mevcut, adaylar)})
     tg = json_oku(os.path.join(DURUM_DIR, "tara_gecmis.json"), {})     # gece secimi bu listeyi de olcer (secim.py)
     tg[bugun_str] = [dict({k: a.get(k) for k in ("sembol", "giris", "stop", "hedef", "adet", "skor")},
-                          grafik=(a.get("grafik") or {}).get("puan")) for a in adaylar]
+                          grafik=(a.get("grafik") or {}).get("puan")) for a in adaylar] \
+        + [x for x in tg.get(bugun_str, []) if x.get("tur") == "yenile"]
     for eski in sorted(tg)[:-60]:
         del tg[eski]
     json_yaz(os.path.join(DURUM_DIR, "tara_gecmis.json"), tg)
@@ -2413,7 +2460,8 @@ def mod_tara():
         mesaj = (("🧪 DENEME: sabah listesinin başarısı henüz ölçülüyor, kanıtlanmadı.\n" if tara_durum == "ogrenme" else "")
                  + f"📊 TARAMA · {tarih}\n{len(semboller)} hisse tarandı → {len(veri)} filtreyi geçti → {len(adaylar)} aday\n(veri günü {son_gun})\n\n"
                  + "\n\n━━━━━━━━━━\n".join(aday_blogu(i, a) for i, a in enumerate(adaylar))
-                 + "\n\nℹ️ Alım sinyali, 18:00 kontrolünde hacimle onaylanırsa geçerlidir.")
+                 + "\n\nℹ️ Ölçüm kuralı: " + str(TARA_GIRIS_GUN) + " işlem günü içinde günlük kapanış "
+                   "girişin üstünde (en fazla %5) olursa alınmış sayılır, en çok " + str(TARA_TUTMA_GUN) + " işlem günü tutulur.")
     else:
         en_cok = sorted(sayac.items(), key=lambda x: -x[1])[:5]
         mesaj = (f"📊 TARAMA · {tarih}\nBugün aday yok.\n{len(semboller)} hisse tarandı → {len(veri)} filtreyi geçti (veri günü {son_gun}).\n\n"
@@ -2458,12 +2506,20 @@ def mod_yenile():
     json_yaz(GECMIS_DOSYA, gecmis)
     birlesik = adaylari_birlestir(mevcut, yeni)
     json_yaz(ADAY_DOSYA, {"tarih": bugun_str, "adaylar": birlesik})
+    tg_yol = os.path.join(DURUM_DIR, "tara_gecmis.json")
+    tg = json_oku(tg_yol, {})
+    tg.setdefault(bugun_str, []).extend(dict({k: a.get(k) for k in ("sembol", "giris", "stop", "hedef", "adet", "skor")}, tur="yenile")
+                                        for a in yeni)
+    json_yaz(tg_yol, tg)
+    durum, ist = tur_durumu("yenile")
 
     tarih = tr_zaman()
     baslik = (f"🔄 YENİLEME · {tarih}\n{len(semboller)} hisse tarandı → {len(veri)} filtreyi geçti → "
               f"{len(yeni)} yeni aday ({len(bilinen)} aday zaten izleniyor)")
-    if yeni:
-        mesaj = (baslik + "\n\n" + "\n\n━━━━━━━━━━\n".join(aday_blogu(i, a) for i, a in enumerate(yeni))
+    if yeni and durum == "pasif":
+        mesaj = baslik + "\n" + kapali_notu(ist)
+    elif yeni:
+        mesaj = ((DENEME_NOTU if durum == "ogrenme" else "") + baslik + "\n\n" + "\n\n━━━━━━━━━━\n".join(aday_blogu(i, a) for i, a in enumerate(yeni))
                  + "\n\nℹ️ Alım sinyali, kırılım kontrolünde hacimle onaylanırsa geçerlidir.")
     else:
         en_cok = sorted(sayac.items(), key=lambda x: -x[1])[:5]
@@ -2514,7 +2570,8 @@ def mod_kirilim():
                     if acik_sayi < MAX_ACIK and not any(t["sembol"] == a["sembol"] and t["durum"] == "acik" for t in islemler):
                         islemler.append({"sembol": a["sembol"], "tarih": bugun, "giris": yuv(fiyat), "stop": a["stop"],
                                          "hedef": a["hedef"], "adet": a["adet"], "durum": "acik",
-                                         "vade": RADAR_VADE_GUN if a.get("tur") == "radar" else VADE_GUN,
+                                         "vade": {"radar": RADAR_VADE_GUN, None: TARA_TUTMA_GUN}.get(a.get("tur"), VADE_GUN),
+                                         "kural": "tara" if a.get("tur") is None else "ani",
                                          "tur": a.get("tur", "swing"), "kritik": bool(a.get("risk_kritik"))})
                         acik_sayi += 1
                         ekstra = "\n🧪 Sanal işlem: açıldı" + (" (KRİTİK risk)" if a.get("risk_kritik") else "")

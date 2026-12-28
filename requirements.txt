@@ -1,5 +1,7 @@
-yfinance
-pandas
-numpy
-requests
-websockets
+# Surumler bilerek sabit: guncellerken once Testler is akisi gecmeli
+yfinance==1.9.0
+curl_cffi==0.17.1
+pandas==3.1.2
+numpy==2.4.6
+requests==2.34.2
+websockets==17.4

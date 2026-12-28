@@ -87,6 +87,7 @@ normalin en az 2 kati ve en az 200 bin $ olmali. Stop: son 30 dakikanin dibi (en
 
 FILTRELER
 Ani yukselis modu: sanal islem hedef/stop gelmezse ertesi islem gunu kapanisinda kapanir (VADE_GUN = 1).
+Sabah listesi ayri: en fazla 10 islem gunu tutulur, 1. kademede stop girise cekilir (secim.py olcumuyle ayni kural).
 Filtreler 16 Ara 2026'da gevsetildi (16 gunluk deneme: eski ayarla 0 aday, yeni ayarla
 gunde ortalama ~1 aday). Daha fazla aday daha fazla yanlis sinyal demektir.
 
