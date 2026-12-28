@@ -127,3 +127,8 @@ kripto_test : son ~2,5 yil, 6 aylik dilimlerde gecmis test (elle calistir).
 kripto      : 22.12.2026'dan itibaren ileriye donuk SANAL test. GitHub her gun 05:17 UTC'de kendisi calistirir
               (cron-job.org gerekmez). Yeni alis/satislar ve gunluk ozet ntfy'a gelir. Durum: durum/kripto.json.
 Gercek emir YOK.
+
+NASDAQ RADAR PANELI (docs/index.html)
+Kripto Radar gorunumunde sade panel; durum/ dosyalarini okur, sunucu ve anahtar gerekmez.
+Acmak icin bir kez: repo Settings > Pages > Source: Deploy from a branch, Branch: main, klasor: /docs > Save.
+Adres: https://blabla201.github.io/YeniClaud/ (adresi bilen herkes gorebilir)

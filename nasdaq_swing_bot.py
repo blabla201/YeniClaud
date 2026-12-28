@@ -2434,6 +2434,7 @@ def mod_tara():
         a["bilanco"] = bilanco_yakin(a["sembol"])
         a["grafik"] = grafik_kontrol(veri[a["sembol"]])
         a["yorum"] = grafik_yorum_metni(veri[a["sembol"]])
+        a["seri"] = [round(float(x), 4) for x in veri[a["sembol"]]["Close"].dropna().tail(40)]     # panel grafigi (docs/)
     kayit = json_oku(ADAY_DOSYA, {"tarih": "", "adaylar": []})
     mevcut = kayit.get("adaylar", []) if kayit.get("tarih") == bugun_str else []
     json_yaz(ADAY_DOSYA, {"tarih": bugun_str, "adaylar": adaylari_birlestir(mevcut, adaylar)})
@@ -2501,6 +2502,7 @@ def mod_yenile():
         a["bilanco"] = bilanco_yakin(a["sembol"])
         a["grafik"] = grafik_kontrol(tamamlanmis_gunler(veri[a["sembol"]]))
         a["yorum"] = grafik_yorum_metni(veri[a["sembol"]])
+        a["seri"] = [round(float(x), 4) for x in veri[a["sembol"]]["Close"].dropna().tail(40)]     # panel grafigi (docs/)
     sinir14 = (simdi() - timedelta(days=14)).strftime("%Y-%m-%d")
     gecmis = {k: [d for d in v if d >= sinir14] for k, v in gecmis.items() if any(d >= sinir14 for d in v)}
     json_yaz(GECMIS_DOSYA, gecmis)

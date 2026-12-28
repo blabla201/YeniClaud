@@ -1,0 +1,106 @@
+{
+  "2026-12-10": [
+    {
+      "sembol": "BYND",
+      "an": "00:17",
+      "tur": "radar",
+      "net": -11.13,
+      "sonuc": "kapanis",
+      "bildirildi": false,
+      "surum": 2
+    }
+  ],
+  "2026-12-15": [
+    {
+      "sembol": "PPCB",
+      "an": "05:54",
+      "tur": "radar",
+      "net": 28.5,
+      "sonuc": "hedef",
+      "bildirildi": false,
+      "surum": 2
+    }
+  ],
+  "2026-12-17": [
+    {
+      "sembol": "BNKK",
+      "an": "09:08",
+      "tur": "radar",
+      "net": 30.2,
+      "sonuc": "hedef",
+      "bildirildi": false,
+      "surum": 2
+    },
+    {
+      "sembol": "XTIA",
+      "an": "14:51",
+      "tur": "momentum",
+      "net": 6.33,
+      "sonuc": "kapanis",
+      "bildirildi": false,
+      "surum": 2
+    },
+    {
+      "sembol": "KXIN",
+      "an": "15:37",
+      "tur": "momentum",
+      "net": -5.2,
+      "sonuc": "kapanis",
+      "bildirildi": false,
+      "surum": 2
+    }
+  ],
+  "2026-12-18": [],
+  "2026-12-21": [
+    {
+      "sembol": "ALT",
+      "an": "09:07",
+      "tur": "radar",
+      "net": -26.2,
+      "sonuc": "stop",
+      "bildirildi": false,
+      "surum": 2
+    },
+    {
+      "sembol": "RR",
+      "an": "09:07",
+      "tur": "radar",
+      "net": -18.32,
+      "sonuc": "stop",
+      "bildirildi": false,
+      "surum": 2
+    }
+  ],
+  "2026-12-22": [],
+  "2026-12-23": [
+    {
+      "sembol": "USAR",
+      "an": "09:08",
+      "tur": "radar",
+      "net": 22.6,
+      "sonuc": "hedef",
+      "bildirildi": false,
+      "surum": 2
+    },
+    {
+      "sembol": "CRML",
+      "an": "09:08",
+      "tur": "radar",
+      "net": 29.16,
+      "sonuc": "hedef",
+      "bildirildi": false,
+      "surum": 2
+    }
+  ],
+  "2026-12-24": [
+    {
+      "sembol": "RGP",
+      "an": "09:07",
+      "tur": "radar",
+      "net": 5.76,
+      "sonuc": "kapanis",
+      "bildirildi": false,
+      "surum": 2
+    }
+  ]
+}
