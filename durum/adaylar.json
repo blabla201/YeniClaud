@@ -50,6 +50,84 @@
         ]
       },
       "yorum": "🧠 Grafik yorumu: grafik olumlu\n   • Trend: toparlanma denemesi (kısa vade yukarı, uzun vade hâlâ aşağı)\n   • Güç: yükseliş gücü artıyor (RSI 56)\n   • Son mum: güçlü yeşil mum: alıcılar baskın\n   • Direnç 4.36 $ (%2.1 yukarıda, 7 kez denendi) · destek 3.61 $ (%15.5 aşağıda)\n   • Hacim: normalin 3.7 katı, yükselen günlerde daha çok işlem var\n   • Dikkat: 4.36 $ hacimle geçilmeden kırılım yok; 3.61 $ altı görünümü bozar\n   (Yalnız bilgi: geçmiş testte kazananı seçmedi.)"
+    },
+    {
+      "sembol": "CRML",
+      "tur": "radar",
+      "fiyat": 3.48,
+      "giris": 3.5,
+      "kirilim": 3.48,
+      "stop": 3.22,
+      "hedef": 4.06,
+      "adet": 57,
+      "gap": 18.2,
+      "pm_hacim": 3876553,
+      "pm_dolar": 13471021,
+      "xhacim": 0.1,
+      "net_odul": 28.92,
+      "net_risk": 18.96,
+      "ort_hacim": 32421340,
+      "uyari_gonderildi": false,
+      "kirilim_gonderildi": false,
+      "risk_kritik": [],
+      "risk_uyari": [],
+      "ay": 1,
+      "haber": "USA Rare Earth Rose 5% on Christmas Eve Despite a U.S.-China Truce Extension That Sank Rare-Earth Stocks Overn"
+    },
+    {
+      "sembol": "NSPR",
+      "tur": "radar",
+      "fiyat": 0.5836,
+      "giris": 0.612,
+      "kirilim": 0.609,
+      "stop": 0.563,
+      "hedef": 0.71,
+      "adet": 326,
+      "gap": 39.0,
+      "pm_hacim": 22422016,
+      "pm_dolar": 13085488,
+      "xhacim": 79.9,
+      "net_odul": 28.95,
+      "net_risk": 18.97,
+      "ort_hacim": 280760,
+      "uyari_gonderildi": false,
+      "kirilim_gonderildi": false,
+      "risk_kritik": [],
+      "risk_uyari": [
+        "1 $ altı (Nasdaq minimum teklif şartı: silinme/reverse split riski)"
+      ],
+      "ay": -20,
+      "haber": "3 Things to Know About InspireMD's Q3"
+    },
+    {
+      "sembol": "EHGO",
+      "tur": "radar",
+      "fiyat": 4.28,
+      "giris": 4.59,
+      "kirilim": 4.57,
+      "stop": 4.22,
+      "hedef": 5.33,
+      "adet": 43,
+      "gap": 24.3,
+      "pm_hacim": 3785447,
+      "pm_dolar": 16189978,
+      "xhacim": 0.2,
+      "net_odul": 28.82,
+      "net_risk": 18.91,
+      "ort_hacim": 17463040,
+      "uyari_gonderildi": false,
+      "kirilim_gonderildi": false,
+      "risk_kritik": [
+        "piyasa değeri ~4.1M$ (5M$ altı: Nasdaq silme eşiği; Yahoo verisi, doğrula)"
+      ],
+      "risk_uyari": [
+        "Cin merkezli (SEC/Nasdaq manipülasyon taramasının odağı)",
+        "çok düşük float (~0.3M adet): ani sıçrama ve işlem durdurma riski",
+        "252 gün önce 1:16 reverse split (Nasdaq: sonrasında tolerans yok)",
+        "68 gün önce 1:5 reverse split (Nasdaq: sonrasında tolerans yok)"
+      ],
+      "ay": 111,
+      "haber": "Eshallgo Secures Exclusive North American Distribution Partnership With Zhongshan Senwei"
     }
   ]
 }
