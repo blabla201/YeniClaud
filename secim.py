@@ -23,6 +23,9 @@ import nasdaq_swing_bot as b
 ET = b.ET
 SECIM_DOSYA = os.path.join(b.DURUM_DIR, "secim.json")
 SONUC_DOSYA = os.path.join(b.DURUM_DIR, "sinyal_sonuc.json")
+UYARI_DOSYA = os.path.join(b.DURUM_DIR, "uyari_gecmis.json")          # radar, momentum, erken
+UYARI_SONUC_DOSYA = os.path.join(b.DURUM_DIR, "uyari_sonuc.json")
+KIRILIM_BEKLEYEN = {"hazir", "radar", "momentum", "erken"}           # giris ancak fiyat giris seviyesini asarsa
 SECIM_GUN = 20
 SECIM_MIN_ISLEM = 15
 SECIM_REJIM_MIN = 10
@@ -44,7 +47,7 @@ def sinyal_sonucu(k, df, kapanis=950):
     if sonra.empty:
         return None
     giris, stop, hedef = float(k["giris"]), float(k["stop"]), float(k["hedef"])
-    if k["tur"] == "hazir":                                  # giris ancak zirve kirilirsa
+    if k["tur"] in KIRILIM_BEKLEYEN:                         # giris ancak zirve kirilirsa
         kiran = sonra[sonra["High"] >= giris]
         if kiran.empty:
             return None
@@ -52,6 +55,8 @@ def sinyal_sonucu(k, df, kapanis=950):
     giris = max(giris, float(sonra["Open"].iloc[0]))          # fiyat girisin ustunde acildiysa o fiyattan alinir
     if giris >= hedef:
         return None                                           # hedefin ustune sicradi: kovalama, islem yok
+    if k["tur"] in KIRILIM_BEKLEYEN - {"hazir"} and giris > float(k["giris"]) * 1.05:
+        return None                                           # girisin %5'ten fazla ustunde acildi: bot da "kovalama" der
     adet = max(1, math.floor(b.SERMAYE / giris))
     cikis, sonuc = float(sonra["Close"].iloc[-1]), "kapanis"
     for _, r in sonra.iterrows():
@@ -96,8 +101,7 @@ def gunu_degerlendir(gun, sinyaller):
     return sonuc
 
 
-TARA_GIRIS_GUN = 5        # sabah listesi: 5 islem gunu icinde giris seviyesinin ustunde kapanis olmazsa islem yok
-TARA_TUTMA_GUN = 10       # en fazla 10 islem gunu tutulur, sonra kapanistan cikilir
+TARA_GIRIS_GUN, TARA_TUTMA_GUN = b.TARA_GIRIS_GUN, b.TARA_TUTMA_GUN      # sanal islemle ayni sayilar (tek yerden)
 
 
 def tara_degerlendir(bugun):
@@ -170,7 +174,7 @@ def tara_degerlendir(bugun):
                 cikis = float(sonraki["Close"].iloc[-1])
                 neden = "sure" if len(sonraki) == TARA_TUTMA_GUN else "acik"
             mesgul[a["sembol"]] = son_gun
-            x = {"sembol": a["sembol"], "an": "kapanis", "tur": "tara", "sonuc": neden,
+            x = {"sembol": a["sembol"], "an": "kapanis", "tur": a.get("tur") or "tara", "sonuc": neden,
                  "net": round(adet * (cikis - fiyat) - 2 * b.KOMISYON, 2), "bildirildi": True}
             sonuc.setdefault(g, []).append(x)
             if a.get("grafik") is not None:                   # grafik kontrolu ise yariyor mu? ayri olculur (yalniz bilgi)
@@ -221,21 +225,28 @@ def karar(ist, rejim_ist):
     return "aktif"
 
 
+def eksikleri_olc(kaynak_yol, sonuc_yol, bugun):
+    """Kaynaktaki (gun -> sinyaller) olculmemis gecmis gunleri olcer, sonuc dosyasina yazar ve doner."""
+    kaynak, sonuclar = b.json_oku(kaynak_yol, {}), b.json_oku(sonuc_yol, {})
+    for gun in sorted(kaynak):
+        if gun >= bugun or (gun in sonuclar and all(x.get("surum") == SONUC_SURUM for x in sonuclar[gun])):
+            continue
+        s = gunu_degerlendir(gun, kaynak[gun])
+        if s is not None:
+            sonuclar[gun] = s
+            print(f"SECIM: {gun} degerlendirildi, {len(s)} islem ({os.path.basename(kaynak_yol)})")
+    for eski in sorted(sonuclar)[:-60]:
+        del sonuclar[eski]
+    b.json_yaz(sonuc_yol, sonuclar)
+    return sonuclar
+
+
 def secim_yap(bildirim=True):
     """Sabah calisir: eksik gunleri degerlendirir, bugunun secimini yazar ve doner."""
     bugun = b.et_simdi().strftime("%Y-%m-%d")
-    canli = b.json_oku(os.path.join(b.DURUM_DIR, "canli.json"), {})
-    sonuclar = b.json_oku(SONUC_DOSYA, {})
-    for gun in sorted(canli):
-        if gun >= bugun or (gun in sonuclar and all(x.get("surum") == SONUC_SURUM for x in sonuclar[gun])):
-            continue
-        s = gunu_degerlendir(gun, canli[gun])
-        if s is not None:
-            sonuclar[gun] = s
-            print(f"SECIM: {gun} degerlendirildi, {len(s)} islem")
-    for eski in sorted(sonuclar)[:-60]:
-        del sonuclar[eski]
-    b.json_yaz(SONUC_DOSYA, sonuclar)
+    canli_sonuc = eksikleri_olc(os.path.join(b.DURUM_DIR, "canli.json"), SONUC_DOSYA, bugun)
+    uyari_sonuc = eksikleri_olc(UYARI_DOSYA, UYARI_SONUC_DOSYA, bugun)
+    sonuclar = {g: canli_sonuc.get(g, []) + uyari_sonuc.get(g, []) for g in set(canli_sonuc) | set(uyari_sonuc)}
     gunler = sorted(sonuclar)[-SECIM_GUN:]
     try:
         tara = tara_degerlendir(bugun)
@@ -269,7 +280,8 @@ def secim_yap(bildirim=True):
 
 
 ADLAR = {"hazir": "Hazırlanıyor", "kirilim": "Kırılım", "sikisma": "Yükseliş başlıyor", "acilis": "Açılış hamlesi",
-         "ani": "Ani yükseliş", "haber": "Haber", "tara": "Sabah listesi (Tara)",
+         "ani": "Ani yükseliş", "haber": "Haber", "tara": "Sabah listesi (Tara)", "radar": "Radar",
+         "momentum": "Momentum", "erken": "Erken momentum", "yenile": "Yenileme",
          "tara_g_iyi": "Sabah listesi, grafik 3-4/4", "tara_g_zayif": "Sabah listesi, grafik 0-2/4"}
 ISARET = {"aktif": "✅ aktif", "ogrenme": "🧪 deneme", "pasif": "⛔ kapalı"}
 REJIM_AD = {"yukselis": "yükselen 📈", "dusus": "düşen 📉", "yatay": "yatay ↔️", "bilinmiyor": "bilinmiyor"}

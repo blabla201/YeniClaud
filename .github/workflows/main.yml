@@ -32,7 +32,7 @@ jobs:
         with:
           python-version: '3.11'
       - name: Paketleri kur
-        run: pip install -U yfinance pandas numpy requests websockets
+        run: pip install -r requirements.txt
       - name: Calistir
         env:
           NTFY_KONU: ${{ secrets.NTFY_KONU }}
