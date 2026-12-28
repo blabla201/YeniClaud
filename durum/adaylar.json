@@ -1,56 +1,55 @@
 {
-  "tarih": "2026-12-24",
+  "tarih": "2026-12-28",
   "adaylar": [
     {
-      "sembol": "RGP",
-      "tur": "radar",
-      "fiyat": 2.67,
-      "giris": 2.7,
-      "kirilim": 2.69,
-      "stop": 2.48,
-      "hedef": 3.14,
-      "adet": 74,
-      "gap": 32.2,
-      "pm_hacim": 1596700,
-      "pm_dolar": 4263189,
-      "xhacim": 0.8,
-      "net_odul": 29.56,
-      "net_risk": 19.28,
-      "ort_hacim": 1901500,
+      "sembol": "ACB",
+      "fiyat": 4.27,
+      "giris": 4.37,
+      "stop": 3.94,
+      "hedef": 5.66,
+      "adet": 45,
+      "getiri20": 3.1,
+      "uzaklik": 2.3,
+      "rvol": 3.3,
+      "atr_pct": 5.0,
+      "net_rr": 2.46,
+      "net_odul": 55.05,
+      "net_risk": 22.35,
+      "skor": 77.2,
+      "ort_hacim": 815060,
       "uyari_gonderildi": false,
       "kirilim_gonderildi": false,
+      "olculu_hedef": 5.12,
+      "kirilim": 4.36,
+      "rsi": 56,
+      "teyit": [
+        "MACD sinyal üstü",
+        "RSI 56",
+        "yükselişte hacim fazla",
+        "Bollinger orta bant üstü",
+        "200g ort. üstü",
+        "kapanış günün üst yarısında"
+      ],
+      "teyit_toplam": 9,
+      "sikisma": 20,
+      "direnc_temas": 7,
+      "formasyon": null,
+      "formasyon_hedef": null,
+      "fib_destek": null,
       "risk_kritik": [],
       "risk_uyari": [],
-      "ay": -25,
-      "haber": "Resources Connection Shares Skyrocket After $74 Million Business Sale"
-    },
-    {
-      "sembol": "JUNS",
-      "tur": "radar",
-      "fiyat": 4.3,
-      "giris": 4.49,
-      "kirilim": 4.47,
-      "stop": 4.13,
-      "hedef": 5.21,
-      "adet": 44,
-      "gap": 46.4,
-      "pm_hacim": 12244746,
-      "pm_dolar": 52692815,
-      "xhacim": 0.3,
-      "net_odul": 28.68,
-      "net_risk": 18.84,
-      "ort_hacim": 35194140,
-      "uyari_gonderildi": false,
-      "kirilim_gonderildi": false,
-      "risk_kritik": [
-        "piyasa değeri ~4.6M$ (5M$ altı: Nasdaq silme eşiği; Yahoo verisi, doğrula)"
-      ],
-      "risk_uyari": [
-        "çok düşük float (~1.0M adet): ani sıçrama ve işlem durdurma riski",
-        "139 gün önce 1:75 reverse split (Nasdaq: sonrasında tolerans yok)"
-      ],
-      "ay": 91,
-      "haber": "PharmAla Biotech (CSE: MDMA) Achieves First Profitable Year, Expands Global Rights to ALA-002, and Secures Jap"
+      "gap": null,
+      "bilanco": null,
+      "grafik": {
+        "puan": 3,
+        "detay": [
+          "✅DEMA fiyat üstünde",
+          "❌%R -11 aşırı alım",
+          "✅CCI 70",
+          "✅DI +DI üstte"
+        ]
+      },
+      "yorum": "🧠 Grafik yorumu: grafik olumlu\n   • Trend: toparlanma denemesi (kısa vade yukarı, uzun vade hâlâ aşağı)\n   • Güç: yükseliş gücü artıyor (RSI 56)\n   • Son mum: güçlü yeşil mum: alıcılar baskın\n   • Direnç 4.36 $ (%2.1 yukarıda, 7 kez denendi) · destek 3.61 $ (%15.5 aşağıda)\n   • Hacim: normalin 3.7 katı, yükselen günlerde daha çok işlem var\n   • Dikkat: 4.36 $ hacimle geçilmeden kırılım yok; 3.61 $ altı görünümü bozar\n   (Yalnız bilgi: geçmiş testte kazananı seçmedi.)"
     }
   ]
 }
