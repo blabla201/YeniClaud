@@ -1,5 +1,5 @@
 {
-  "ozet_gun": "2026-12-28",
+  "ozet_gun": "2026-12-29",
   "gorulen": [
     "grid|BTC/USD|2026-12-22 01:00:00+00:00|al",
     "grid|BTC/USD|2026-12-22 01:00:00+00:00|sat",
@@ -26,22 +26,22 @@
         "islem": 0,
         "isabet": 0,
         "net": 0,
-        "acik": 4.08,
-        "toplam": 4.08
+        "acik": 2.92,
+        "toplam": 2.92
       },
       "ETH/USD": {
         "islem": 0,
         "isabet": 0,
         "net": 0,
-        "acik": 3.02,
-        "toplam": 3.02
+        "acik": 2.4,
+        "toplam": 2.4
       },
       "SOL/USD": {
         "islem": 0,
         "isabet": 0,
         "net": 0,
-        "acik": -3.16,
-        "toplam": -3.16
+        "acik": -2.16,
+        "toplam": -2.16
       }
     },
     "donchian": {
@@ -95,24 +95,24 @@
         "islem": 3,
         "isabet": 100,
         "net": 2.43,
-        "acik": -0.34,
-        "toplam": 2.09
+        "acik": -0.51,
+        "toplam": 1.92
       },
       "ETH/USD": {
         "islem": 3,
         "isabet": 100,
         "net": 2.04,
-        "acik": -0.55,
-        "toplam": 1.49
+        "acik": -0.52,
+        "toplam": 1.52
       },
       "SOL/USD": {
         "islem": 1,
         "isabet": 100,
         "net": 0.99,
-        "acik": -0.73,
-        "toplam": 0.26
+        "acik": -0.5,
+        "toplam": 0.49
       }
     }
   },
-  "guncelleme": "2026-12-28 14:31:58.392934+00:00"
+  "guncelleme": "2026-12-29 13:41:22.269856+00:00"
 }
