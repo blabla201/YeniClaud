@@ -46,5 +46,16 @@
       "skor": 77.2,
       "grafik": 3
     }
+  ],
+  "2026-12-29": [
+    {
+      "sembol": "VRRM",
+      "giris": 1.71,
+      "stop": 1.58,
+      "hedef": 2.1,
+      "adet": 116,
+      "skor": 65.9,
+      "grafik": 3
+    }
   ]
 }
