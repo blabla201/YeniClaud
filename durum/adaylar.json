@@ -92,6 +92,64 @@
         1.66,
         1.68
       ]
+    },
+    {
+      "sembol": "BDAI",
+      "tur": "radar",
+      "fiyat": 2.84,
+      "giris": 3.12,
+      "kirilim": 3.1,
+      "stop": 2.87,
+      "hedef": 3.62,
+      "adet": 64,
+      "gap": 17.8,
+      "pm_hacim": 5679206,
+      "pm_dolar": 16128945,
+      "xhacim": 0.6,
+      "net_odul": 29.0,
+      "net_risk": 19.0,
+      "ort_hacim": 8912040,
+      "uyari_gonderildi": false,
+      "kirilim_gonderildi": false,
+      "risk_kritik": [],
+      "risk_uyari": [
+        "Cin merkezli (SEC/Nasdaq manipülasyon taramasının odağı)",
+        "çok düşük float (~0.8M adet): ani sıçrama ve işlem durdurma riski",
+        "267 gün önce 1:50 reverse split (Nasdaq: sonrasında tolerans yok)",
+        "214 gün önce 1:3 reverse split (Nasdaq: sonrasında tolerans yok)",
+        "176 gün önce 1:25 reverse split (Nasdaq: sonrasında tolerans yok)"
+      ],
+      "ay": -19,
+      "haber": null
+    },
+    {
+      "sembol": "SGLY",
+      "tur": "radar",
+      "fiyat": 6.43,
+      "giris": 6.68,
+      "kirilim": 6.65,
+      "stop": 6.15,
+      "hedef": 7.74,
+      "adet": 29,
+      "gap": 26.3,
+      "pm_hacim": 2601458,
+      "pm_dolar": 16727374,
+      "xhacim": 0.4,
+      "net_odul": 27.74,
+      "net_risk": 18.37,
+      "ort_hacim": 7117900,
+      "uyari_gonderildi": false,
+      "kirilim_gonderildi": false,
+      "risk_kritik": [
+        "piyasa değeri ~2.9M$ (5M$ altı: Nasdaq silme eşiği; Yahoo verisi, doğrula)"
+      ],
+      "risk_uyari": [
+        "çok düşük float (~0.6M adet): ani sıçrama ve işlem durdurma riski",
+        "155 gün önce 1:14 reverse split (Nasdaq: sonrasında tolerans yok)",
+        "31 gün önce 1:10 reverse split (Nasdaq: sonrasında tolerans yok)"
+      ],
+      "ay": 5,
+      "haber": "Singularity Future Technology Signs Framework Agreement for Potential 900-Acre AI Data Center Campus"
     }
   ]
 }

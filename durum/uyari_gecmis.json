@@ -1,332 +1,350 @@
 {
- "2026-12-10": [
-  {
-   "sembol": "BTDR",
-   "tur": "radar",
-   "giris": 3.82,
-   "stop": 3.51,
-   "hedef": 4.44,
-   "an": "00:17"
-  },
-  {
-   "sembol": "BYND",
-   "tur": "radar",
-   "giris": 8.92,
-   "stop": 8.21,
-   "hedef": 10.34,
-   "an": "00:17"
-  },
-  {
-   "sembol": "CSIQ",
-   "tur": "radar",
-   "giris": 3.98,
-   "stop": 3.66,
-   "hedef": 4.62,
-   "an": "00:17"
-  },
-  {
-   "sembol": "CDNL",
-   "tur": "radar",
-   "giris": 5.78,
-   "stop": 5.32,
-   "hedef": 6.7,
-   "an": "00:17"
-  },
-  {
-   "sembol": "PCT",
-   "tur": "radar",
-   "giris": 2.26,
-   "stop": 2.08,
-   "hedef": 2.62,
-   "an": "00:17"
-  },
-  {
-   "sembol": "VELO",
-   "tur": "radar",
-   "giris": 3.22,
-   "stop": 2.96,
-   "hedef": 3.74,
-   "an": "00:17"
-  }
- ],
- "2026-12-15": [
-  {
-   "sembol": "PPCB",
-   "tur": "radar",
-   "giris": 3.14,
-   "stop": 2.89,
-   "hedef": 3.64,
-   "an": "05:54"
-  },
-  {
-   "sembol": "SPWH",
-   "tur": "radar",
-   "giris": 2.87,
-   "stop": 2.71,
-   "hedef": 3.19,
-   "an": "05:54"
-  }
- ],
- "2026-12-17": [
-  {
-   "sembol": "BNKK",
-   "tur": "radar",
-   "giris": 1.2,
-   "stop": 1.1,
-   "hedef": 1.4,
-   "an": "09:08"
-  },
-  {
-   "sembol": "WIMI",
-   "tur": "momentum",
-   "giris": 3.52,
-   "stop": 3.17,
-   "hedef": 4.22,
-   "an": "14:51"
-  },
-  {
-   "sembol": "MLGO",
-   "tur": "momentum",
-   "giris": 2.61,
-   "stop": 2.35,
-   "hedef": 3.13,
-   "an": "14:51"
-  },
-  {
-   "sembol": "HOLO",
-   "tur": "momentum",
-   "giris": 1.28,
-   "stop": 1.15,
-   "hedef": 1.54,
-   "an": "14:51"
-  },
-  {
-   "sembol": "EUDA",
-   "tur": "momentum",
-   "giris": 3.52,
-   "stop": 3.17,
-   "hedef": 4.22,
-   "an": "14:51"
-  },
-  {
-   "sembol": "XTIA",
-   "tur": "momentum",
-   "giris": 0.9127,
-   "stop": 0.8214,
-   "hedef": 1.0953,
-   "an": "14:51"
-  },
-  {
-   "sembol": "TMCR",
-   "tur": "momentum",
-   "giris": 3.1,
-   "stop": 2.79,
-   "hedef": 3.72,
-   "an": "14:51"
-  },
-  {
-   "sembol": "VBIO",
-   "tur": "momentum",
-   "giris": 2.33,
-   "stop": 2.1,
-   "hedef": 2.79,
-   "an": "15:37"
-  },
-  {
-   "sembol": "IMCC",
-   "tur": "momentum",
-   "giris": 0.8036,
-   "stop": 0.7232,
-   "hedef": 0.9644,
-   "an": "15:37"
-  },
-  {
-   "sembol": "XPON",
-   "tur": "momentum",
-   "giris": 1.7,
-   "stop": 1.53,
-   "hedef": 2.04,
-   "an": "15:37"
-  },
-  {
-   "sembol": "KXIN",
-   "tur": "momentum",
-   "giris": 4.47,
-   "stop": 4.02,
-   "hedef": 5.37,
-   "an": "15:37"
-  },
-  {
-   "sembol": "WNW",
-   "tur": "momentum",
-   "giris": 0.8014,
-   "stop": 0.7213,
-   "hedef": 0.9616,
-   "an": "15:37"
-  },
-  {
-   "sembol": "AVAT",
-   "tur": "momentum",
-   "giris": 0.9203,
-   "stop": 0.8283,
-   "hedef": 1.1043,
-   "an": "15:37"
-  }
- ],
- "2026-12-18": [
-  {
-   "sembol": "OMSW",
-   "tur": "radar",
-   "giris": 1.26,
-   "stop": 1.16,
-   "hedef": 1.46,
-   "an": "09:09"
-  },
-  {
-   "sembol": "CNEY",
-   "tur": "radar",
-   "giris": 4.42,
-   "stop": 4.07,
-   "hedef": 5.12,
-   "an": "09:09"
-  }
- ],
- "2026-12-21": [
-  {
-   "sembol": "PETS",
-   "tur": "radar",
-   "giris": 1.16,
-   "stop": 1.07,
-   "hedef": 1.34,
-   "an": "09:07"
-  },
-  {
-   "sembol": "ALT",
-   "tur": "radar",
-   "giris": 1.64,
-   "stop": 1.51,
-   "hedef": 1.9,
-   "an": "09:07"
-  },
-  {
-   "sembol": "RR",
-   "tur": "radar",
-   "giris": 0.8341,
-   "stop": 0.77,
-   "hedef": 0.9623,
-   "an": "09:07"
-  }
- ],
- "2026-12-22": [
-  {
-   "sembol": "VBIO",
-   "tur": "radar",
-   "giris": 2.52,
-   "stop": 2.32,
-   "hedef": 2.92,
-   "an": "09:07"
-  },
-  {
-   "sembol": "PMAX",
-   "tur": "radar",
-   "giris": 1.86,
-   "stop": 1.71,
-   "hedef": 2.16,
-   "an": "09:07"
-  }
- ],
- "2026-12-23": [
-  {
-   "sembol": "USAR",
-   "tur": "radar",
-   "giris": 6.13,
-   "stop": 5.73,
-   "hedef": 6.93,
-   "an": "09:08"
-  },
-  {
-   "sembol": "NUAI",
-   "tur": "radar",
-   "giris": 6.47,
-   "stop": 5.95,
-   "hedef": 7.51,
-   "an": "09:08"
-  },
-  {
-   "sembol": "CRML",
-   "tur": "radar",
-   "giris": 2.98,
-   "stop": 2.74,
-   "hedef": 3.46,
-   "an": "09:08"
-  },
-  {
-   "sembol": "XRX",
-   "tur": "radar",
-   "giris": 1.46,
-   "stop": 1.34,
-   "hedef": 1.7,
-   "an": "09:08"
-  },
-  {
-   "sembol": "HIHO",
-   "tur": "radar",
-   "giris": 1.23,
-   "stop": 1.13,
-   "hedef": 1.43,
-   "an": "09:08"
-  },
-  {
-   "sembol": "JUNS",
-   "tur": "radar",
-   "giris": 3.62,
-   "stop": 3.33,
-   "hedef": 4.2,
-   "an": "09:08"
-  }
- ],
- "2026-12-24": [
-  {
-   "sembol": "RGP",
-   "tur": "radar",
-   "giris": 2.7,
-   "stop": 2.48,
-   "hedef": 3.14,
-   "an": "09:07"
-  },
-  {
-   "sembol": "JUNS",
-   "tur": "radar",
-   "giris": 4.49,
-   "stop": 4.13,
-   "hedef": 5.21,
-   "an": "09:07"
-  }
- ],
- "2026-12-28": [
-  {
-   "sembol": "CRML",
-   "tur": "radar",
-   "giris": 3.5,
-   "stop": 3.22,
-   "hedef": 4.06,
-   "an": "09:09"
-  },
-  {
-   "sembol": "NSPR",
-   "tur": "radar",
-   "giris": 0.612,
-   "stop": 0.563,
-   "hedef": 0.71,
-   "an": "09:09"
-  },
-  {
-   "sembol": "EHGO",
-   "tur": "radar",
-   "giris": 4.59,
-   "stop": 4.22,
-   "hedef": 5.33,
-   "an": "09:09"
-  }
- ]
+  "2026-12-10": [
+    {
+      "sembol": "BTDR",
+      "tur": "radar",
+      "giris": 3.82,
+      "stop": 3.51,
+      "hedef": 4.44,
+      "an": "00:17"
+    },
+    {
+      "sembol": "BYND",
+      "tur": "radar",
+      "giris": 8.92,
+      "stop": 8.21,
+      "hedef": 10.34,
+      "an": "00:17"
+    },
+    {
+      "sembol": "CSIQ",
+      "tur": "radar",
+      "giris": 3.98,
+      "stop": 3.66,
+      "hedef": 4.62,
+      "an": "00:17"
+    },
+    {
+      "sembol": "CDNL",
+      "tur": "radar",
+      "giris": 5.78,
+      "stop": 5.32,
+      "hedef": 6.7,
+      "an": "00:17"
+    },
+    {
+      "sembol": "PCT",
+      "tur": "radar",
+      "giris": 2.26,
+      "stop": 2.08,
+      "hedef": 2.62,
+      "an": "00:17"
+    },
+    {
+      "sembol": "VELO",
+      "tur": "radar",
+      "giris": 3.22,
+      "stop": 2.96,
+      "hedef": 3.74,
+      "an": "00:17"
+    }
+  ],
+  "2026-12-15": [
+    {
+      "sembol": "PPCB",
+      "tur": "radar",
+      "giris": 3.14,
+      "stop": 2.89,
+      "hedef": 3.64,
+      "an": "05:54"
+    },
+    {
+      "sembol": "SPWH",
+      "tur": "radar",
+      "giris": 2.87,
+      "stop": 2.71,
+      "hedef": 3.19,
+      "an": "05:54"
+    }
+  ],
+  "2026-12-17": [
+    {
+      "sembol": "BNKK",
+      "tur": "radar",
+      "giris": 1.2,
+      "stop": 1.1,
+      "hedef": 1.4,
+      "an": "09:08"
+    },
+    {
+      "sembol": "WIMI",
+      "tur": "momentum",
+      "giris": 3.52,
+      "stop": 3.17,
+      "hedef": 4.22,
+      "an": "14:51"
+    },
+    {
+      "sembol": "MLGO",
+      "tur": "momentum",
+      "giris": 2.61,
+      "stop": 2.35,
+      "hedef": 3.13,
+      "an": "14:51"
+    },
+    {
+      "sembol": "HOLO",
+      "tur": "momentum",
+      "giris": 1.28,
+      "stop": 1.15,
+      "hedef": 1.54,
+      "an": "14:51"
+    },
+    {
+      "sembol": "EUDA",
+      "tur": "momentum",
+      "giris": 3.52,
+      "stop": 3.17,
+      "hedef": 4.22,
+      "an": "14:51"
+    },
+    {
+      "sembol": "XTIA",
+      "tur": "momentum",
+      "giris": 0.9127,
+      "stop": 0.8214,
+      "hedef": 1.0953,
+      "an": "14:51"
+    },
+    {
+      "sembol": "TMCR",
+      "tur": "momentum",
+      "giris": 3.1,
+      "stop": 2.79,
+      "hedef": 3.72,
+      "an": "14:51"
+    },
+    {
+      "sembol": "VBIO",
+      "tur": "momentum",
+      "giris": 2.33,
+      "stop": 2.1,
+      "hedef": 2.79,
+      "an": "15:37"
+    },
+    {
+      "sembol": "IMCC",
+      "tur": "momentum",
+      "giris": 0.8036,
+      "stop": 0.7232,
+      "hedef": 0.9644,
+      "an": "15:37"
+    },
+    {
+      "sembol": "XPON",
+      "tur": "momentum",
+      "giris": 1.7,
+      "stop": 1.53,
+      "hedef": 2.04,
+      "an": "15:37"
+    },
+    {
+      "sembol": "KXIN",
+      "tur": "momentum",
+      "giris": 4.47,
+      "stop": 4.02,
+      "hedef": 5.37,
+      "an": "15:37"
+    },
+    {
+      "sembol": "WNW",
+      "tur": "momentum",
+      "giris": 0.8014,
+      "stop": 0.7213,
+      "hedef": 0.9616,
+      "an": "15:37"
+    },
+    {
+      "sembol": "AVAT",
+      "tur": "momentum",
+      "giris": 0.9203,
+      "stop": 0.8283,
+      "hedef": 1.1043,
+      "an": "15:37"
+    }
+  ],
+  "2026-12-18": [
+    {
+      "sembol": "OMSW",
+      "tur": "radar",
+      "giris": 1.26,
+      "stop": 1.16,
+      "hedef": 1.46,
+      "an": "09:09"
+    },
+    {
+      "sembol": "CNEY",
+      "tur": "radar",
+      "giris": 4.42,
+      "stop": 4.07,
+      "hedef": 5.12,
+      "an": "09:09"
+    }
+  ],
+  "2026-12-21": [
+    {
+      "sembol": "PETS",
+      "tur": "radar",
+      "giris": 1.16,
+      "stop": 1.07,
+      "hedef": 1.34,
+      "an": "09:07"
+    },
+    {
+      "sembol": "ALT",
+      "tur": "radar",
+      "giris": 1.64,
+      "stop": 1.51,
+      "hedef": 1.9,
+      "an": "09:07"
+    },
+    {
+      "sembol": "RR",
+      "tur": "radar",
+      "giris": 0.8341,
+      "stop": 0.77,
+      "hedef": 0.9623,
+      "an": "09:07"
+    }
+  ],
+  "2026-12-22": [
+    {
+      "sembol": "VBIO",
+      "tur": "radar",
+      "giris": 2.52,
+      "stop": 2.32,
+      "hedef": 2.92,
+      "an": "09:07"
+    },
+    {
+      "sembol": "PMAX",
+      "tur": "radar",
+      "giris": 1.86,
+      "stop": 1.71,
+      "hedef": 2.16,
+      "an": "09:07"
+    }
+  ],
+  "2026-12-23": [
+    {
+      "sembol": "USAR",
+      "tur": "radar",
+      "giris": 6.13,
+      "stop": 5.73,
+      "hedef": 6.93,
+      "an": "09:08"
+    },
+    {
+      "sembol": "NUAI",
+      "tur": "radar",
+      "giris": 6.47,
+      "stop": 5.95,
+      "hedef": 7.51,
+      "an": "09:08"
+    },
+    {
+      "sembol": "CRML",
+      "tur": "radar",
+      "giris": 2.98,
+      "stop": 2.74,
+      "hedef": 3.46,
+      "an": "09:08"
+    },
+    {
+      "sembol": "XRX",
+      "tur": "radar",
+      "giris": 1.46,
+      "stop": 1.34,
+      "hedef": 1.7,
+      "an": "09:08"
+    },
+    {
+      "sembol": "HIHO",
+      "tur": "radar",
+      "giris": 1.23,
+      "stop": 1.13,
+      "hedef": 1.43,
+      "an": "09:08"
+    },
+    {
+      "sembol": "JUNS",
+      "tur": "radar",
+      "giris": 3.62,
+      "stop": 3.33,
+      "hedef": 4.2,
+      "an": "09:08"
+    }
+  ],
+  "2026-12-24": [
+    {
+      "sembol": "RGP",
+      "tur": "radar",
+      "giris": 2.7,
+      "stop": 2.48,
+      "hedef": 3.14,
+      "an": "09:07"
+    },
+    {
+      "sembol": "JUNS",
+      "tur": "radar",
+      "giris": 4.49,
+      "stop": 4.13,
+      "hedef": 5.21,
+      "an": "09:07"
+    }
+  ],
+  "2026-12-28": [
+    {
+      "sembol": "CRML",
+      "tur": "radar",
+      "giris": 3.5,
+      "stop": 3.22,
+      "hedef": 4.06,
+      "an": "09:09"
+    },
+    {
+      "sembol": "NSPR",
+      "tur": "radar",
+      "giris": 0.612,
+      "stop": 0.563,
+      "hedef": 0.71,
+      "an": "09:09"
+    },
+    {
+      "sembol": "EHGO",
+      "tur": "radar",
+      "giris": 4.59,
+      "stop": 4.22,
+      "hedef": 5.33,
+      "an": "09:09"
+    }
+  ],
+  "2026-12-29": [
+    {
+      "sembol": "BDAI",
+      "tur": "radar",
+      "giris": 3.12,
+      "stop": 2.87,
+      "hedef": 3.62,
+      "an": "09:07"
+    },
+    {
+      "sembol": "SGLY",
+      "tur": "radar",
+      "giris": 6.68,
+      "stop": 6.15,
+      "hedef": 7.74,
+      "an": "09:07"
+    }
+  ]
 }
