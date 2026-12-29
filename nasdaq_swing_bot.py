@@ -2064,6 +2064,7 @@ def mod_canli(test=False):
         s = json_oku(secim_mod.SECIM_DOSYA, {})
         if not test and s.get("tarih") != n.strftime("%Y-%m-%d"):
             s = secim_mod.secim_yap()                 # gunun ilk canli calismasi: gecmis sinyalleri olc, secimi yap
+            durumu_kaydet()                           # hemen yaz: radar/yenileme ayni gunun secimini kullanir, panel guncellenir
         takip.secim = s.get("durum") if s.get("tarih") == n.strftime("%Y-%m-%d") else None
         print("SECIM durumu:", takip.secim)
     except Exception as e:
