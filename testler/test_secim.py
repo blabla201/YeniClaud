@@ -68,3 +68,13 @@ def test_sabah_listesi_ve_yenileme_ayri_olculur(b, s, monkeypatch):
     monkeypatch.setattr(b, "alpaca_barlar", lambda *x, **k: ({"AAA": df, "BBB": df}, None))
     r = s.tara_degerlendir("2026-12-28")["2026-12-01"]
     assert [(x["tur"], x["sonuc"], x["net"]) for x in r] == [("tara", "sure", -3.0), ("yenile", "sure", -3.0)]
+
+
+def test_durum_degisince_bir_kez_haber_verir(b, s, monkeypatch):
+    kayit = [{"sembol": f"S{i}", "an": "10:00", "tur": "acilis", "net": 3.0, "surum": s.SONUC_SURUM} for i in range(3)]
+    b.json_yaz(s.SONUC_DOSYA, {f"2026-12-{g}": kayit for g in (14, 15, 16, 17, 18)})
+    monkeypatch.setattr(s, "tara_degerlendir", lambda x: {})
+    monkeypatch.setattr(s, "rejimler", lambda g: ({x: "yatay" for x in g}, "yatay"))
+    for _ in range(2):
+        assert s.secim_yap()["durum"] == {"acilis": "aktif"}
+    assert len(b.giden) == 1 and "Açılış hamlesi" in b.giden[0]

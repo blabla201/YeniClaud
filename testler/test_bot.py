@@ -41,7 +41,7 @@ def _aday(b, sembol, tur):
             "dolar": 1e6, "degisim": 30.0, "rvol": 8.0, "hacim": 1e6, "net_odul": 16.0, "net_risk": 12.5}
 
 
-@pytest.mark.parametrize("durum,mesaj", [("pasif", 0), ("ogrenme", 1), ("aktif", 1)])
+@pytest.mark.parametrize("durum,mesaj", [("pasif", 0), ("ogrenme", 0), ("aktif", 1)])
 def test_momentum_olculur_ve_zarardaysa_susar(b, monkeypatch, durum, mesaj):
     monkeypatch.setattr(b, "risk_ekle", lambda l, *_: [a.update(risk_kritik=[], risk_uyari=[]) for a in l])
     monkeypatch.setattr(b, "nasdaq_durdurmalar", dict)
@@ -85,3 +85,26 @@ def test_secim_canli_baslamadan_kaydedilir(b, s, monkeypatch):
     with pytest.raises(RuntimeError, match="dur"):
         b.mod_canli()
     assert sira == ["secim", "kaydet", "akis"]
+
+
+def test_telefona_yalniz_radar_ve_kanitlanan_gider(b, monkeypatch):
+    assert b.telefona_gider("radar", "ogrenme") and b.telefona_gider("tara", "aktif")
+    assert not any(b.telefona_gider(t, "ogrenme") for t in ("tara", "acilis", "haber", "momentum"))
+    assert not b.telefona_gider("radar", "pasif")
+    monkeypatch.setenv("OLAY", "workflow_dispatch")
+    monkeypatch.setenv("KAYNAK", "cron")
+    for baslik in b.SESSIZ_BASLIKLAR:
+        b.bildir_sessiz("x", baslik)
+    assert b.giden == []
+    b.bildir_sessiz("kanıtlandı", "Nasdaq tarama", acik=True)
+    monkeypatch.setenv("KAYNAK", "elle")
+    b.bildir_sessiz("elle", "Nasdaq tarama")
+    assert b.giden == ["kanıtlandı", "elle"]
+
+
+@pytest.mark.parametrize("secim,gider", [("ogrenme", False), ("pasif", False), ("aktif", True)])
+def test_canli_uyari_yalniz_kanitlaninca_gider(b, secim, gider):
+    t = b.CanliTakip({"AA": {"onceki": 5.0, "ort_hacim": 800000, "bugun": {"High": 5.2}}}, {}, test=True)
+    t.secim = {"acilis": secim}
+    t.sinyal("AA", pd.Timestamp("2026-12-17 10:00", tz=b.ET), 5.0, 3.0, 6, 50000, "acilis", 4.9, zirve=5.0, yukselis=2.0)
+    assert len(t.sinyaller) == 1 and t.sinyaller[0]["bildirildi"] is gider      # her durumda olculur
