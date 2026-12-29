@@ -65,3 +65,23 @@ def test_grafik_yorumu(b):
                          index=pd.bdate_range("2025-12-01", periods=260))
         m = g.metin(g.yorumla(d))
         assert " nan" not in m and "Yalnız bilgi" in m
+
+
+def test_secim_canli_baslamadan_kaydedilir(b, s, monkeypatch):
+    """Secim gun sonunu beklemeden depoya yazilir; radar ayni gunun kararini gorur."""
+    sira = []
+    monkeypatch.setattr(b, "alpaca_var", lambda: True)
+    monkeypatch.setattr(b, "tum_abd_sembolleri", dict)
+    monkeypatch.setattr(b, "gunluk_ozet", lambda *a: {})
+    monkeypatch.setattr(b, "SanalHesap", lambda: types.SimpleNamespace(aktif=False))
+    monkeypatch.setattr(s, "secim_yap", lambda: sira.append("secim") or {})
+    monkeypatch.setattr(b, "durumu_kaydet", lambda: sira.append("kaydet"))
+
+    def dur(is_):
+        is_.close()
+        sira.append("akis")
+        raise RuntimeError("dur")
+    monkeypatch.setattr(b.asyncio, "run", dur)
+    with pytest.raises(RuntimeError, match="dur"):
+        b.mod_canli()
+    assert sira == ["secim", "kaydet", "akis"]
