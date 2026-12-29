@@ -252,7 +252,7 @@ def mod_kripto():
                             yeni.append(metin)
     bugun = pd.Timestamp.now(tz="UTC").strftime("%Y-%m-%d")
     if yeni:
-        b.bildir("🧪 KRİPTO SANAL İŞLEM\n" + "\n".join(yeni) + "\n\n(Sanal, gerçek para yok.)", "Kripto sanal", "default", "coin")
+        b.bildir_sessiz("🧪 KRİPTO SANAL İŞLEM\n" + "\n".join(yeni) + "\n\n(Sanal, gerçek para yok.)", "Kripto sanal", "default", "coin")
     if kayit.get("ozet_gun") != bugun:
         satir = []
         for st in STRATEJILER:
@@ -260,7 +260,7 @@ def mod_kripto():
             top = sum(v["toplam"] for v in x.values())
             isl = sum(v["islem"] for v in x.values())
             satir.append(f"{ADLAR[st]}: {top:+.2f} $ ({isl} kapanan işlem)")
-        b.bildir(f"🪙 KRİPTO İLERİYE DÖNÜK TEST · {KRIPTO_BASLANGIC}'den beri\n(BTC, ETH, SOL; her strateji coin başına 200 $)\n"
+        b.bildir_sessiz(f"🪙 KRİPTO İLERİYE DÖNÜK TEST · {KRIPTO_BASLANGIC}'den beri\n(BTC, ETH, SOL; her strateji coin başına 200 $)\n"
                  + "\n".join(satir) + "\n\nSanal sonuç, komisyon dahil. Yatırım tavsiyesi değildir.", "Kripto özet", "low", "coin")
         kayit["ozet_gun"] = bugun
     kayit.update({"gorulen": sorted(gorulen), "durum": durum, "guncelleme": str(pd.Timestamp.now(tz="UTC"))})

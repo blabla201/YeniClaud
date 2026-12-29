@@ -63,7 +63,7 @@ details{border-top:1px solid var(--cizgi);padding:14px 0;color:var(--soluk);font
 <div id="liste"><div class="bos">Yükleniyor</div></div>
 <details><summary>Ne anlama geliyor?</summary>
 <p><b>Giriş:</b> fiyat bu seviyeyi aşarsa plan başlar. <b>Stop:</b> planın bozulduğu fiyat. <b>Hedef:</b> satış seviyesi.</p>
-<p><b>Aktif:</b> en az 15 işlem ve 5 günde kâr göstermiş tür. <b>Deneme:</b> henüz kanıtlanmadı. <b>Kapalı:</b> zarar ettiği için bildirim göndermiyor, yalnız ölçülüyor.</p>
+<p><b>Aktif:</b> en az 15 işlem ve 5 günde kâr göstermiş tür. <b>Deneme:</b> henüz kanıtlanmadı; telefona bunlardan yalnız radar gelir. <b>Kapalı:</b> zarar ettiği için bildirim göndermiyor, yalnız ölçülüyor.</p>
 <p><b>Puan</b> teknik koşulların toplamıdır, kazanma ihtimali değildir. Yalnız sabah listesinde vardır.</p>
 <p><b>Karne:</b> her uyarı 200 $ ile alınmış sayılır, 3 $ komisyon düşülür. Alış-satış farkı hesaba katılmaz, gerçek sonuç daha düşük olabilir.</p>
 <p>Bu sayfa emir göndermez. Yatırım tavsiyesi değildir.</p></details>
@@ -73,7 +73,7 @@ const $=id=>document.getElementById(id);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 // Botun yazdigi durum/ dosyalari okunur; sunucu ve anahtar yoktur. Bilgisayarda denerken yerel klasor kullanilir.
 const TABAN=['localhost','127.0.0.1'].includes(location.hostname)?'../durum/':'https://raw.githubusercontent.com/blabla201/YeniClaud/main/durum/';
-const SEKME={radar:['Radar','Açılış öncesi','Açılıştan önce en az %15 yükselen hisseler. Her iş günü 17:05 civarı.'],tara:['Sabah','Günler','Birkaç gün ile iki hafta arası için adaylar. Her iş günü 16:00 civarı.'],canli:['Canlı','Gün içi','Seans içi uyarılar. Bu listeye canlı takip bitince eklenir, anlık bildirim telefona gelir.'],karne:['Karne','Sonuçlar','Geçmiş uyarıların gerçek fiyatlarla ölçülen sonuçları.']};
+const SEKME={radar:['Radar','Açılış öncesi','Açılıştan önce en az %15 yükselen hisseler. Her iş günü 17:05 civarı. Telefona yalnız bunlar bildirilir.'],tara:['Sabah','Günler','Birkaç gün ile iki hafta arası için adaylar. Her iş günü 16:00 civarı.'],canli:['Canlı','Gün içi','Seans içi uyarılar. Yalnız ölçülür, telefona bildirim gelmez. Liste canlı takip bitince güncellenir.'],karne:['Karne','Sonuçlar','Geçmiş uyarıların gerçek fiyatlarla ölçülen sonuçları.']};
 const TUR={radar:'Radar',tara:'Sabah listesi',yenile:'Yenileme',momentum:'Momentum',erken:'Erken momentum',acilis:'Açılış hamlesi',ani:'Ani yükseliş',haber:'Haber',hazir:'Hazırlanıyor',kirilim:'Kırılım',sikisma:'Yükseliş başlıyor'};
 const HAL={aktif:['Aktif','guclu'],ogrenme:['Deneme','takip'],pasif:['Kapalı','uygun_degil']};
 const SONUC={hedef:['Hedef','guclu'],stop:['Stop','uygun_degil'],kapanis:['Gün sonu','takip']};

@@ -302,6 +302,29 @@ def mesaji_bol(mesaj, sinir=NTFY_SINIR):
     return [x for x in parcalar if x.strip()]
 
 
+# Kullanici istegi (29 Ara 2026): telefona yalnizca radar gelsin. Diger turler olculur, panelde gorunur; gece secimi
+# "aktif" (kari kanitlandi) derse kendiliginden acilir. Hata mesajlari her zaman gider.
+TELEFON_TURLERI = {"radar"}
+SESSIZ_BASLIKLAR = {"Nasdaq SECIM", "Nasdaq tarama", "Kripto özet", "Kripto sanal"}
+
+
+def telefona_gider(tur, durum):
+    return durum == "aktif" or (durum == "ogrenme" and tur in TELEFON_TURLERI)
+
+
+def elle_calisma():
+    """Kullanici isi elle baslattiysa sonucu her zaman gorur."""
+    return os.environ.get("OLAY") == "workflow_dispatch" and (os.environ.get("KAYNAK") or "").strip().lower() != "cron"
+
+
+def bildir_sessiz(mesaj, baslik, *a, acik=False):
+    """Rutin mesaj: tur kanitlanmadiysa (acik=False) ve calisma elle degilse yalnizca kayda yazilir."""
+    if baslik in SESSIZ_BASLIKLAR and not acik and not elle_calisma():
+        print(f"[SESSIZ, telefona gonderilmedi] {baslik}: {mesaj}")
+        return True
+    return bildir(mesaj, baslik, *a)
+
+
 def bildir(mesaj, baslik="Nasdaq Bot", oncelik="default", etiket="chart_with_upwards_trend"):
     parcalar = mesaji_bol(mesaj)
     if len(parcalar) > 1:
@@ -1118,7 +1141,7 @@ def yeni_adaylari_bildir(adaylar, en_fazla, olculen, baslik, aciklama, uyari, nt
     json_yaz(ADAY_DOSYA, {"tarih": bugun, "adaylar": mevcut + yeni})
     uyari_kaydet(yeni)
     durum, _ = tur_durumu(yeni[0]["tur"])
-    if durum == "pasif":
+    if not telefona_gider(yeni[0]["tur"], durum) and not elle_calisma():
         print(f"{ntfy_baslik}: tur kapali, bildirim gonderilmedi, olculmeye devam ediyor")
         return
     mesaj = ((DENEME_NOTU if durum == "ogrenme" else "") + f"{baslik} · {tr_zaman()}\n{aciklama} {len(yeni)} yeni hisse ({olculen} hisse ölçüldü)\n\n"
@@ -1860,7 +1883,7 @@ class CanliTakip:
         hedef = yuv(giris + 2 * (giris - stop), giris)
         saatlik = [x for x in self.gonderilen if (an - x).total_seconds() < 3600]
         secim = "pasif" if tur in SECIM_ZORLA_PASIF else (self.secim or {}).get(tur, "ogrenme")
-        if secim == "pasif":
+        if not telefona_gider(tur, secim):
             gonder = False                                 # olculmeye devam eder (durum/canli.json), bildirilmez
         else:
             gonder = (tur == "ani" and secim == "aktif") or (len(self.gonderilen) < CANLI_MAX_BILDIRIM
@@ -2087,7 +2110,12 @@ def mod_canli(test=False):
         try:
             takip.sanal.bakim(pd.Timestamp(et_simdi()))
             time.sleep(5)
-            bildir(takip.sanal.rapor() + FOOTER, "Nasdaq SANAL rapor", "default", "ledger")
+            rapor = takip.sanal.rapor()
+            bugunku = json_oku(os.path.join(DURUM_DIR, "sanal_alpaca.json"), {}).get(n.strftime("%Y-%m-%d"), {})
+            if bugunku.get("islem"):                       # islem yoksa bos rapor gonderme
+                bildir(rapor + FOOTER, "Nasdaq SANAL rapor", "default", "ledger")
+            else:
+                print(rapor)
         except Exception as e:
             print("sanal rapor hatasi:", repr(e))
     satirlar, toplam = takip.ozet()
@@ -2101,7 +2129,7 @@ def mod_canli(test=False):
         del kayit[eski]
     if not test:
         json_yaz(os.path.join(DURUM_DIR, "canli.json"), kayit)
-        if satirlar:
+        if satirlar and takip.gonderilen:
             bildir(f"🔴 CANLI özet · {tr_zaman()}\n{len(takip.gonderilen)} bildirim ({len(takip.sinyaller)} sinyalden), {SERMAYE:.0f} $'lık işlemlerle toplam {toplam:+.2f} $\n\n"
                    + "\n".join(satirlar[:20]) + FOOTER, "Nasdaq CANLI ozet", "low", "bar_chart")
 
@@ -2450,7 +2478,7 @@ def mod_tara():
     tara_durum = (sec.get("durum") or {}).get("tara", "ogrenme")
     tara_ist = ((sec.get("istatistik") or {}).get("tara") or {}).get("genel") or {}
     if adaylar and tara_durum == "pasif":
-        bildir(f"📊 TARAMA · {tr_zaman()}\n{len(adaylar)} aday bulundu ama sabah listesi şu an KAPALI: son "
+        bildir_sessiz(f"📊 TARAMA · {tr_zaman()}\n{len(adaylar)} aday bulundu ama sabah listesi şu an KAPALI: son "
                f"{tara_ist.get('islem', 0)} işlemde isabet %{tara_ist.get('isabet', 0)}, ortalama {tara_ist.get('ort', 0):+.2f} $ "
                f"(200 $ ve komisyonla). Adaylar ölçülmeye devam ediyor; sonuçlar düzelirse liste kendiliğinden açılır."
                + FOOTER, "Nasdaq tarama")
@@ -2469,7 +2497,7 @@ def mod_tara():
         mesaj = (f"📊 TARAMA · {tarih}\nBugün aday yok.\n{len(semboller)} hisse tarandı → {len(veri)} filtreyi geçti (veri günü {son_gun}).\n\n"
                  "En çok elenme nedenleri:\n" + "\n".join(f"• {ELEME_ADLARI.get(k, k)}: {v}" for k, v in en_cok)
                  + izleme_satiri(yakin))
-    bildir(mesaj + ozet_satiri(islemler) + FOOTER, "Nasdaq tarama")
+    bildir_sessiz(mesaj + ozet_satiri(islemler) + FOOTER, "Nasdaq tarama", acik=telefona_gider("tara", tara_durum) and bool(adaylar))
 
 
 def mod_yenile():

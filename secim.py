@@ -272,10 +272,16 @@ def secim_yap(bildirim=True):
             durum[tur] = karar(ist, rist)
         ist_tum[tur] = {"genel": ist, "rejim": rist}
     secim = {"tarih": bugun, "rejim": bugun_rejim, "gun_sayisi": len(gunler), "durum": durum, "istatistik": ist_tum}
+    onceki = b.json_oku(SECIM_DOSYA, {}).get("durum", {})
     b.json_yaz(SECIM_DOSYA, secim)
     print("SECIM", secim)
     if bildirim:
-        b.bildir(secim_mesaji(secim) + b.FOOTER, "Nasdaq SECIM", "default", "clipboard")
+        b.bildir_sessiz(secim_mesaji(secim) + b.FOOTER, "Nasdaq SECIM", "default", "clipboard")
+        degisen = [f"{ISARET[d]} {ADLAR.get(t, t)}: {ist_tum[t]['genel']['islem']} işlem, ortalama {ist_tum[t]['genel']['ort']:+.2f} $"
+                   for t, d in durum.items() if d != onceki.get(t, "ogrenme") and "aktif" in (d, onceki.get(t))
+                   or t in b.TELEFON_TURLERI and d != onceki.get(t, "ogrenme")]
+        if degisen:                                           # yalnizca telefona geleni degistiren kararlar
+            b.bildir("🔔 Uyarı durumu değişti\n" + "\n".join(degisen) + b.FOOTER, "Nasdaq DURUM", "high", "bell")
     return secim
 
 
