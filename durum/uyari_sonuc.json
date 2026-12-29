@@ -102,5 +102,25 @@
       "bildirildi": false,
       "surum": 2
     }
+  ],
+  "2026-12-28": [
+    {
+      "sembol": "CRML",
+      "an": "09:09",
+      "tur": "radar",
+      "net": -18.96,
+      "sonuc": "stop",
+      "bildirildi": false,
+      "surum": 2
+    },
+    {
+      "sembol": "EHGO",
+      "an": "09:09",
+      "tur": "radar",
+      "net": 28.82,
+      "sonuc": "hedef",
+      "bildirildi": false,
+      "surum": 2
+    }
   ]
 }
