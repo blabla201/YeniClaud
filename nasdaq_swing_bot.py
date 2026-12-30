@@ -2710,6 +2710,7 @@ if __name__ == "__main__":
          "geri_test7": lambda: __import__("geri_test7").mod_geri_test7(),
          "geri_test8": lambda: __import__("geri_test8").mod_geri_test8(),
          "geri_test8k": lambda: __import__("geri_test8").mod_geri_test8(3),
+         "geri_test9": lambda: __import__("geri_test9").mod_geri_test9(),
          "kripto": lambda: __import__("kripto").mod_kripto(),
          "kripto_test": lambda: __import__("kripto").mod_kripto_test()}.get(mod, mod_kirilim)()
     except Exception as e:
