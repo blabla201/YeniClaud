@@ -3,7 +3,7 @@ import pandas as pd
 
 import nasdaq_swing_bot as b
 
-ISTEK = [(g, s, "16:00", "19:59") for g in ("2026-12-23", "2026-12-28", "2026-12-29") for s in ("DAIC", "WHLR")] + [("2026-12-30", "CYCU", "16:00", "19:59")]
+ISTEK = [("2026-12-28", "SNTI", "15:30", "19:59"), ("2026-12-29", "SNTI", "04:00", "19:59"), ("2026-12-29", "SEED", "08:00", "15:59")]
 
 
 def mod_geri_test9():
