@@ -122,5 +122,16 @@
       "bildirildi": false,
       "surum": 2
     }
+  ],
+  "2026-12-29": [
+    {
+      "sembol": "SGLY",
+      "an": "09:07",
+      "tur": "radar",
+      "net": -18.37,
+      "sonuc": "stop",
+      "bildirildi": false,
+      "surum": 2
+    }
   ]
 }
