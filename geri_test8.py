@@ -62,7 +62,7 @@ def _tur(baslik):
 def _barlar(liste, gun):
     ham, tok = {}, None
     while True:
-        prm = {"symbols": ",".join(liste), "timeframe": "1Min", "start": _utc(gun, "04:00"), "end": _utc(gun, "15:59"),
+        prm = {"symbols": ",".join(liste), "timeframe": "1Min", "start": _utc(gun, "04:00"), "end": _utc(gun, "19:59"),
                "limit": 10000, "feed": "sip", "adjustment": "raw"}
         if tok:
             prm["page_token"] = tok
@@ -79,7 +79,7 @@ def _haberler(liste, gun, onceki_gun):
     for k in range(0, len(liste), 40):
         tok = None
         while True:
-            prm = {"symbols": ",".join(liste[k:k + 40]), "start": _utc(onceki_gun, "16:00"), "end": _utc(gun, "16:00"), "limit": 50, "sort": "asc"}
+            prm = {"symbols": ",".join(liste[k:k + 40]), "start": _utc(onceki_gun, "16:00"), "end": _utc(gun, "20:00"), "limit": 50, "sort": "asc"}
             if tok:
                 prm["page_token"] = tok
             j = _al(HABER, prm)
@@ -127,21 +127,34 @@ def _sonuc(dk, x, T, ref):
 
 
 def _incele(s, l, p, hv, dun):
+    """Gun: 04:00-16:00, referans dunku kapanis. Kapanis sonrasi: 16:00-20:00, referans bugunku son seans fiyati."""
     t = pd.DatetimeIndex([q[0] for q in l]).tz_convert(b.ET)
     dk = (t.hour * 60 + t.minute).to_numpy()
     x = np.array([q[1:] for q in l], float)
-    ok = (dk >= 240) & (dk < 959)
+    bu, si = _pencere(s, dk, x, p, hv, dun, 240, 959)
+    sn = np.nonzero((dk >= 570) & (dk < 960))[0]
+    if len(sn):
+        kap = x[sn[-1], 3]
+        if .1 <= kap <= 10:
+            bu2, si2 = _pencere(s, dk, x, kap, hv, kap / p - 1, 961, 1199)      # 16:00 kapanis muzayedesi mumu haric
+            return [q for q in (bu, bu2) if q], si + si2
+    return [q for q in (bu,) if q], si
+
+
+def _pencere(s, dk, x, p, hv, dun, ilk_dk, son_dk):
+    ok = (dk >= ilk_dk) & (dk < son_dk)
     dk, x = dk[ok], x[ok]
     if not len(dk):
         return None, []
-    c, v = np.full(960, np.nan), np.zeros(960)
-    c[239], c[dk], v[dk] = p, x[:, 3], x[:, 4]
-    j = np.where(~np.isnan(c), np.arange(960), 239)
-    j[:239] = 239
+    e = ilk_dk - 1
+    c, v = np.full(1200, np.nan), np.zeros(1200)
+    c[e], c[dk], v[dk] = p, x[:, 3], x[:, 4]
+    j = np.where(~np.isnan(c), np.arange(1200), e)
+    j[:e] = e
     np.maximum.accumulate(j, out=j)
     f = c[j]
     cv = np.cumsum(v)
-    a = np.arange(245, 950)
+    a = np.arange(ilk_dk + 5, son_dk - 9)
     a5, v5, top = f[a] / f[a - 5] - 1, cv[a] - cv[a - 5], f[a] / p - 1
     oran = v5 / max(hv / 78, 1)
     taban = (v[a] > 0) & (oran >= 5) & (v5 * f[a] >= 25000) & (top <= .15) & (top >= .02) & (f[a] <= 10) & (f[a] >= .1)
@@ -192,8 +205,7 @@ def mod_geri_test8(gun_sayisi=120):
             for k in range(0, len(liste), 150):
                 for s, l in _barlar(liste[k:k + 150], gun).items():
                     bu, si = _incele(s, l, *h[s])
-                    if bu:
-                        B.append([gun] + bu)
+                    B += [[gun] + q for q in bu]
                     S += [[gun] + q for q in si]
             isim = sorted({q[1] for q in S} | {q[1] for q in B})
             onc = sirali[sirali.index(gun) - 1]
