@@ -1,4 +1,59 @@
 {
   "tarih": "2026-12-30",
-  "adaylar": []
+  "adaylar": [
+    {
+      "sembol": "IVA",
+      "tur": "radar",
+      "fiyat": 0.8246,
+      "giris": 0.8351,
+      "kirilim": 0.8309,
+      "stop": 0.7683,
+      "hedef": 0.9687,
+      "adet": 239,
+      "gap": 22.0,
+      "pm_hacim": 1111775,
+      "pm_dolar": 916769,
+      "xhacim": 0.3,
+      "net_odul": 28.93,
+      "net_risk": 18.97,
+      "ort_hacim": 3540460,
+      "uyari_gonderildi": false,
+      "kirilim_gonderildi": false,
+      "risk_kritik": [],
+      "risk_uyari": [
+        "1 $ altı (Nasdaq minimum teklif şartı: silinme/reverse split riski)"
+      ],
+      "ay": -83,
+      "haber": "European Equities Traded in the US as American Depositary Receipts Edge Lower Tuesday"
+    },
+    {
+      "sembol": "AKAN",
+      "tur": "radar",
+      "fiyat": 1.63,
+      "giris": 1.68,
+      "kirilim": 1.67,
+      "stop": 1.55,
+      "hedef": 1.94,
+      "adet": 119,
+      "gap": 85.2,
+      "pm_hacim": 33678590,
+      "pm_dolar": 54896101,
+      "xhacim": 120.5,
+      "net_odul": 27.94,
+      "net_risk": 18.47,
+      "ort_hacim": 279460,
+      "uyari_gonderildi": false,
+      "kirilim_gonderildi": false,
+      "risk_kritik": [
+        "piyasa değeri ~2.3M$ (5M$ altı: Nasdaq silme eşiği; Yahoo verisi, doğrula)"
+      ],
+      "risk_uyari": [
+        "çok düşük float (~0.7M adet): ani sıçrama ve işlem durdurma riski",
+        "351 gün önce 1:5 reverse split (Nasdaq: sonrasında tolerans yok)",
+        "261 gün önce 1:5 reverse split (Nasdaq: sonrasında tolerans yok)"
+      ],
+      "ay": -80,
+      "haber": "BC-Most Active Stocks"
+    }
+  ]
 }
