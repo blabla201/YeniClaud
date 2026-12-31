@@ -38,7 +38,7 @@ def test_kurallar():
     d = y.yurut(y.yurut({}, *kes(v, 300)), *v)
     gun, ad, O, _, C, _ = v
     for kol in d["kol"].values():
-        assert len(kol["acik"]) <= y.YER
+        assert len({p["s"] for p in kol["acik"]}) == len(kol["acik"])          # ayni hisse iki kez tutulmaz
         for p in kol["kapanan"]:
             e, c, j = gun.index(p["giris"]), gun.index(p["cikis"]), ad.index(p["s"])
             assert c - e + 1 == y.TUTMA and p["giris"] > d["baslangic"] and p["s"] != "QQQ"
@@ -69,10 +69,14 @@ def test_qqq_kontrollu_yalniz_yukseliste_tutar():
 def test_basari_kurali():
     v = veri()
     d = y.yurut({}, *kes(v, 300))
-    def sonuc(n, net, qqq):
-        d["kol"]["zirve"]["kapanan"] = [{"net": net, "qqq": qqq}] * n
+    def sonuc(ay, net, qqq, oynak=1):
+        """Her ay 3 islem; QQQ'dan fark aydan aya +-oynak degisir."""
+        d["kol"]["zirve"]["kapanan"] = [{"giris": f"{2027 + a // 12}-{a % 12 + 1:02d}-04", "net": net + oynak * (-1) ** a, "qqq": qqq} for a in range(ay) for _ in range(3)]
         return y.ozetle(d, v[0], v[2], v[4], v[1].index("QQQ"))["zirve"]["sonuc"]
-    assert [sonuc(29, 9, 1), sonuc(30, 9, 1), sonuc(30, 5, 6), sonuc(30, -1, -2)] == ["bekliyor", "gecti", "kaldi", "kaldi"]
+    assert sonuc(11, 9, 1) == "bekliyor"                    # 33 islem var ama 12 ay dolmadi
+    assert sonuc(12, 9, 1) == "gecti"
+    assert sonuc(12, 9, 1, oynak=40) == "kaldi"             # QQQ'dan fazla ama aylar cok oynak: sans olabilir
+    assert sonuc(12, 5, 6) == "kaldi" and sonuc(12, -1, -9) == "kaldi"
 
 
 def test_veri_hatasinda_kayit_degismez(b, monkeypatch, tmp_path):

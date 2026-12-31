@@ -3,12 +3,12 @@
 Kurallar 31.12.2026'da sabitlendi; sonuca bakip degistirme (degisirse SURUM artar ve yaris bastan baslar).
   - Karar gunun kapanisiyla verilir, alis ertesi acilista. Tutma 60 islem gunu, stop yok (geri_test10 ile ayni).
   - Her islem 200 $; alis+satis 3 $ komisyon ve her yonde %0,1 fiyat farki dusulur.
-  - 60 gun tek hisse tutmak 30 islem icin yillar surerdi: her hisse yonteminin ayri 200 $'lik 10 yeri var,
-    sonuc hep "bir 200 $'lik islem basina" gosterilir.
-  - Birden cok aday varsa gune bagli karma ile secilir (testte de adaylarin ortalamasi olculdu; "en iyisi" secilmez).
-  - Basari: en az 30 kapanan islem, ortalama arti VE ayni gunlerde tutulan QQQ'dan fazla.
+  - Kurala uyan HER hisse ayri 200 $ ile olculur, sonuc "bir 200 $'lik islem basina" gosterilir. (Adaylardan birkacini
+    secmek sonucu sansa birakiyordu: geri_test11'de ayni yontem 200 farkli secimin %46'sinda QQQ'yu gecti.)
+  - Basari: en az 30 kapanan islem, en az 12 farkli giris ayi, ortalama arti VE ayni gunlerde tutulan QQQ'dan fark
+    aylik ortalamalarla t >= 2 (sansla aciklanmasi zor). Yalniz "30 islem + QQQ'dan fazla" kuralini zarar eden yontem
+    bile gecmis testte dort seferden birinde geciyordu.
 """
-import hashlib
 import os
 import re
 
@@ -20,8 +20,8 @@ import nasdaq_swing_bot as b
 DOSYA = os.path.join(b.DURUM_DIR, "yaris.json")
 SURUM = 1
 TUTAR, KOMISYON, KAYMA = 200.0, 1.5, 0.001
-YER, TUTMA, BASARI_ISLEM = 10, 60, 30
-GUNLUK_YENI = {"zirve": 1, "guclu": 3}        # zirve: gunde en cok 1, guclu: ayda en cok 3 yeni islem
+TUTMA, BASARI_ISLEM, BASARI_AY, BASARI_T = 60, 30, 12, 2.0
+YONTEMLER = ("zirve", "guclu")
 FON_DEGIL = re.compile(r"\b(ETF|ETN|fund|trust units|warrants?|rights?|units?|ProShares|iShares|Direxion|SPDR|2X|3X|Bull|Bear|Daily)\b", re.I)
 
 
@@ -44,15 +44,11 @@ def isaretler(gun, O, H, C, D):
     return {"zirve": zirve, "guclu": (sira <= 50) & aybasi}
 
 
-def _karma(g, s):
-    return hashlib.md5(f"{g}{s}".encode()).hexdigest()
-
-
 def yurut(durum, gun, ad, O, H, C, D):
     """durum'u son islenen gunden gun[-1]'e kadar ilerletir. Fiyatlar duzeltilmis; alis fiyati her seferinde
     alis gununun acilisindan okunur, boylece sonradan olan bolunme/temettu sonucu bozmaz."""
     if durum.get("surum") != SURUM:
-        durum = {"surum": SURUM, "baslangic": gun[-1], "son_gun": None, "kol": {k: {"bekleyen": [], "acik": [], "kapanan": []} for k in GUNLUK_YENI}}
+        durum = {"surum": SURUM, "baslangic": gun[-1], "son_gun": None, "kol": {k: {"bekleyen": [], "acik": [], "kapanan": []} for k in YONTEMLER}}
         ilk = len(gun) - 1
     else:
         ilk = next((i for i, g in enumerate(gun) if g > durum["son_gun"]), len(gun))
@@ -81,9 +77,8 @@ def yurut(durum, gun, ad, O, H, C, D):
                 else:
                     kalan.append(p)
             kol["acik"] = kalan
-            bos, elde = YER - len(kalan), {p["s"] for p in kalan}
-            uygun = sorted((ad[j] for j in np.nonzero(aday[k][i])[0] if ad[j] not in elde), key=lambda s: _karma(gun[i], s))
-            kol["bekleyen"] = uygun[:max(0, min(bos, GUNLUK_YENI[k]))]
+            elde = {p["s"] for p in kalan}
+            kol["bekleyen"] = [ad[j] for j in np.nonzero(aday[k][i])[0] if ad[j] not in elde]
         durum["son_gun"] = gun[i]
     return durum
 
@@ -104,6 +99,16 @@ def qqq_kontrollu(gun, O, C, bas):
     return round((adet * C[-1] * (1 - KAYMA) - KOMISYON if el else para) - TUTAR, 2), el, n
 
 
+def fark_gucu(kapanan):
+    """QQQ'dan farkin aylik ortalamalari: (ay sayisi, t degeri). Ayni ayin islemleri birbirine benzer, tek gozlem sayilir."""
+    if not kapanan:
+        return 0, 0.0
+    x = pd.DataFrame(kapanan)
+    a = (x["net"] - x["qqq"]).groupby(x["giris"].str[:7]).mean()
+    hata = a.std() / len(a) ** .5 if len(a) > 1 else 0
+    return len(a), round(float(a.mean() / hata), 2) if hata else 0.0
+
+
 def ozetle(durum, gun, O, C, q):
     ort = lambda l, a: round(sum(x[a] for x in l) / len(l), 2) if l else None
     o = {}
@@ -111,8 +116,9 @@ def ozetle(durum, gun, O, C, q):
         kap, acik = kol["kapanan"], kol["acik"]
         x = {"kapanan": len(kap), "acik": len(acik), "kapanan_ort": ort(kap, "net"), "kapanan_qqq": ort(kap, "qqq"),
              "acik_ort": ort(acik, "net"), "acik_qqq": ort(acik, "qqq")}
-        x["sonuc"] = "bekliyor" if len(kap) < BASARI_ISLEM else \
-            "gecti" if x["kapanan_ort"] > 0 and x["kapanan_ort"] > x["kapanan_qqq"] else "kaldi"
+        x["ay"], x["t"] = fark_gucu(kap)
+        x["sonuc"] = "bekliyor" if len(kap) < BASARI_ISLEM or x["ay"] < BASARI_AY else \
+            "gecti" if x["kapanan_ort"] > 0 and x["kapanan_ort"] > x["kapanan_qqq"] and x["t"] >= BASARI_T else "kaldi"
         o[k] = x
     bas = durum["baslangic"]
     n, el, alis = qqq_kontrollu(gun, O[:, q], C[:, q], bas)
@@ -164,7 +170,7 @@ def mod_yaris():
     durum = yurut(durum, gun, ad, O, H, C, D)
     durum["ozet"] = ozetle(durum, gun, O, C, ad.index("QQQ"))
     b.json_yaz(DOSYA, durum)
-    print("YARIS", durum["son_gun"], durum["ozet"], {k: v["bekleyen"] for k, v in durum["kol"].items()})
+    print("YARIS", durum["son_gun"], durum["ozet"], {k: len(v["bekleyen"]) for k, v in durum["kol"].items()})
 
 
 def mod_gunluk():
