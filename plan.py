@@ -1,11 +1,12 @@
-"""UZUN TUTMA PLANI: buyuk ve guclu hisselerden 2 tane al, yaklasik 1 yil tut. Sahte 200 $, gercek fiyat, emir gondermez.
+"""UZUN TUTMA DENEMESI: sakin giden guclu hisselerden 2 tane al, yaklasik 1 yil tut. Sahte 200 $, gercek fiyat, emir gondermez.
 
-Kural geri_test14 ile ayni (2017-2026, 1000 deneme, kurallar sonuc gorulmeden yazildi):
-  - Ay basinda (ilk islem gununun kapanisi) gunluk islem tutari en buyuk 100 hisse icinden son 1 yilin (son ay haric) en guclu 20'si.
-  - Para bossa listeden 2 hisse gune bagli karma ile secilir (sansa bagli: "en iyisi" bilinemez), ertesi acilista 100'er $ alinir.
+KANITLANMIS DEGIL. 10 yillik testte (geri_test16, 2017-2026, bitmemis son tur dahil) 30 planin hicbiri olcuyu gecemedi:
+iki yarida da denemelerin en az %75'i artida olmaliydi. En yakini bu plan: %75 / %73, ortanca 200 -> 364 $, ayni surede QQQ 1.002 $.
+30 plan icinden sonuca bakilarak secildi, yani gelecekte daha kotu cikmasi beklenir; bu yuzden yalniz sahte parayla izlenir.
+  - Ay basinda (ilk islem gununun kapanisi): gunluk islem tutari >= 20 mn $, fiyat >= 5 $, 60 gunluk oynakligi < %3 olan hisselerin
+    son 1 yilda (son ay haric) en guclu 50'si.
+  - Para bossa listeden 2 hisse gune bagli karma ile secilir ("en iyisi" bilinemez), ertesi acilista 100'er $ alinir.
   - 250 islem gunu sonra kapanista satilir, sonraki ay basinda yeniden alinir. Alis ve satis ayri 1,5 $ + %0,1.
-Bilinen sinirlar: ayni testte QQQ alip tutmak cok daha fazla kazandirdi; "en guclu 20" filtresi buyuk 100'den rastgele secmekten belirgin
-iyi degildi. Kazandiran sey buyuk hisse + bolmek + uzun tutmak.
 """
 import hashlib
 import os
@@ -17,8 +18,8 @@ import nasdaq_swing_bot as b
 import yaris as y
 
 DOSYA = os.path.join(b.DURUM_DIR, "plan.json")
-SURUM, N, TUTMA, LISTE, BUYUK = 1, 2, 250, 20, 100
-TEST = {"donem": "2017-2026", "arti_ilk": 91, "arti_son": 78, "arti_tum": 74, "ortanca": 371, "kotu10": 101, "qqq": 1062}
+SURUM, N, TUTMA, LISTE, OYNAKLIK = 1, 2, 250, 50, .03
+TEST = {"donem": "2017-2026", "arti_ilk": 75, "arti_son": 73, "arti_tum": 75, "ortanca": 364, "kotu10": 105, "qqq": 1002, "sinir": 75, "gecti": False}
 
 
 def aylik_liste(gun, C, D, q):
@@ -27,12 +28,13 @@ def aylik_liste(gun, C, D, q):
     d20 = pd.DataFrame(D).rolling(20).median().shift(1).to_numpy()
     likit = (d20 >= 2e7) & np.isfinite(C) & (C >= 5)
     likit[:, q] = False
+    sakin = likit & (pd.DataFrame(C).pct_change(fill_method=None).rolling(60).std().to_numpy() < OYNAKLIK)
     m12 = np.full(C.shape, np.nan)
     if T > 252:
         m12[252:] = C[231:T - 21] / C[:T - 252] - 1
-    sira = lambda x, k: pd.DataFrame(np.where(k, x, np.nan)).rank(axis=1, ascending=False).to_numpy()
+    sira = pd.DataFrame(np.where(sakin, m12, np.nan)).rank(axis=1, ascending=False).to_numpy()
     aybasi = np.array([i > 0 and gun[i][:7] != gun[i - 1][:7] for i in range(T)])[:, None]
-    return (sira(m12, sira(d20, likit) <= BUYUK) <= LISTE) & aybasi, m12
+    return (sira <= LISTE) & aybasi, m12
 
 
 def sec(gun, adaylar):
@@ -89,13 +91,13 @@ def mesajlar(d):
     out, tarih = [], lambda g: f"{int(g[8:])} {'Ocak Şubat Mart Nisan Mayıs Haziran Temmuz Ağustos Eylül Ekim Kasım Aralık'.split()[int(g[5:7]) - 1]} {g[:4]}"
     if d["liste"] and d["liste"]["gun"] != d.get("mesaj"):
         d["mesaj"] = d["liste"]["gun"]
-        s = [f"📋 AYIN HİSSE LİSTESİ · {tarih(d['mesaj'])}", "Büyük hisselerin son 1 yılda en güçlü 20'si:", ", ".join(x["s"] for x in d["liste"]["hisse"]), ""]
+        s = [f"📋 AYIN HİSSE LİSTESİ · {tarih(d['mesaj'])}", f"Sakin giden, son 1 yılda en güçlü {len(d['liste']['hisse'])} hisse:", ", ".join(x["s"] for x in d["liste"]["hisse"]), ""]
         if d["bekleyen"]:
             bitis = (pd.Timestamp(d["mesaj"]) + pd.Timedelta(days=364)).strftime("%Y-%m-%d")
             s.append(f"🧪 Sahte hesap sıradaki açılışta alıyor: " + ", ".join(f"{x} ({d['nakit'] / N:.0f} $)" for x in d["bekleyen"]) + f". Tutma süresi yaklaşık 1 yıl ({tarih(bitis)} civarı).")
         elif d["acik"]:
             s.append("🧪 Sahte hesap elindekini tutuyor: " + ", ".join(f"{p['s']} {p['net']:+.2f} $" for p in d["acik"]))
-        out.append("\n".join(s + ["", "Deneme aşamasında, sahte para."]))
+        out.append("\n".join(s + ["", "Deneme aşamasında, sahte para. Kazandırdığı kanıtlanmadı."]))
     if d["acik"] and d["acik"][0]["gun"] == TUTMA - 1 and d.get("satis_mesaj") != d["acik"][0]["giris"]:
         d["satis_mesaj"] = d["acik"][0]["giris"]
         out.append("⏰ SATIŞ GÜNÜ\nSahte hesap sıradaki işlem gününün kapanışında satıyor: " + ", ".join(f"{p['s']} {p['net']:+.2f} $" for p in d["acik"]) + "\nYeni liste gelecek ayın başında.")

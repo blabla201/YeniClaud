@@ -47,12 +47,16 @@ def test_kurallar_ve_para_hesabi():
     assert d["deger"] == pytest.approx(sum(x["tutar"] + x["net"] for x in d["acik"]), abs=.1)
 
 
-def test_liste_buyuk_ve_guclu():
+def test_liste_sakin_likit_ve_guclu():
     gun, ad, O, C, D = veri()
-    D = D.copy()
-    D[:, 5:] *= 1e-3                                       # yalniz ilk 5 hisse likit
-    m, _ = p.aylik_liste(gun, C, D, ad.index("QQQ"))
-    assert not m[:, 5:].any() and not m[:252].any() and m[260:].any()
+    C, D = C.copy(), D.copy()
+    C[:, 7] *= np.where(np.arange(len(gun)) % 2, 1.1, 1)   # cok oynak
+    D[:, 9] *= 1e-3                                        # likit degil
+    m, m12 = p.aylik_liste(gun, C, D, ad.index("QQQ"))
+    assert not m[:252].any() and not m[:, [7, 9, ad.index("QQQ")]].any()
+    t = np.nonzero(m.any(1))[0][3]
+    aday = [j for j in range(len(ad)) if j not in (7, 9, ad.index("QQQ"))]
+    assert m[t].sum() == p.LISTE and m12[t, m[t]].min() >= np.sort(m12[t, aday])[-p.LISTE - 2]
 
 
 def test_ilk_calismada_alim_ve_mesaj_yok(b, monkeypatch, tmp_path):
@@ -60,7 +64,7 @@ def test_ilk_calismada_alim_ve_mesaj_yok(b, monkeypatch, tmp_path):
     v = veri()
     p.isle(*kes(v, 300))
     d = b.json_oku(p.DOSYA, {})
-    assert not b.giden and not d["acik"] and not d["bekleyen"] and d["deger"] == 200 and len(d["liste"]["hisse"]) == 20
+    assert not b.giden and not d["acik"] and not d["bekleyen"] and d["deger"] == 200 and len(d["liste"]["hisse"]) == p.LISTE
 
 
 def test_mesajlar_bir_kez_gider(b, monkeypatch, tmp_path):
