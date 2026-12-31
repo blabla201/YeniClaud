@@ -74,7 +74,14 @@ def test_sabah_listesi_ve_yenileme_ayri_olculur(b, s, monkeypatch):
     assert [(x["tur"], x["sonuc"], x["net"]) for x in r] == [("tara", "sure", -4.92), ("yenile", "sure", -4.92)]
 
 
+def test_gecmiste_zarar_eden_tur_acilamaz(b, s):
+    ist = {"islem": 40, "gun": 9, "ort": 3.0, "ilk_yari": 60, "son_yari": 60, "guven": .99}
+    assert {t: s.karar(ist, None, t) for t in ("kirilim", "acilis", "sikisma", "ani", "radar", "momentum")} == \
+        dict.fromkeys(("kirilim", "acilis", "sikisma", "ani", "radar"), "ogrenme") | {"momentum": "aktif"}
+
+
 def test_durum_degisince_bir_kez_haber_verir(b, s, monkeypatch):
+    monkeypatch.setattr(b, "GECMIS_TEST", {})
     kayit = [{"sembol": f"S{i}", "an": "10:00", "tur": "acilis", "net": 3.0, "surum": s.SONUC_SURUM} for i in range(3)]
     b.json_yaz(s.SONUC_DOSYA, {f"2026-12-{g}": kayit for g in (14, 15, 16, 17, 18)})
     monkeypatch.setattr(s, "tara_degerlendir", lambda x: {})

@@ -200,14 +200,14 @@ function cuzdanKarti(){
   const g=Object.keys(D.sanal).filter(x=>x>=CUZDAN).sort(),l=g.flatMap(x=>(D.sanal[x].islemler||[]).map(y=>({...y,gun:x}))).reverse(),a=el('article','karne');let p=200,z=200;
   for(const x of g){p+=D.sanal[x].net;z=Math.max(z,p)}
   a.append(el('div','coin','Günlük al-sat cüzdanı'),dok('Cüzdanda',usd(p).slice(1)));
-  if(!g.length){a.append(el('p','soluk',`${gunAd(CUZDAN)} açılışında başlıyor. Bot kendisi alıp satacak, her gün kapanışta telefonuna rapor gelecek.`));return a}
+  if(!g.length){a.append(el('p','soluk',`${gunAd(CUZDAN)} açılışında başlıyor. Bot kendisi alıp satacak, her gün kapanışta telefonuna rapor gelecek.`),el('p','uyari','Bu kural 2 yıllık testte zarar etti: 745 işlem, %19 kazandı, işlem başına −4,54 $. Yalnız izle, kopyalama.'));return a}
   const q=D.kiyas?.QQQ||{},qg=Object.keys(q).filter(x=>x>=CUZDAN).sort();
   a.append(dok('Kazanç',usd(p-200),yon(p-200)),dok('İşlem',`${l.length}, ${l.filter(x=>x.net>0).length} kazandı`));
   if(qg.length)a.append(dok('QQQ alınsaydı',usd(200/q[qg[0]][0]*q[qg.at(-1)][1]-203),yon(200/q[qg[0]][0]*q[qg.at(-1)][1]-203)));
   const satir=x=>{const d=el('div'),r=el('div','satir');r.style.marginTop='14px';r.append(el('b','',x.s),el('b',yon(x.net),usd(x.net)));d.append(r,el('div','soluk',`${gunAd(x.gun)}, ${x.adet} adet`+(x.al?`, ${say(x.al)} $ ile alındı, ${say(x.sat)} $ ile satıldı`:'')+`. Satış nedeni: ${x.neden||'bilinmiyor'}.`));if(x.haber)d.append(el('div','soluk','Haber: '+(x.haber[1]||'yoktu')));return d};
   a.append(...l.slice(0,5).map(satir));if(l.length>5){const d=el('details');d.append(el('summary','',`Önceki işlemler (${l.length-5})`),...l.slice(5,60).map(satir));a.append(d)}
   if(100*(1-p/z)>=15)a.append(el('p','uyari',`Cüzdan en yüksek değerinden %${Math.round(100*(1-p/z))} düştü. Gerçek parada burada dururduk.`));
-  a.append(el('p','soluk','Günlük sınır yok: satınca sıradaki hisseye geçer, aynı anda tek hisse tutar. Masraflar düşülmüş. Karar için en az 20 işlem gerekir.'));return a;
+  a.append(el('p','uyari','Bu kural 2 yıllık testte zarar etti: 745 işlem, %19 kazandı, işlem başına −4,54 $. Yalnız izle, kopyalama.'),el('p','soluk','Günlük sınır yok: satınca sıradaki hisseye geçer, aynı anda tek hisse tutar. Masraflar düşülmüş. Karar için en az 20 işlem gerekir.'));return a;
 }
 function planKartlari(){
   const p=D.plan;if(!p?.test)return [el('div','bos','1 yıl tutma hesabı henüz başlamadı. İlk çalışmadan sonra burada görünür.')];

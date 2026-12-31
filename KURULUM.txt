@@ -64,7 +64,8 @@ gelir. Tum dakikalik barlar GitHub'da calismanin "Artifacts" bolumune 30 gun sak
 "canli_test" modu 30 dakika calisir, bildirim atmaz.
 
 SANAL CUZDAN (Alpaca paper hesabi, gercek para degil)
-4 Ocak 2027'de 200 $ ile baslar. Canli mod kendisi alir ve satar (stop ve hedef emirleriyle). Kural kanitlanmadi, amac denemek:
+4 Ocak 2027'de 200 $ ile baslar. Canli mod kendisi alir ve satar (stop ve hedef emirleriyle). Kural kanitlanmadi: 2 yillik testte (geri_test17)
+745 islemde %19 kazanc, islem basina -4,54 $; masrafsiz ortalama ~%0. Amac yalniz izlemek:
   - Hangi turler: Kirilim ve Acilis hamlesi (CUZDAN_TURLERI) ile gece seciminde "aktif" olan turler
   - Kirilim: sadece 09:30-10:30 ET, kirilim dakikasinda en az 100 bin $ ve gunluk en az +%6
   - Gunluk zarar 2 islemlik riske ulasirsa o gun yeni islem yok
@@ -83,7 +84,7 @@ SANAL CUZDAN (Alpaca paper hesabi, gercek para degil)
   - Haber taramasi: canli mod acilirken onceki kapanistan beri cikan butun piyasa haberlerini okur (haberleri_tara), sonra akisi dinler.
     Her sinyale haber sinifi yazilir (olumlu, olumsuz, sirket haberi, yalniz liste, yok); alinan hissenin haberi kapanis raporunda.
   - 5 dakikada dolmayan alim emri iptal; 15:50 ET'de tum pozisyonlar kapatilir
-  - Her islem gunu kapanista (TR 00:00) telefona "SANAL CUZDAN" raporu; islem olmasa da gelir. Midas komisyonu (1,5 $ + 1,5 $)
+  - Her islem gunu kapanista (TR 00:00) telefona "SANAL CUZDAN" raporu (al-sat + uzun tutma hesabi); islem olmasa da gelir. Midas komisyonu (1,5 $ + 1,5 $)
     ve fiyat farki dusulmus net sonuc, durum/sanal_alpaca.json. Alim aninda ayrica mesaj gitmez.
 "sanal_kontrol" modu hesabi kontrol eder, islem yapmaz.
 Gercek paraya gecis olcutu: 200 $ ayariyla en az 20 sanal islem ve komisyon sonrasi net arti.

@@ -1,3 +1,5 @@
+import json
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -100,3 +102,23 @@ def test_plan_bozulursa_yaris_yine_kaydedilir(b, monkeypatch, tmp_path):
     with pytest.raises(RuntimeError, match="plan"):
         y.mod_yaris()
     assert (tmp_path / "yaris.json").exists()
+
+
+def test_kapanis_raporu_sabahki_kesin_hesapla_ayni(b, monkeypatch):
+    """Aksam son fiyatla yazilan deger, ertesi sabah gunluk veriden hesaplananla (kurus yuvarlamasi disinda) ayni."""
+    monkeypatch.setattr(p, "DOSYA", b.DURUM_DIR + "/plan.json")
+    v = veri(T=360, N=30)
+    d = p.yurut({}, *kes(v, 300))
+    b.json_yaz(p.DOSYA, d)
+    assert "Hisse yok" in p.kapanis_satirlari()[0]
+    d = p.yurut(d, *kes(v, 350))
+    sabah = p.yurut(json.loads(json.dumps(d)), *kes(v, 351))
+    b.json_yaz(p.DOSYA, d)
+    fiyat = {s: float(v[3][350, v[1].index(s)]) for s in p.elde()}
+    monkeypatch.setattr(p, "son_fiyatlar", lambda s: fiyat)
+    l = p.kapanis_satirlari()
+    assert abs(float(l[0].split()[1]) - sabah["deger"]) < .1 and len(l) == 3 and f"({sabah['acik'][0]['gun']}. gün" in l[1]
+    monkeypatch.setattr(p, "son_fiyatlar", lambda s: {x: f / 10 for x, f in fiyat.items()})          # bolunme gibi gorunen fiyat: dunku deger kalir
+    assert abs(float(p.kapanis_satirlari()[0].split()[1]) - d["deger"]) < .1
+    b.json_yaz(p.DOSYA, dict(d, acik=[], bekleyen=["AAA", "BBB"]))
+    assert "AAA, BBB" in p.kapanis_satirlari()[0]

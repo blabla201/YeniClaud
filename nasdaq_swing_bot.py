@@ -139,6 +139,8 @@ ALPACA_HABER = "https://data.alpaca.markets/v1beta1/news"
 HABER_KOTU = re.compile(r"offering|dilut|registered direct|private placement|reverse (stock )?split|bankrupt|chapter 11|delist|investigat|fraud|lawsuit"
                         r"|downgrad|shelf|warrant|going concern|misses|cuts (fy|guidance)", re.I)          # para kaybettiren turden haberler (hisse satisi, bolunme, dava...)
 HABER_IYI = re.compile(r"\bfda\b|approv|contract|award|agreement|partner|acqui|merger|buyout|beats|raises|record|phase|patent|order|launch|upgrad", re.I)
+HABER_REKLAM = re.compile(r"\bLL[CP]\b.*(investigat|lawsuit|class action|shareholder|investor)|law (firm|offices)|class action|shareholder (alert|rights)"
+                          r"|investors? (alert|deadline|who)|fiduciary dut", re.I)                       # avukatlik ilanlari haber sayilmaz
 HABER_AD = {"ozel-kotu": "olumsuz haber var", "ozel-iyi": "olumlu haber var", "ozel-diger": "şirket haberi var", "liste": "yalnız toplu listede adı geçti", "yok": "haber yok"}
 SIKISMA_PERSENTIL = 0.65                               # Bollinger bant genisligi son 60 gunun en dar %65'inde olmali
 MIN_TEYIT = 2                                          # 9 gercek teyitten en az 2'si
@@ -850,7 +852,7 @@ def net_hesap(giris, stop, hedef):
 def haber_sinifi(haberler, an=None):
     """haberler: [(zaman, baslik, haberdeki hisse sayisi)]. Yalniz "an"dan onceki haberlere bakar. Donus: (sinif, baslik).
     En fazla 3 hisseyi anan haber sirkete ozeldir; "bugun yukselen 12 hisse" gibi listeler sebep sayilmaz."""
-    once = [x for x in haberler if an is None or x[0] < an]
+    once = [x for x in haberler if (an is None or x[0] < an) and not HABER_REKLAM.search(x[1])]
     ozel = [x[1] for x in once if x[2] <= 3]
     for sinif, kalip in (("ozel-kotu", HABER_KOTU), ("ozel-iyi", HABER_IYI)):
         bulunan = [t for t in ozel if kalip.search(t)]
@@ -969,7 +971,11 @@ def kapali_notu(ist):
 
 DENEME_NOTU = "🧪 DENEME: bu uyarının başarısı henüz ölçülüyor, kanıtlanmadı.\n"
 # Geçmiş testte zarar eden türler: canlı sonuç iyi görünse de "aktif" olamaz (geri_test7, 2026 yılı, komisyon + %0,5 kayma)
-GECMIS_TEST = {"radar": {"islem": 248, "isabet": 30, "ort": -7.00}}
+GECMIS_TEST = {"radar": {"islem": 248, "isabet": 30, "ort": -7.00},
+               # geri_test17: 2025-2026, botun kendi motoru ve cikislari, 200 $; masrafsiz ortalama hepsinde ~%0
+               "kirilim": {"islem": 1899, "isabet": 17, "ort": -4.91}, "acilis": {"islem": 1705, "isabet": 15, "ort": -4.86},
+               "sikisma": {"islem": 1108, "isabet": 15, "ort": -4.93}, "ani": {"islem": 719, "isabet": 24, "ort": -4.49}}
+CUZDAN_TEST = {"islem": 745, "isabet": 19, "ort": -4.54}      # ayni test, yalniz cuzdanin alacagi sinyaller (docs/index.html ile ayni)
 
 
 def gecmis_notu(tur):
@@ -1817,8 +1823,8 @@ class SanalHesap:
         bugun, hepsi = kayit[tarih], [x for v in cuzdan.values() for x in v.get("islemler", [])]
         para, gun = SANAL_POZISYON_MAX + sum(v["net"] for v in cuzdan.values()), pd.Timestamp(tarih)
         dusus = sanal_dusus(sum(v["net"] for g, v in cuzdan.items() if g == tarih))
-        satir = [f"👛 SANAL CÜZDAN · {gun.day} {AYLAR[gun.month - 1]} kapanışı",
-                 f"Cüzdanda {para:.2f} $ var (başlangıç {SANAL_POZISYON_MAX:.0f} $, toplam {para - SANAL_POZISYON_MAX:+.2f} $).", ""]
+        satir = [f"👛 SANAL CÜZDAN · {gun.day} {AYLAR[gun.month - 1]} kapanışı", "", "1) GÜNLÜK AL-SAT",
+                 f"Cüzdanda {para:.2f} $ var (başlangıç {SANAL_POZISYON_MAX:.0f} $, toplam {para - SANAL_POZISYON_MAX:+.2f} $)."]
         if bugun["islemler"]:
             satir.append(f"Bugün {bugun['islem']} işlem, net {bugun['net']:+.2f} $")
             for x in bugun["islemler"]:
@@ -1834,10 +1840,16 @@ class SanalHesap:
             satir.append("Bugün işlem yok. Alım emri verildi ama fiyat kaçtığı için dolmadı.")
         else:
             satir.append("Bugün işlem yok. Kurala uyan hisse çıkmadı, para bekledi.")
-        satir += ["", f"Şimdiye kadar {len(hepsi)} işlem, {sum(x['net'] > 0 for x in hepsi)} kazandı."]
+        satir += [f"Şimdiye kadar {len(hepsi)} işlem, {sum(x['net'] > 0 for x in hepsi)} kazandı."]
         if GERCEK_DUSUS_SINIRI <= dusus < SANAL_MAX_DUSUS:
             satir.append(f"⚠️ Cüzdan en yüksek değerinden %{dusus:.0f} düştü. Gerçek parada burada dururduk.")
-        return "\n".join(satir) + "\nMasraflar düşüldü. Gerçek para değil, yatırım tavsiyesi değildir."
+        satir.append(f"Bu kural 2 yıllık testte işlem başına {CUZDAN_TEST['ort']:+.2f} $ getirdi: yalnız izle, kopyalama.")
+        try:
+            satir += ["", "2) UZUN TUTMA (yaklaşık 1 yıl)"] + __import__("plan").kapanis_satirlari()
+        except Exception as e:                             # al-sat raporu yine gitsin
+            print("uzun tutma satiri hatasi:", repr(e))
+            satir.append("Bugünkü değer hesaplanamadı.")
+        return "\n".join(satir) + "\n\nMasraflar düşüldü. Gerçek para değil, yatırım tavsiyesi değildir."
 
 
 def kapanis_raporu(sh):

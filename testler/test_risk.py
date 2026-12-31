@@ -120,12 +120,13 @@ def test_cuzdan_kendi_basina_alir(b, hesap, tur, secim, alim, mesaj):
 
 def test_kapanista_her_gun_bir_rapor(b, hesap, monkeypatch):
     monkeypatch.setattr(b, "SANAL_MAX_DUSUS", float("inf"))
+    monkeypatch.setattr(__import__("plan"), "DOSYA", b.DURUM_DIR + "/plan.json")
     b.json_yaz(b.DURUM_DIR + "/sanal_alpaca.json", {"2026-12-21": {"net": -90.0}, "2026-12-28": {"net": -40.0, "islem": 1, "islemler": [{"net": -40.0}]}})
     sh = b.SanalHesap()
     b.kapanis_raporu(sh)
     b.kapanis_raporu(sh)
     assert len(b.giden) == 1
-    for x in ("30 Ara kapanışı", "160.00 $ var", "-40.00 $", "para bekledi", "1 işlem, 0 kazandı", "%20 düştü"):
+    for x in ("30 Ara kapanışı", "160.00 $ var", "-40.00 $", "para bekledi", "1 işlem, 0 kazandı", "%20 düştü", "-4.54 $ getirdi", "UZUN TUTMA", "Hisse yok"):
         assert x in b.giden[0], x
 
 
@@ -135,9 +136,11 @@ def test_rapor_cikmazsa_soylenir(b, hesap):
     assert len(b.giden) == 1 and "hazırlanamadı" in b.giden[0]
 
 
-def test_panel_ayni_baslangici_kullanir(b):
-    kok = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    assert f"CUZDAN='{b.CUZDAN_BASLANGIC}'" in open(os.path.join(kok, "docs/index.html"), encoding="utf-8").read()
+def test_panel_ayni_sayilari_kullanir(b):
+    kok, t = os.path.dirname(os.path.dirname(os.path.abspath(__file__))), b.CUZDAN_TEST
+    panel = open(os.path.join(kok, "docs/index.html"), encoding="utf-8").read()
+    assert f"CUZDAN='{b.CUZDAN_BASLANGIC}'" in panel
+    assert panel.count(f"{t['islem']} işlem, %{t['isabet']} kazandı, işlem başına −{abs(t['ort']):.2f} $".replace(".", ",")) == 2
 
 
 def test_rapor_nedenleri_ve_sayiyi_dogru_yazar(b, monkeypatch):
@@ -162,6 +165,7 @@ def test_haber_siniflari(b):
     f = lambda *l: b.haber_sinifi(list(l), "2026-12-30T15:00:00Z")[0]
     iyi, kotu = ("2026-12-30T13:00:00Z", "Acme Wins Navy Contract", 1), ("2026-12-30T13:10:00Z", "Acme Announces $5M Registered Direct Offering", 1)
     assert f(iyi) == "ozel-iyi" and f(iyi, kotu) == "ozel-kotu" and f() == "yok"
+    assert f(("2026-12-30T13:00:00Z", "Halper Sadeh LLC Investigates Acme for Potential Breaches of Fiduciary Duties", 1)) == "yok"      # avukat ilani
     assert f(("2026-12-30T13:00:00Z", "12 Stocks Moving In Wednesday's Session", 12)) == "liste"
     assert f(("2026-12-30T16:00:00Z", "Acme Wins Navy Contract", 1)) == "yok"          # sinyalden sonra cikan haber sayilmaz
 

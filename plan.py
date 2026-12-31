@@ -104,6 +104,35 @@ def mesajlar(d):
     return out
 
 
+def son_fiyatlar(semboller):
+    """Bugunun son IEX fiyatlari (gercek zamanli, ucretsiz)."""
+    n = b.et_simdi()
+    f = lambda t: t.astimezone(b.ZoneInfo("UTC")).strftime("%Y-%m-%dT%H:%M:%SZ")
+    d, hata = b.alpaca_barlar(sorted(semboller), "1Min", f(n - pd.Timedelta(minutes=120)), f(n), feed="iex")
+    if hata:
+        raise RuntimeError(hata)
+    return {s: float(x["Close"].iloc[-1]) for s, x in d.items() if len(x)}
+
+
+def kapanis_satirlari():
+    """Kapanis raporundaki uzun tutma bolumu. Kesin deger ertesi sabah yaris isinde hesaplanir."""
+    d = b.json_oku(DOSYA, {})
+    if d.get("bekleyen"):
+        return [f"Bu sabah açılışta alındı: {', '.join(d['bekleyen'])}. İlk sonuç yarınki raporda."]
+    if not d.get("acik"):
+        return [f"Hesapta {d.get('deger', y.TUTAR):.2f} $ var. Hisse yok, alım gelecek ayın ilk günlerinde."]
+    fiyat, top, satir = son_fiyatlar({p["s"] for p in d["acik"]}), d["nakit"], []
+    for p in d["acik"]:
+        oran = fiyat.get(p["s"], 0) * (1 - y.KAYMA) / (p["fiyat"] * (1 + y.KAYMA))
+        dunku = (p["net"] + p["tutar"] + y.KOMISYON) / (p["tutar"] - y.KOMISYON)
+        if not .6 < oran / dunku < 1.67:                      # fiyat yok ya da bolunme olabilir: sabahki kesin hesaba birak
+            oran = dunku
+        v = (p["tutar"] - y.KOMISYON) * oran - y.KOMISYON
+        top += v
+        satir.append(f"• {p['s']}: {v - p['tutar']:+.2f} $ ({p['gun'] + 1}. gün / {TUTMA})")
+    return [f"Hesapta {top:.2f} $ var (başlangıç {y.TUTAR:.0f} $, toplam {top - y.TUTAR:+.2f} $)."] + satir
+
+
 def elde():
     d = b.json_oku(DOSYA, {})
     return {p["s"] for p in d.get("acik", [])} | set(d.get("bekleyen", []))
