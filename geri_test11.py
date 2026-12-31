@@ -50,23 +50,17 @@ def sans(gun, ad, v, q, tuz=200):
         print(f"TUM {k} n={len(x)} net {x.net.mean():+.2f} ortanca {x.net.median():+.2f} qqq {x.qqq.mean():+.2f} fark {x.fark.mean():+.2f} "
               f"yarilar {x.fark[x.ay < orta].mean():+.2f}/{x.fark[x.ay >= orta].mean():+.2f} aylik fark {a.mean():+.2f} t={a.mean() / (a.std() / len(a) ** .5):.2f} "
               f"QQQ'yu gecen %{100 * (x.fark > 0).mean():.0f} en iyi 10 islem cikarilinca {x.net.sort_values()[:-10].mean():+.2f}")
-    y.isaretler = lambda *a: {k: m.copy() for k, m in aday.items()}
-    sonuc, grup, t0 = {}, {}, time.time()
-    for z in range(tuz):
-        y._karma = lambda g, s, z=z: hashlib.md5(f"{z}|{g}{s}".encode()).hexdigest()
-        d = y.yurut({}, gun[:bas], ad, *[m[:bas] for m in v]) if z == 0 else {"surum": y.SURUM, "baslangic": gun[bas - 1], "son_gun": gun[bas - 1],
-                                                                             "kol": {k: {"bekleyen": [], "acik": [], "kapanan": []} for k in y.GUNLUK_YENI}}
-        d = y.yurut(d, gun, ad, *v)
-        for k, kol in d["kol"].items():
-            n, qq = np.array([p["net"] for p in kol["kapanan"]]), np.array([p["qqq"] for p in kol["kapanan"]])
-            sonuc.setdefault(k, []).append((n.mean(), qq.mean()))
-            for i in range(0, len(n) - 29, 30):
-                a, c = n[i:i + 30].mean(), qq[i:i + 30].mean()
-                grup.setdefault(k, []).append(a > 0 and a > c)
-    print("SURE sans", round(time.time() - t0))
-    for k, l in sonuc.items():
-        a = np.array(l)
-        f = a[:, 0] - a[:, 1]
-        print(f"SANS {k} {tuz} secim: net ort {a[:, 0].mean():+.2f} (%5 {np.percentile(a[:, 0], 5):+.2f}, %95 {np.percentile(a[:, 0], 95):+.2f}) "
-              f"QQQ'dan fark ort {f.mean():+.2f} (%5 {np.percentile(f, 5):+.2f}, %95 {np.percentile(f, 95):+.2f}) QQQ'yu gecen secim %{100 * (f > 0).mean():.0f}; "
-              f"30 islemlik gruplarda 'basarili' cikma %{100 * np.mean(grup[k]):.0f}")
+    t0 = time.time()
+    d = y.yurut({}, gun[:bas], ad, *[m[:bas] for m in v])
+    d = y.yurut(d, gun, ad, *v)
+    print("MOTOR", round(time.time() - t0), "sn", y.ozetle(d, gun, O, C, q))
+    for k, kol in d["kol"].items():
+        kap, ay = kol["kapanan"], sorted({p["giris"][:7] for p in kol["kapanan"]})
+        gec = [0, 0]
+        for a in range(len(ay) - 11):                          # her 12 aylik pencere canli yaris olsaydi ne derdi?
+            z = [p for p in kap if ay[a] <= p["giris"][:7] <= ay[a + 11]]
+            n, t = y.fark_gucu(z)
+            o = np.mean([p["net"] for p in z])
+            gec[0] += len(z) >= y.BASARI_ISLEM and n >= y.BASARI_AY and o > 0 and t >= y.BASARI_T
+            gec[1] += 1
+        print("MOTOR pencere", k, f"{gec[0]}/{gec[1]} pencerede basarili")
