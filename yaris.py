@@ -1,13 +1,15 @@
 """YONTEM YARISI: birkac yavas yontem, gercek fiyatlarla ama sahte parayla, QQQ'ya karsi yarisir. Emir gondermez.
 
 Kurallar 31.12.2026'da sabitlendi; sonuca bakip degistirme (degisirse SURUM artar ve yaris bastan baslar).
-  - Karar gunun kapanisiyla verilir, alis ertesi acilista. Tutma 60 islem gunu, stop yok (geri_test10 ile ayni).
+  - Iki hisse yontemi: "guclu" (son 6 ayin en guclu 50 hissesi, 60 islem gunu tut) ve "guclu120" (ayni liste, 120 gun).
+    "Sakin zirve" yaris baslamadan cikarildi: 10 yillik testte (geri_test12) islem basina +0,01 $.
+  - Karar gunun kapanisiyla verilir, alis ertesi acilista. Stop yok.
   - Her islem 200 $; alis+satis 3 $ komisyon ve her yonde %0,1 fiyat farki dusulur.
   - Kurala uyan HER hisse ayri 200 $ ile olculur, sonuc "bir 200 $'lik islem basina" gosterilir. (Adaylardan birkacini
     secmek sonucu sansa birakiyordu: geri_test11'de ayni yontem 200 farkli secimin %46'sinda QQQ'yu gecti.)
-  - Basari: en az 30 kapanan islem, en az 12 farkli giris ayi, ortalama arti VE ayni gunlerde tutulan QQQ'dan fark
-    aylik ortalamalarla t >= 2 (sansla aciklanmasi zor). Yalniz "30 islem + QQQ'dan fazla" kuralini zarar eden yontem
-    bile gecmis testte dort seferden birinde geciyordu.
+  - Basari TEK KEZ, ilk 18 (60 gun) / 24 (120 gun) giris ayinin islemleri kapaninca olculur: ortalama arti, QQQ'dan fazla
+    ve farkin Newey-West t degeri >= 3. Tutma suresi aylari astigi icin aylar birbirine benzer; duz "12 ay, t >= 2"
+    kuralini ustunlugu olmayan yontem bile %16 (60 gun) / %25 (120 gun) ihtimalle geciyordu, bu kural ~%3-6'ya indirir.
 """
 import os
 import re
@@ -20,8 +22,8 @@ import nasdaq_swing_bot as b
 DOSYA = os.path.join(b.DURUM_DIR, "yaris.json")
 SURUM = 1
 TUTAR, KOMISYON, KAYMA = 200.0, 1.5, 0.001
-TUTMA, BASARI_ISLEM, BASARI_AY, BASARI_T = 60, 30, 12, 2.0
-YONTEMLER = ("zirve", "guclu")
+TUTMA = {"guclu": 60, "guclu120": 120}          # yontem -> tutulan islem gunu
+BASARI_ISLEM, BASARI_AY, BASARI_T = 30, {"guclu": 18, "guclu120": 24}, 3.0
 FON_DEGIL = re.compile(r"\b(ETF|ETN|fund|trust units|warrants?|rights?|units?|ProShares|iShares|Direxion|SPDR|2X|3X|Bull|Bear|Daily)\b", re.I)
 
 
@@ -29,33 +31,31 @@ def net(giris, cikis, tutar=TUTAR):
     return tutar * (cikis * (1 - KAYMA) / (giris * (1 + KAYMA)) - 1) - 2 * KOMISYON
 
 
-def isaretler(gun, O, H, C, D):
-    """Her gun kapanisinda bilinen aday listeleri: (zirve, guclu) boolean matrisleri."""
+def isaretler(gun, C, D):
+    """Her gun kapanisinda bilinen aday listeleri (boolean matrisler)."""
     d20 = pd.DataFrame(D).rolling(20).median().shift(1).to_numpy()
     likit = (d20 >= 2e7) & np.isfinite(C) & (C >= 5)
-    oynaklik = pd.DataFrame(C).pct_change(fill_method=None).rolling(60).std().to_numpy()
-    tepe = pd.DataFrame(H).rolling(250).max().shift(1).to_numpy()
-    zirve = likit & (oynaklik < .03) & (C > tepe) & (D >= 2 * d20)
     mom = np.full(C.shape, np.nan)
     if len(gun) > 147:
         mom[147:] = C[126:-21] / C[:-147] - 1                 # son 6 ay, en son ay haric
     sira = pd.DataFrame(np.where(likit, mom, np.nan)).rank(axis=1, ascending=False).to_numpy()
     aybasi = np.array([i > 0 and gun[i][:7] != gun[i - 1][:7] for i in range(len(gun))])[:, None]
-    return {"zirve": zirve, "guclu": (sira <= 50) & aybasi}
+    guclu = (sira <= 50) & aybasi
+    return {k: guclu.copy() for k in TUTMA}
 
 
 def yurut(durum, gun, ad, O, H, C, D):
     """durum'u son islenen gunden gun[-1]'e kadar ilerletir. Fiyatlar duzeltilmis; alis fiyati her seferinde
     alis gununun acilisindan okunur, boylece sonradan olan bolunme/temettu sonucu bozmaz."""
     if durum.get("surum") != SURUM:
-        durum = {"surum": SURUM, "baslangic": gun[-1], "son_gun": None, "kol": {k: {"bekleyen": [], "acik": [], "kapanan": []} for k in YONTEMLER}}
+        durum = {"surum": SURUM, "baslangic": gun[-1], "son_gun": None, "kol": {k: {"bekleyen": [], "acik": [], "kapanan": []} for k in TUTMA}}
         ilk = len(gun) - 1
     else:
         ilk = next((i for i, g in enumerate(gun) if g > durum["son_gun"]), len(gun))
     yer, sut = {g: i for i, g in enumerate(gun)}, {s: j for j, s in enumerate(ad)}
     son = pd.DataFrame(C).ffill().to_numpy()
     q = sut["QQQ"]
-    aday = isaretler(gun, O, H, C, D)
+    aday = isaretler(gun, C, D)
     for k in aday:
         aday[k][:, q] = False
     for i in range(ilk, len(gun)):
@@ -72,8 +72,8 @@ def yurut(durum, gun, ad, O, H, C, D):
                 p["qqq"] = round(net(O[e, q], son[i, q]), 2)
                 p["gun"] = i - e + 1
                 durdu = i - e >= 5 and not np.isfinite(C[i - 4:i + 1, j]).any()      # 5 gundur islem yok: borsadan cikmis olabilir
-                if p["gun"] >= TUTMA or durdu:
-                    kol["kapanan"].append(dict(p, cikis=gun[i], neden="işlem durdu" if durdu else "60 gün doldu"))
+                if p["gun"] >= TUTMA[k] or durdu:
+                    kol["kapanan"].append(dict(p, cikis=gun[i], neden="işlem durdu" if durdu else f"{TUTMA[k]} gün doldu"))
                 else:
                     kalan.append(p)
             kol["acik"] = kalan
@@ -99,14 +99,30 @@ def qqq_kontrollu(gun, O, C, bas):
     return round((adet * C[-1] * (1 - KAYMA) - KOMISYON if el else para) - TUTAR, 2), el, n
 
 
-def fark_gucu(kapanan):
-    """QQQ'dan farkin aylik ortalamalari: (ay sayisi, t degeri). Ayni ayin islemleri birbirine benzer, tek gozlem sayilir."""
+def fark_gucu(kapanan, tutma):
+    """QQQ'dan farkin aylik ortalamalarinin Newey-West t degeri. Ayni ayin islemleri tek gozlem sayilir, tutma suresi
+    boyunca ust uste binen aylarin benzerligi hesaba katilir."""
     if not kapanan:
-        return 0, 0.0
+        return 0.0
     x = pd.DataFrame(kapanan)
-    a = (x["net"] - x["qqq"]).groupby(x["giris"].str[:7]).mean()
-    hata = a.std() / len(a) ** .5 if len(a) > 1 else 0
-    return len(a), round(float(a.mean() / hata), 2) if hata else 0.0
+    a = (x["net"] - x["qqq"]).groupby(x["giris"].str[:7]).mean().to_numpy()
+    e, gec = a - a.mean(), tutma // 20
+    v = e @ e
+    for i in range(1, min(gec, len(a) - 1) + 1):
+        v += 2 * (1 - i / (gec + 1)) * (e[i:] @ e[:-i])
+    return round(float(a.mean() * len(a) / v ** .5), 2) if v > 1e-9 else 0.0
+
+
+def karar(kol, k):
+    """Yalniz ilk BASARI_AY giris ayina bakar: her gun yeniden bakip sansli gunu beklemek kurali gevsetirdi."""
+    aylar = sorted({p["giris"][:7] for p in kol["kapanan"] + kol["acik"]})
+    son = aylar[min(len(aylar), BASARI_AY[k]) - 1] if aylar else ""
+    z = [p for p in kol["kapanan"] if p["giris"][:7] <= son]
+    t = fark_gucu(z, TUTMA[k])
+    if len(aylar) <= BASARI_AY[k] or len(z) < BASARI_ISLEM or any(p["giris"][:7] <= son for p in kol["acik"]):
+        return len(aylar), t, "bekliyor"
+    n, q = sum(p["net"] for p in z) / len(z), sum(p["qqq"] for p in z) / len(z)
+    return len(aylar), t, "gecti" if n > 0 and n > q and t >= BASARI_T else "kaldi"
 
 
 def ozetle(durum, gun, O, C, q):
@@ -116,9 +132,7 @@ def ozetle(durum, gun, O, C, q):
         kap, acik = kol["kapanan"], kol["acik"]
         x = {"kapanan": len(kap), "acik": len(acik), "kapanan_ort": ort(kap, "net"), "kapanan_qqq": ort(kap, "qqq"),
              "acik_ort": ort(acik, "net"), "acik_qqq": ort(acik, "qqq")}
-        x["ay"], x["t"] = fark_gucu(kap)
-        x["sonuc"] = "bekliyor" if len(kap) < BASARI_ISLEM or x["ay"] < BASARI_AY else \
-            "gecti" if x["kapanan_ort"] > 0 and x["kapanan_ort"] > x["kapanan_qqq"] and x["t"] >= BASARI_T else "kaldi"
+        x["ay"], x["t"], x["sonuc"] = karar(kol, k)
         o[k] = x
     bas = durum["baslangic"]
     n, el, alis = qqq_kontrollu(gun, O[:, q], C[:, q], bas)
@@ -171,16 +185,3 @@ def mod_yaris():
     durum["ozet"] = ozetle(durum, gun, O, C, ad.index("QQQ"))
     b.json_yaz(DOSYA, durum)
     print("YARIS", durum["son_gun"], durum["ozet"], {k: len(v["bekleyen"]) for k, v in durum["kol"].items()})
-
-
-def mod_gunluk():
-    """Gunluk GitHub zamanlamasi: kripto + yaris. Biri hata verirse digeri yine calisir, sonra hata bildirilir."""
-    hatalar = []
-    for ad, f in (("kripto", lambda: __import__("kripto").mod_kripto()), ("yaris", mod_yaris)):
-        try:
-            f()
-        except Exception as e:
-            print(f"GUNLUK {ad} hatasi:", repr(e))
-            hatalar.append(f"{ad}: {e}")
-    if hatalar:
-        raise RuntimeError("; ".join(hatalar))

@@ -149,7 +149,8 @@ ZAMAN_MOD = {
     "33 16 * * 1-5": "yenile", "3 17 * * 1-5": "kirilim", "33 18 * * 1-5": "yenile",
     "27 19 * * 1-5": "kirilim", "27 20 * * 1-5": "kirilim",
     "17 15 * * 1-5": "momentum", "17 16 * * 1-5": "momentum", "47 17 * * 1-5": "momentum", "17 19 * * 1-5": "momentum",
-    "17 5 * * *": "gunluk",          # kripto + yontem yarisi (sanal): her gun 08:17 TR (gecikmesi onemsiz)
+    "17 5 * * *": "kripto",          # kripto ileriye donuk sanal test: her gun 08:17 TR (gecikmesi onemsiz)
+    "37 5 * * 2-6": "yaris",         # hisse yontem yarisi (sanal): borsa gunlerinin ertesi sabahi 08:37 TR
 }
 # -----------------------------------------
 
@@ -2803,7 +2804,6 @@ if __name__ == "__main__":
          "geri_test2": lambda: __import__("geri_test2").mod_geri_test2(),
          "geri_test5": lambda: __import__("geri_test5").mod_geri_test5(),
          "geri_test6": lambda: __import__("geri_test6").mod_geri_test6(),
-         "gunluk": lambda: __import__("yaris").mod_gunluk(),
          "yaris": lambda: __import__("yaris").mod_yaris(),
          "kripto": lambda: __import__("kripto").mod_kripto(),
          "kripto_test": lambda: __import__("kripto").mod_kripto_test()}.get(mod, mod_kirilim)()

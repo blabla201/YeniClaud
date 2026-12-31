@@ -4,7 +4,8 @@ name: Nasdaq Bot
 # saatlerce geciktirip yinelenen/eski mesajlara yol actigi icin kaldirildi.
 on:
   schedule:
-    - cron: '17 5 * * *'     # gunluk mod: kripto + yontem yarisi (GitHub gecikmesi bu mod icin sorun degil)
+    - cron: '17 5 * * *'     # yalnizca kripto modu (gunluk; GitHub gecikmesi bu mod icin sorun degil)
+    - cron: '37 5 * * 2-6'   # hisse yontem yarisi (sanal)
   workflow_dispatch:
     inputs:
       mod:
@@ -19,7 +20,7 @@ permissions:
 
 concurrency:
   # canli mod saatlerce surer, geri testler dakikalarca; sabah taramasini bekletmesinler diye ayri gruplarda
-  group: nasdaq-bot-${{ startsWith(github.event.inputs.mod, 'canli') && 'canli' || startsWith(github.event.inputs.mod, 'geri_test') && 'test' || 'diger' }}
+  group: nasdaq-bot-${{ startsWith(github.event.inputs.mod, 'canli') && 'canli' || startsWith(github.event.inputs.mod, 'geri_test') && 'test' || (github.event.schedule == '37 5 * * 2-6' || github.event.inputs.mod == 'yaris') && 'yaris' || 'diger' }}
   cancel-in-progress: false
 
 jobs:
