@@ -261,6 +261,24 @@ def eksikleri_olc(kaynak_yol, sonuc_yol, bugun):
     return sonuclar
 
 
+def kiyas_yaz(bugun):
+    """Paneldeki karsilastirma: sanal hesabin ilk gununden beri QQQ'nun acilis/kapanislari (temettu ve bolunme duzeltilmis)."""
+    gunler = sorted(b.json_oku(os.path.join(b.DURUM_DIR, "sanal_alpaca.json"), {}))
+    if not gunler or gunler[0] >= bugun:
+        return
+    bit = (pd.Timestamp.now(tz="UTC") - pd.Timedelta(minutes=20)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    d, hata = b.alpaca_barlar(["QQQ"], "1Day", gunler[0], bit, feed="sip", duzeltme="all")
+    if hata or "QQQ" not in d:
+        print("KIYAS verisi yok:", hata)                     # eski dosya kalir
+        return
+    df = d["QQQ"]
+    df.index = df.index.tz_convert(ET).strftime("%Y-%m-%d")
+    df = df[df.index < bugun]                                 # yalniz tamamlanmis gunler
+    if len(df):
+        b.json_yaz(os.path.join(b.DURUM_DIR, "kiyas.json"),
+                   {"QQQ": {g: [round(float(r["Open"]), 2), round(float(r["Close"]), 2)] for g, r in df.iterrows()}})
+
+
 def secim_yap(bildirim=True):
     """Sabah calisir: eksik gunleri degerlendirir, bugunun secimini yazar ve doner."""
     bugun = b.et_simdi().strftime("%Y-%m-%d")
@@ -284,6 +302,10 @@ def secim_yap(bildirim=True):
         for g in sorted(tara):
             for x in tara[g]:
                 turler.setdefault(x["tur"], []).append(dict(x, gun=g, rejim=tara_rejim.get(g, "bilinmiyor")))
+    try:
+        kiyas_yaz(bugun)
+    except Exception as e:                                    # panel susu: secimi asla durdurmasin
+        print("KIYAS hatasi:", repr(e))
     durum, ist_tum = {}, {}
     for tur, liste in sorted(turler.items()):
         ist = istatistik(liste)
