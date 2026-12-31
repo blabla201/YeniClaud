@@ -65,3 +65,36 @@ def test_acil_durdur_acik_pozisyon_varken_kilitlemez(b, hesap):
     b.pozlar = []
     b.mod_acil_durdur()
     assert b.istek[-1] == ("PATCH", "/v2/account/configurations", {"suspend_trade": True})
+
+
+def test_para_doluyken_ve_ayni_gun_ikinci_kez_alinmaz(b, hesap):
+    b.pozlar = [{"symbol": "ESKI"}]
+    sh = b.SanalHesap()
+    assert "ESKI" in sh.risk_kilidi() and sh.dene(SINYAL, AN.tz_localize(b.ET)) is None and not alimlar(b)
+    assert b.SANAL_ANI_MAX == b.SANAL_MAX_ISLEM == 1
+
+
+def test_kaybedilen_para_geri_gelmez(b, hesap):
+    b.json_yaz(b.DURUM_DIR + "/sanal_alpaca.json", {"2026-12-28": {"net": -50.0}})
+    b.json_yaz(b.DURUM_DIR + "/risk.json", {"baslangic": "2026-12-29"})
+    assert b.sanal_para() == (150.0, 150.0) and b.sanal_dusus() == 0
+    b.SanalHesap().dene(dict(SINYAL, tur="ani"), AN.tz_localize(b.ET))
+    assert int(alimlar(b)[0]["qty"]) * float(alimlar(b)[0]["limit_price"]) <= 150
+
+
+def test_rapor_nedenleri_ve_sayiyi_dogru_yazar(b, monkeypatch):
+    dolum = [("AAA", "buy", 40, 5.0, "1"), ("AAA", "sell", 40, 5.5, "2"), ("ESKI", "sell", 10, 9.0, "3")]
+    emir = [{"id": "1", "type": "limit", "client_order_id": "haber-AAA-1", "legs": [{"id": "2", "type": "limit"}]}, {"id": "3", "type": "market"}]
+
+    def paper(yontem, yol, **k):
+        if "activities" in yol:
+            return [{"symbol": s, "side": y, "qty": q, "price": p, "order_id": i, "transaction_time": "2026-12-30T15:00:00Z"} for s, y, q, p, i in dolum]
+        return emir if yol == "/v2/orders" else {"status": "ACTIVE", "equity": "1", "last_equity": "1"} if yol == "/v2/account" else []
+    monkeypatch.setattr(b, "alpaca_paper", paper)
+    monkeypatch.setattr(b, "et_simdi", lambda: AN.tz_localize(b.ET))
+    metin = b.SanalHesap().rapor()
+    k = b.json_oku(b.DURUM_DIR + "/sanal_alpaca.json", {})["2026-12-30"]
+    assert k["islem"] == 1 and "Bugün 1 işlem" in metin                         # eski pozisyonun satisi yeni islem sayilmaz
+    a = next(x for x in k["islemler"] if x["s"] == "AAA")
+    assert (a["tur"], a["neden"], a["net"]) == ("haber", "hedef", 16.0)          # 20 - 3 komisyon - 1 (yalniz alista kayma)
+    assert next(x for x in k["islemler"] if x["s"] == "ESKI")["neden"] == "önceki günden kaldı"
