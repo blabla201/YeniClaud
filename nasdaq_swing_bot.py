@@ -2034,8 +2034,9 @@ class CanliTakip:
 def mod_sanal_kontrol():
     """Alpaca sanal hesabini kontrol eder (islem yapmaz): hesap durumu, bugunku emirler, acik pozisyonlar."""
     h = alpaca_paper("GET", "/v2/account")
-    print("HESAP", {k: h.get(k) for k in ("status", "equity", "last_equity", "buying_power", "pattern_day_trader", "daytrade_count")})
+    print("HESAP", {k: h.get(k) for k in ("status", "equity", "last_equity", "buying_power", "trade_suspended_by_user", "trading_blocked")})
     sh = SanalHesap()
+    print("RISK KILIDI:", sh.risk_kilidi() or "yok, alim acik")
     print("BUGUNKU ALIMLAR", [(e["symbol"], e["status"]) for e in sh.bugunku_alimlar()])
     print("POZISYONLAR", [(p["symbol"], p["qty"], p["unrealized_pl"]) for p in alpaca_paper("GET", "/v2/positions")])
     alan = ("symbol", "side", "qty", "type", "order_class", "limit_price", "stop_price", "status", "filled_qty",
