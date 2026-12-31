@@ -80,6 +80,8 @@ SANAL CUZDAN (Alpaca paper hesabi, gercek para degil)
   - Aylik karar denetimi (denetim.py): her ayin ilk is gunu gecen ayin kararlarini inceler, telefona tek mesaj atar;
     ayrinti panelde, Karne sekmesinde. Hicbir ayari kendisi degistirmez.
     Hedefte komisyon sonrasi en az 5 $ kazandirmayacak islem acilmaz.
+  - Haber taramasi: canli mod acilirken onceki kapanistan beri cikan butun piyasa haberlerini okur (haberleri_tara), sonra akisi dinler.
+    Her sinyale haber sinifi yazilir (olumlu, olumsuz, sirket haberi, yalniz liste, yok); alinan hissenin haberi kapanis raporunda.
   - 5 dakikada dolmayan alim emri iptal; 15:50 ET'de tum pozisyonlar kapatilir
   - Her islem gunu kapanista (TR 00:00) telefona "SANAL CUZDAN" raporu; islem olmasa da gelir. Midas komisyonu (1,5 $ + 1,5 $)
     ve fiyat farki dusulmus net sonuc, durum/sanal_alpaca.json. Alim aninda ayrica mesaj gitmez.

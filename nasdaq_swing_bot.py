@@ -135,6 +135,11 @@ MIDAS_KOMISYON = 1.5                 # Midas: alista ve satista ayri ayri
 CANLI_BEKLEME_DK = 30                # ayni hisse icin iki bildirim arasi en az 30 dk
 ALPACA_WS_IEX = "wss://stream.data.alpaca.markets/v2/iex"
 ALPACA_WS_HABER = "wss://stream.data.alpaca.markets/v1beta1/news"
+ALPACA_HABER = "https://data.alpaca.markets/v1beta1/news"
+HABER_KOTU = re.compile(r"offering|dilut|registered direct|private placement|reverse (stock )?split|bankrupt|chapter 11|delist|investigat|fraud|lawsuit"
+                        r"|downgrad|shelf|warrant|going concern|misses|cuts (fy|guidance)", re.I)          # para kaybettiren turden haberler (hisse satisi, bolunme, dava...)
+HABER_IYI = re.compile(r"\bfda\b|approv|contract|award|agreement|partner|acqui|merger|buyout|beats|raises|record|phase|patent|order|launch|upgrad", re.I)
+HABER_AD = {"ozel-kotu": "olumsuz haber var", "ozel-iyi": "olumlu haber var", "ozel-diger": "şirket haberi var", "liste": "yalnız toplu listede adı geçti", "yok": "haber yok"}
 SIKISMA_PERSENTIL = 0.65                               # Bollinger bant genisligi son 60 gunun en dar %65'inde olmali
 MIN_TEYIT = 2                                          # 9 gercek teyitten en az 2'si
 RSI_ASIRI = 80                                         # RSI 80 ustu adaylar elenir
@@ -840,6 +845,39 @@ def net_hesap(giris, stop, hedef):
     net_risk = adet * (giris - stop) + 2 * KOMISYON
     net_odul = adet * (hedef - giris) - 2 * KOMISYON
     return adet, net_odul, net_risk
+
+
+def haber_sinifi(haberler, an=None):
+    """haberler: [(zaman, baslik, haberdeki hisse sayisi)]. Yalniz "an"dan onceki haberlere bakar. Donus: (sinif, baslik).
+    En fazla 3 hisseyi anan haber sirkete ozeldir; "bugun yukselen 12 hisse" gibi listeler sebep sayilmaz."""
+    once = [x for x in haberler if an is None or x[0] < an]
+    ozel = [x[1] for x in once if x[2] <= 3]
+    for sinif, kalip in (("ozel-kotu", HABER_KOTU), ("ozel-iyi", HABER_IYI)):
+        bulunan = [t for t in ozel if kalip.search(t)]
+        if bulunan:
+            return sinif, bulunan[-1]
+    return ("ozel-diger", ozel[-1]) if ozel else ("liste", once[-1][1]) if once else ("yok", "")
+
+
+def haberleri_tara(n=None):
+    """Onceki kapanistan bu yana cikan BUTUN piyasa haberleri (Alpaca/Benzinga): {sembol: [(zaman, baslik, hisse sayisi)]}."""
+    n = n or et_simdi()
+    gun = next((n - timedelta(days=i) for i in range(1, 8) if kapanis_dk(n - timedelta(days=i))), n - timedelta(days=1))
+    bas = gun.replace(hour=0, minute=0, second=0, microsecond=0) + timedelta(minutes=kapanis_dk(gun) or 960)
+    prm, sonuc, sayi = {"start": bas.astimezone(ZoneInfo("UTC")).strftime("%Y-%m-%dT%H:%M:%SZ"), "limit": 50, "sort": "asc"}, {}, 0
+    for _ in range(80):
+        r = requests.get(ALPACA_HABER, params=prm, headers={"APCA-API-KEY-ID": ALPACA_KEY, "APCA-API-SECRET-KEY": ALPACA_SECRET}, timeout=30)
+        r.raise_for_status()
+        j = r.json()
+        for h in j.get("news") or []:
+            sayi += 1
+            for s in h.get("symbols") or []:
+                sonuc.setdefault(s, []).append((h["created_at"], h.get("headline") or "", len(h["symbols"])))
+        if not j.get("next_page_token"):
+            break
+        prm["page_token"] = j["next_page_token"]
+    print(f"HABER TARAMASI: {bas:%d.%m %H:%M} ET'den beri {sayi} haber, {len(sonuc)} hisse")
+    return sonuc
 
 
 def haber_basligi(sembol):
@@ -1570,6 +1608,9 @@ class SanalHesap:
             "client_order_id": f"{k['tur']}-{k['sembol']}-{an.strftime('%H%M%S')}-{int(time.time()) % 100000}",
             "take_profit": {"limit_price": str(hedef)}, "stop_loss": {"stop_price": str(stop)}})
         print("SANAL ALIM", k["sembol"], adet, limit, stop, hedef, emir.get("id"))
+        yol, gun = os.path.join(DURUM_DIR, "cuzdan_haber.json"), an.strftime("%Y-%m-%d")
+        h = json_oku(yol, {})
+        json_yaz(yol, {gun: {**h.get(gun, {}), k["sembol"]: [k.get("haber_sinif") or "yok", (k.get("haber") or "")[:140]]}})   # kapanis raporu icin
         return (f"🧪 Sanal hesapta alım emri: {adet} adet, en fazla {f2(limit)} $ (≈{adet * limit:,.0f} $), "
                 f"stop {f2(stop)}, hedef {f2(hedef)} · risk ≈{adet * risk:.0f} $ · hedefte net ≈+{hedef_kar:.0f} $")
 
@@ -1759,6 +1800,10 @@ class SanalHesap:
         except Exception:
             pass
         print("SANAL ayrinti:", *satirlar, sep="\n  ")
+        haber = json_oku(os.path.join(DURUM_DIR, "cuzdan_haber.json"), {}).get(tarih, {})
+        for x in islemler:
+            if x["s"] in haber:
+                x["haber"] = haber[x["s"]]
         yol = os.path.join(DURUM_DIR, "sanal_alpaca.json")
         kayit = json_oku(yol, {})
         kayit[tarih] = {"islem": alinan, "brut": round(brut, 2), "komisyon": round(komisyon, 2), "kayma": round(kayma, 2),
@@ -1779,6 +1824,8 @@ class SanalHesap:
             for x in bugun["islemler"]:
                 yol = f"{f2(x['al'])} $ → {f2(x['sat'])} $, " if x.get("al") else ""
                 satir.append(f"• {x['s']}: {x['adet']} adet, {yol}{x['neden']}. Net {x['net']:+.2f} $")
+                if x.get("haber"):
+                    satir.append("  📰 " + (x["haber"][1] or "Alırken haber yoktu."))
         elif dusus >= SANAL_MAX_DUSUS:
             satir.append(f"Bugün işlem yok. Cüzdan %{dusus:.0f} düştüğü için alım durdu.")
         elif alpaca_paper("GET", "/v2/account").get("trade_suspended_by_user"):
@@ -1826,6 +1873,7 @@ class CanliTakip:
                 self.hod[s] = 0.0
         self.son_bildirim, self.haberler, self.bekleyen, self.sinyaller = {}, {}, [], []
         self.haber_bekleyen = {}
+        self.haber_gecmis = {}        # onceki kapanistan beri cikan haberler (haberleri_tara + canli akis)
         self.gonderilen = []          # bildirilen sinyallerin zamanlari (gunluk/saatlik sinir)
         self.sanal = None
         self.secim = None             # gece secimi: tur -> aktif / ogrenme / pasif (secim.py)
@@ -1953,6 +2001,9 @@ class CanliTakip:
         """Haberi hemen bildirmez: haberdeki kisaltma baska bir ulkenin sirketine ait olabilir (orn. Londra).
         Hisse ABD'de habere gercekten tepki verirse (hacim + fiyat) bildirir; tepkiyi haber_kontrol izler."""
         self.sayac["haber"] += 1
+        for s in m.get("symbols") or []:
+            self.haber_gecmis.setdefault(s, []).append((m.get("created_at") or pd.Timestamp.now(tz="UTC").strftime("%Y-%m-%dT%H:%M:%SZ"),
+                                                        (m.get("headline") or "").strip(), len(m["symbols"])))
         semboller = [s for s in (m.get("symbols") or []) if s in self.g]
         if not semboller:
             return
@@ -2031,9 +2082,10 @@ class CanliTakip:
         else:
             gonder = (tur == "ani" and secim == "aktif") or (len(self.gonderilen) < CANLI_MAX_BILDIRIM
                                                             and len(saatlik) < CANLI_SAATLIK_MAX)
+        haber_sinif, haber = haber_sinifi(self.haber_gecmis.get(s, []))
         k = {"sembol": s, "an": an.strftime("%H:%M"), "tur": tur, "fiyat": fiyat, "degisim": round(degisim, 1),
              "kat": round(kat, 1) if kat else None, "dolar": int(dolar) if dolar else None, "giris": giris,
-             "stop": stop, "hedef": hedef, "zirve": yuv(zirve) if zirve else None, "haber": self.haberler.get(s, ""),
+             "stop": stop, "hedef": hedef, "zirve": yuv(zirve) if zirve else None, "haber": self.haberler.get(s, "") or haber, "haber_sinif": haber_sinif,
              "borsa": self.borsalar.get(s, "?"), "bildirildi": gonder,
              "yukselis": round(yukselis, 1) if yukselis is not None else None, "secim": secim}
         if self.sanal and self.sanal.aktif and (secim == "aktif" or tur in CUZDAN_TURLERI):
@@ -2240,6 +2292,10 @@ def mod_canli(test=False):
         takip.sanal = SanalHesap()
     if test:
         takip.baslangic -= pd.Timedelta(minutes=10)   # testte 10 dk gozlem beklemesin (kat hesabi eksik veriyle)
+    try:
+        takip.haber_gecmis = haberleri_tara()
+    except Exception as e:                            # haber gelmezse bot yine calisir, akistaki haberleri duyar
+        print("haber taramasi hatasi:", repr(e))
     print(f"CANLI: {len(gunluk)} hisse izleniyor, bitis {bitis.strftime('%H:%M')} ET")
 
     async def ana():

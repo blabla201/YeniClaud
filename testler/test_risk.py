@@ -156,3 +156,39 @@ def test_rapor_nedenleri_ve_sayiyi_dogru_yazar(b, monkeypatch):
     a = next(x for x in k["islemler"] if x["s"] == "AAA")
     assert (a["tur"], a["neden"], a["net"]) == ("haber", "hedef", 16.0)          # 20 - 3 komisyon - 1 (yalniz alista kayma)
     assert next(x for x in k["islemler"] if x["s"] == "ESKI")["neden"] == "önceki günden kaldı"
+
+
+def test_haber_siniflari(b):
+    f = lambda *l: b.haber_sinifi(list(l), "2026-12-30T15:00:00Z")[0]
+    iyi, kotu = ("2026-12-30T13:00:00Z", "Acme Wins Navy Contract", 1), ("2026-12-30T13:10:00Z", "Acme Announces $5M Registered Direct Offering", 1)
+    assert f(iyi) == "ozel-iyi" and f(iyi, kotu) == "ozel-kotu" and f() == "yok"
+    assert f(("2026-12-30T13:00:00Z", "12 Stocks Moving In Wednesday's Session", 12)) == "liste"
+    assert f(("2026-12-30T16:00:00Z", "Acme Wins Navy Contract", 1)) == "yok"          # sinyalden sonra cikan haber sayilmaz
+
+
+def test_haber_taramasi_onceki_kapanistan_baslar_ve_sayfalari_gezer(b, monkeypatch):
+    istek = []
+
+    class R:
+        def __init__(self, j): self.j = j
+        def raise_for_status(self): pass
+        def json(self): return self.j
+
+    def al(url, params, **k):
+        istek.append(dict(params))
+        return R({"news": [{"created_at": "x", "headline": f"h{len(istek)}", "symbols": ["AAA", "BBB"]}], "next_page_token": "t" if len(istek) < 3 else None})
+    monkeypatch.setattr(b.requests, "get", al)
+    monkeypatch.setattr(b, "kapanis_dk", lambda g=None: {"2026-12-24": 780}.get(g.strftime("%Y-%m-%d"), 0))      # yarim gun, sonra tatil
+    h = b.haberleri_tara(pd.Timestamp("2026-12-28 08:00", tz=b.ET))
+    assert istek[0]["start"] == "2026-12-24T18:00:00Z" and [x[1] for x in h["AAA"]] == ["h1", "h2", "h3"] and h["BBB"][0][2] == 2
+
+
+def test_alinan_hissenin_haberi_raporda(b, hesap, monkeypatch):
+    t = b.CanliTakip({"AA": {"onceki": 4.6}}, {}, test=False)
+    t.sanal, t.haber_gecmis = b.SanalHesap(), {"AA": [("2026-12-30T13:00:00Z", "AA Wins Navy Contract", 1)]}
+    t.sinyal("AA", AN.tz_localize(b.ET), 5.0, 8.0, 6, 200000, "kirilim", 4.8, zirve=5.0)
+    assert t.sinyaller[0]["haber_sinif"] == "ozel-iyi"
+    asil = b.alpaca_paper
+    monkeypatch.setattr(b, "alpaca_paper", lambda y, yol, **k: [{"symbol": "AA", "side": s, "qty": 10, "price": 5, "order_id": s, "transaction_time": "2026-12-30T15:00:00Z"}
+                                                                for s in ("buy", "sell")] if "activities" in yol else asil(y, yol, **k))
+    assert "AA Wins Navy Contract" in t.sanal.rapor()
