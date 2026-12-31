@@ -167,8 +167,8 @@ function kiyasKarti(){
   const a=el('article','karne'),W=360,H=170,y=k.seri.flatMap(s=>s[1]).concat(0),lo=Math.min(...y),hi=Math.max(...y),Y=v=>H-14-(v-lo)/((hi-lo)||1)*(H-28),n=k.g.length+1;
   const N='http://www.w3.org/2000/svg',g=document.createElementNS(N,'svg');g.setAttribute('viewBox',`0 0 ${W} ${H}`);g.setAttribute('role','img');g.setAttribute('aria-label','200 $ ile kazanç: '+k.seri.map(s=>`${s[0]} ${usd(s[1].at(-1))}`).join(', '));
   const ek=(t,o,x)=>{const e=document.createElementNS(N,t);for(const i in o)e.setAttribute(i,o[i]);if(x)e.textContent=x;g.append(e)};
-  ek('line',{x1:0,x2:W-34,y1:Y(0),y2:Y(0),stroke:'#4a4d53','stroke-dasharray':'4 4'});ek('text',{x:W-30,y:Y(0)+4,fill:'#a3a9b2','font-size':12},'200 $');
-  for(const [,v,c] of k.seri)ek('polyline',{fill:'none',stroke:c,'stroke-width':2.5,'stroke-linejoin':'round',points:[0,...v].map((p,i)=>`${(i*(W-40)/(n-1)).toFixed(1)},${Y(p).toFixed(1)}`).join(' ')});
+  ek('line',{x1:0,x2:W-46,y1:Y(0),y2:Y(0),stroke:'#4a4d53','stroke-dasharray':'4 4'});ek('text',{x:W-38,y:Y(0)+4,fill:'#a3a9b2','font-size':12},'200 $');
+  for(const [,v,c] of k.seri)ek('polyline',{fill:'none',stroke:c,'stroke-width':2.5,'stroke-linejoin':'round',points:[0,...v].map((p,i)=>`${(i*(W-50)/(n-1)).toFixed(1)},${Y(p).toFixed(1)}`).join(' ')});
   const l=el('div','lejant');for(const [ad,v,c] of k.seri){const s=el('span'),i=el('i');i.style.background=c;s.append(i,ad+' ',el('b',yon(v.at(-1)),usd(v.at(-1))));l.append(s)}
   a.append(el('div','coin','200 $ ile kim önde?'),el('div','soluk',`${gunAd(k.g[0])} ile ${gunAd(k.g.at(-1))} arası, komisyon düşülmüş`),g,l,
     el('p','soluk',`Sanal hesap: ${k.bn} işlem; bazı günler aynı anda birden çok 200 $ kullandı, bu yüzden olduğundan iyi görünebilir. Radar: ${k.rn} günün uyarılarından rastgele birini almanın ortalaması. QQQ: ilk gün alıp hiç dokunmamak.`),
@@ -177,7 +177,7 @@ function kiyasKarti(){
 }
 function ortalamaKarti(){
   const e=$('bot'),h=Object.values(D.sanal),n=h.reduce((a,x)=>a+x.islem,0),t=h.reduce((a,x)=>a+x.net,0),g=el('div');
-  for(const [ad,v,c] of [['Piyasa',{yukselis:'Yükselen',dusus:'Düşen',yatay:'Yatay'}[D.secim.rejim]||'Bilinmiyor'],['Aktif tür',Object.values(D.secim.durum||{}).filter(x=>x=='aktif').length],['Sanal işlem',n],['Sanal net',usd(t),yon(t)]]){const x=el('span','',ad);x.append(el('b',c||'',v));g.append(x)}
+  for(const [ad,v,c] of [['Piyasa',{yukselis:'Yükselen',dusus:'Düşen',yatay:'Yatay'}[D.secim.rejim]||'Bilinmiyor'],['Aktif tür',Object.values(D.secim.durum||{}).filter(x=>x=='aktif').length],['Sanal işlem',n],...(kiyas()?[]:[['Sanal net',usd(t),yon(t)]])]){const x=el('span','',ad);x.append(el('b',c||'',v));g.append(x)}
   const k=kiyas(),ek=[];if(k){const s=el('div','uclu');for(const [ad,v] of k.seri){const x=el('span','',ad),o=v.at(-1);x.append(el('b',yon(o),usd(o)));s.append(x)}ek.push(el('p','kiyas',`${gunAd(k.g[0])} gününden beri 200 $ ile (${gunAd(k.g.at(-1))} kapanışı):`),s)}
   e.replaceChildren(g,...ek,el('p','',`Sanal hesap, gerçek para değil. Kâr kanıtlanan tür yoksa bot sanal işlem de açmaz.`));e.hidden=false;
 }
