@@ -2864,6 +2864,7 @@ MODLAR = {
     "erken": mod_erken, "erken_sina": mod_erken_sina,
     "canli": mod_canli, "canli_test": lambda: mod_canli(test=True),
     "sanal_kontrol": mod_sanal_kontrol,
+    "geri_test_haber": lambda: __import__("haber_dene").mod(),
     "acil_durdur": mod_acil_durdur,
     "devam": mod_devam,
     "secim": lambda: __import__("secim").mod_secim(),
