@@ -69,7 +69,9 @@ Canli mod guclu sinyallerde Alpaca sanal hesabinda otomatik alim yapar (stop ve 
   - Haber: ABD'de tepki goren haber sinyali (09:30-15:30)
   - Gunluk zarar 2 islemlik riske ulasirsa o gun yeni islem yok
   - Gercek sermayeye gore: islem basina en fazla 200 $ pozisyon, gunde 1 islem (nakit hesapta 200 $ gunde
-    bir kez kullanilabilir), stopta en fazla 25 $ (degisken: SANAL_POZISYON, SANAL_RISK).
+    bir kez kullanilabilir), stopta en fazla 10 $ (degisken: SANAL_POZISYON, SANAL_RISK).
+    Risk siniri: gunde 20 $ zarar ya da zirveden %15 dusus yeni alimi durdurur. Elle durdurmak icin
+    mod=acil_durdur, yeniden acmak icin mod=devam.
     Hedefte komisyon sonrasi en az 5 $ kazandirmayacak islem acilmaz.
   - 5 dakikada dolmayan alim emri iptal; 15:50 ET'de tum pozisyonlar kapatilir
   - Aksam "SANAL ISLEM RAPORU": Midas komisyonu (1,5 $ + 1,5 $) dusulmus net sonuc, durum/sanal_alpaca.json

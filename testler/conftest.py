@@ -16,6 +16,7 @@ def b(monkeypatch, tmp_path):
         raise AssertionError("test aga cikmaya calisti")
     monkeypatch.setattr(bot.requests, "post", ag_yok)
     monkeypatch.setattr(bot.requests, "get", ag_yok)
+    monkeypatch.setattr(bot.requests, "request", ag_yok)
     monkeypatch.setattr(bot, "DURUM_DIR", str(tmp_path))
     for ad in ("ADAY_DOSYA", "ISLEM_DOSYA", "GECMIS_DOSYA"):
         monkeypatch.setattr(bot, ad, str(tmp_path / os.path.basename(getattr(bot, ad))))

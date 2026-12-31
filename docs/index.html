@@ -63,9 +63,9 @@ details{border-top:1px solid var(--cizgi);padding:14px 0;color:var(--soluk);font
 <div id="liste"><div class="bos">Yükleniyor</div></div>
 <details><summary>Ne anlama geliyor?</summary>
 <p><b>Giriş:</b> fiyat bu seviyeyi aşarsa plan başlar. <b>Stop:</b> planın bozulduğu fiyat. <b>Hedef:</b> satış seviyesi.</p>
-<p><b>Aktif:</b> en az 15 işlem ve 5 günde kâr göstermiş tür. <b>Deneme:</b> henüz kanıtlanmadı; telefona bunlardan yalnız radar gelir. <b>Kapalı:</b> zarar ettiği için bildirim göndermiyor, yalnız ölçülüyor.</p>
+<p><b>Aktif:</b> en az 15 işlem ve 5 günde kâr göstermiş, şans olma ihtimali düşük ve geçmiş testte zarar etmemiş tür. <b>Deneme:</b> henüz kanıtlanmadı; telefona bunlardan yalnız radar gelir. <b>Kapalı:</b> zarar ettiği için bildirim göndermiyor, yalnız ölçülüyor.</p>
 <p><b>Puan</b> teknik koşulların toplamıdır, kazanma ihtimali değildir. Yalnız sabah listesinde vardır.</p>
-<p><b>Karne:</b> her uyarı 200 $ ile alınmış sayılır, 3 $ komisyon düşülür. Alış-satış farkı hesaba katılmaz, gerçek sonuç daha düşük olabilir.</p>
+<p><b>Karne:</b> her uyarı 200 $ ile alınmış sayılır, 3 $ komisyon ve alışta/satışta %0,5 fiyat farkı düşülür.</p>
 <p>Bu sayfa emir göndermez. Yatırım tavsiyesi değildir.</p></details>
 </main>
 <script>
@@ -165,7 +165,7 @@ function takvim(t){
 function karne(ara){
   const o=[],t=S.tur,k=ist(t),a=el('article','karne'),u=el('div','satir');u.append(el('span','coin',TUR[t]),el('span','etiket '+HAL[hal(t)][1],HAL[hal(t)][0]));a.append(u);
   if(k)a.append(dok('İşlem',k.islem),dok('Kârlı',`${k.karli} (%${Math.round(100*k.karli/k.islem)})`),dok('İşlem başına ortalama',usd(k.ort),yon(k.ort)),dok('Toplam',usd(k.ort*k.islem),yon(k.ort)));
-  a.append(el('p','soluk',!k?'Henüz sonuç yok.':k.islem<YETER?`${YETER} işlemden az: karar vermek için erken, şans olabilir.`:'200 $ işlem, 3 $ komisyon düşülmüş.'));o.push(a);
+  a.append(el('p','soluk',!k?'Henüz sonuç yok.':k.islem<YETER?`${YETER} işlemden az: karar vermek için erken, şans olabilir.`:'200 $ işlem, komisyon ve alış-satış farkı düşülmüş.'));o.push(a);
   if(t!='tara'&&t!='yenile')o.push(takvim(t));
   const l=el('article','karne'),s=Object.entries(D.sonuc).flatMap(([g,x])=>x.map(y=>({...y,gun:g}))).filter(x=>x.tur==t&&x.sembol.includes(ara)).sort((x,y)=>(y.gun+y.an).localeCompare(x.gun+x.an));
   l.append(el('div','coin','Son sonuçlar'));if(!s.length)l.append(el('div','bos',ara?'Bu aramayla eşleşen sonuç yok.':'Tek tek sonuç kaydı yok.'));

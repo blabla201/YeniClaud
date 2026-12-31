@@ -9,6 +9,7 @@ Fikir (Trade Ideas "Holly" gece secmesi + Bitsgap "piyasa durumuna gore bot"):
      yukseliyorsa "yukselis", altinda ve dusuyorsa "dusus", digerleri "yatay".
   4. Her tur icin son 20 islem gunu: en az SECIM_MIN_ISLEM islem, ortalama net > 0 ve iki yarisi da artida ise "aktif";
      yeterli islem yoksa "ogrenme"; aksi halde "pasif". Bugunku rejimde en az 10 islem varsa ve o rejimde zarardaysa "pasif".
+     "aktif" icin ayrica guven >= SECIM_GUVEN gerekir; gecmis testte zarar eden tur (b.GECMIS_TEST) aktif olamaz.
   aktif   -> bildirim + sanal islem
   ogrenme -> "deneme" etiketli bildirim, sanal islem yok
   pasif   -> bildirim yok (sinyal yine kaydedilir, olculmeye devam eder)
@@ -30,12 +31,19 @@ SECIM_GUN = 20
 SECIM_MIN_ISLEM = 15
 SECIM_REJIM_MIN = 10
 SECIM_MIN_GUN = 5          # "aktif" icin en az 5 farkli gun (kapatmak kolay, acmak zor)
-SONUC_SURUM = 2           # olcum kurali degisince artar; eski surumle olculen gunler yeniden hesaplanir
+SECIM_GUVEN = 0.80        # ortalamanin gercekten arti olma olasiligi (yaklasik) en az bu kadar olmali
+SONUC_SURUM = 3           # olcum kurali degisince artar; eski surumle olculen gunler yeniden hesaplanir
 BILGI_TURLERI = {"tara_g_iyi", "tara_g_zayif"}     # yalniz karsilastirma: acip kapatma karari yok
 
 
 def _dk(ts):
     return ts.hour * 60 + ts.minute
+
+
+def net_kz(adet, giris, cikis, sonuc):
+    """Komisyon + kayma dusulmus sonuc. Hedef satisi limit emirdir, kaymaz; digerleri piyasa fiyatindan kotu dolar."""
+    al, sat = giris * (1 + b.KAYMA), cikis * (1 if sonuc == "hedef" else 1 - b.KAYMA)
+    return round(adet * (sat - al) - 2 * b.KOMISYON, 2)
 
 
 def sinyal_sonucu(k, df, kapanis=950):
@@ -66,7 +74,7 @@ def sinyal_sonucu(k, df, kapanis=950):
         if r["High"] >= hedef:
             cikis, sonuc = max(float(r["Open"]), hedef), "hedef"
             break
-    return round(adet * (cikis - giris) - 2 * b.KOMISYON, 2), sonuc
+    return net_kz(adet, giris, cikis, sonuc), sonuc
 
 
 def gunu_degerlendir(gun, sinyaller):
@@ -175,7 +183,7 @@ def tara_degerlendir(bugun):
                 neden = "sure" if len(sonraki) == TARA_TUTMA_GUN else "acik"
             mesgul[a["sembol"]] = son_gun
             x = {"sembol": a["sembol"], "an": "kapanis", "tur": a.get("tur") or "tara", "sonuc": neden,
-                 "net": round(adet * (cikis - fiyat) - 2 * b.KOMISYON, 2), "bildirildi": True}
+                 "net": net_kz(adet, fiyat, cikis, neden), "bildirildi": True}
             sonuc.setdefault(g, []).append(x)
             if a.get("grafik") is not None:                   # grafik kontrolu ise yariyor mu? ayri olculur (yalniz bilgi)
                 sonuc[g].append(dict(x, tur="tara_g_iyi" if a["grafik"] >= 3 else "tara_g_zayif"))
@@ -210,10 +218,20 @@ def istatistik(kayitlar):
     yari = len(net) // 2
     return {"islem": len(net), "isabet": round(100 * sum(n > 0 for n in net) / len(net)), "ort": round(sum(net) / len(net), 2),
             "toplam": round(sum(net), 2), "ilk_yari": round(sum(net[:yari]), 2), "son_yari": round(sum(net[yari:]), 2),
-            "gun": len({x.get("gun") for x in kayitlar})}
+            "gun": len({x.get("gun") for x in kayitlar}), "guven": guven(net)}
 
 
-def karar(ist, rejim_ist):
+def guven(net):
+    """Ortalama kazancin sifirdan buyuk olma olasiligi (normal yaklasim). Az ya da oynak sonuc dusuk guven verir."""
+    n = len(net)
+    if n < 2:
+        return 0.0
+    ort = sum(net) / n
+    hata = math.sqrt(sum((x - ort) ** 2 for x in net) / (n - 1) / n)
+    return round(0.5 * (1 + math.erf(ort / hata / math.sqrt(2))), 2) if hata else float(ort > 0)
+
+
+def karar(ist, rejim_ist, tur=None):
     if ist["islem"] < SECIM_MIN_ISLEM:
         return "ogrenme"
     if not (ist["ort"] > 0 and ist["ilk_yari"] > 0 and ist["son_yari"] > 0):
@@ -222,6 +240,8 @@ def karar(ist, rejim_ist):
         return "pasif"
     if ist["gun"] < SECIM_MIN_GUN:
         return "ogrenme"                                      # karli gorunuyor ama henuz az gun: acmadan once bekle
+    if ist["guven"] < SECIM_GUVEN or b.GECMIS_TEST.get(tur, {}).get("ort", 0) < 0:
+        return "ogrenme"                                      # sans olabilir ya da gecmis testte zarar etti
     return "aktif"
 
 
@@ -269,7 +289,7 @@ def secim_yap(bildirim=True):
         ist = istatistik(liste)
         rist = istatistik([x for x in liste if x["rejim"] == bugun_rejim])
         if tur not in BILGI_TURLERI:
-            durum[tur] = karar(ist, rist)
+            durum[tur] = karar(ist, rist, tur)
         ist_tum[tur] = {"genel": ist, "rejim": rist}
     secim = {"tarih": bugun, "rejim": bugun_rejim, "gun_sayisi": len(gunler), "durum": durum, "istatistik": ist_tum}
     onceki = b.json_oku(SECIM_DOSYA, {}).get("durum", {})
@@ -295,17 +315,17 @@ REJIM_AD = {"yukselis": "yükselen 📈", "dusus": "düşen 📉", "yatay": "yat
 
 def secim_mesaji(s):
     satir = [f"🌅 Günün seçimi · {s['tarih']}", f"Piyasa (küçük hisseler, IWM): {REJIM_AD.get(s['rejim'], s['rejim'])}",
-             f"Son {s['gun_sayisi']} günün sinyalleri 200 $ ve komisyonla ölçüldü:"]
+             f"Son {s['gun_sayisi']} günün sinyalleri 200 $, komisyon ve alış-satış farkıyla ölçüldü:"]
     for tur, d in s["durum"].items():
         g = s["istatistik"][tur]["genel"]
         satir.append(f"{ISARET[d]} {ADLAR.get(tur, tur)}: {g['islem']} işlem, isabet %{g.get('isabet', 0)}, "
-                     f"ort. {g.get('ort', 0):+.2f} $ ({g.get('gun', 0)} gün)")
+                     f"ort. {g.get('ort', 0):+.2f} $ ({g.get('gun', 0)} gün, güven %{100 * g.get('guven', 0):.0f})")
     for tur in sorted(BILGI_TURLERI & set(s["istatistik"])):
         g = s["istatistik"][tur]["genel"]
         satir.append(f"ℹ️ {ADLAR[tur]}: {g['islem']} işlem, ort. {g.get('ort', 0):+.2f} $ (yalnız karşılaştırma)")
     if not s["durum"]:
         satir.append("Henüz ölçülecek sinyal yok.")
-    satir.append(f"\nAktif: bildirim + sanal işlem (en az {SECIM_MIN_ISLEM} işlem, {SECIM_MIN_GUN} gün ve iki dönemde de artı gerekir). "
+    satir.append(f"\nAktif: bildirim + sanal işlem (en az {SECIM_MIN_ISLEM} işlem, {SECIM_MIN_GUN} gün iki dönemde de artı ve %{100 * SECIM_GUVEN:.0f} güven gerekir). "
                  f"Deneme: yeterli veri birikene kadar etiketli bildirim. "
                  "Kapalı: bildirim yok, ölçülmeye devam eder.")
     return "\n".join(satir)
