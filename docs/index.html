@@ -38,7 +38,7 @@ article{border-top:1px solid var(--cizgi)}
 .sev{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;margin-top:12px;background:var(--yuzey);border-radius:12px;padding:12px}
 .sev span{display:block;font-size:13px;color:var(--soluk)}
 .sev b{font-size:18px;margin-right:6px}.sev small{font-size:14px;white-space:nowrap}
-.bot{background:var(--yuzey);border-radius:12px;padding:12px;margin-top:12px}.bot div{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:8px}.bot span{font-size:13px;color:var(--soluk)}.bot b{display:block;font-size:17px;color:#f3f5f8}.bot b.kotu{color:var(--kirmizi)}.bot b.iyi{color:var(--yesil)}.kiyas{margin:14px 0 6px;font-size:14px;color:#dfe3e8}.bot .uclu{grid-template-columns:repeat(3,auto)}.lejant{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;margin:6px 0}.lejant i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}.karne svg{width:100%;height:auto;display:block;margin-top:10px}.bot p{margin:8px 0 0;font-size:13px;color:var(--soluk)}
+.bot{background:var(--yuzey);border-radius:12px;padding:12px;margin-top:12px}.bot div{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:8px}.bot span{font-size:13px;color:var(--soluk)}.bot b{display:block;font-size:17px;color:#f3f5f8}.bot b.kotu{color:var(--kirmizi)}.bot b.iyi{color:var(--yesil)}.kiyas{margin:14px 0 6px;font-size:14px;color:#dfe3e8}.bot .uclu{grid-template-columns:repeat(3,auto)}.lejant{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;margin:6px 0}.lejant i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}.karne svg{width:100%;height:auto;display:block;margin-top:10px}.yaris{display:grid;grid-template-columns:1.5fr repeat(3,1fr);gap:0 8px;font-size:14px;margin-top:8px}.yaris>*{padding:9px 0;border-bottom:1px solid var(--cizgi)}.yaris>:not(:nth-child(4n+1)){text-align:right}.yaris small{display:block;color:var(--soluk)}.bot p{margin:8px 0 0;font-size:13px;color:var(--soluk)}
 .takvim{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:12px 0 8px;text-align:center}.takvim>div{min-height:58px;border-radius:8px;padding:5px 0;background:var(--yuzey);font-size:12px;color:var(--soluk)}.takvim>span{font-size:12px;color:var(--soluk)}.takvim b{display:block;font-size:15px;color:#dfe3e8}.takvim .g-iyi{background:#0b2210}.takvim .g-iyi b{color:#62c46d}.takvim .g-kotu{background:#2b0f0c}.takvim .g-kotu b{color:#f0705f}.takvim .bugun{outline:1px solid #dfe3e8}
 .okuma{margin:14px 0}.okuma h3{font-size:16px;margin:0 0 6px}.okuma a{color:#8ab4f8;overflow-wrap:anywhere}.okuma small{display:block}.okuma .dok span:last-child{text-align:right}.grf{margin-top:10px}.uyari.kirmizi{color:#ff7b72;font-weight:600}.karnesatir{margin-top:10px}.eylem{margin-top:12px;font-size:15px;font-weight:600}.bekle{color:#e3bd63}.oldu{color:#62c46d}.uyari{margin-top:8px;font-size:14px;color:#d9b768}
 .detay{padding:0 0 18px;font-size:15px}
@@ -171,8 +171,28 @@ function kiyasKarti(){
   for(const [,v,c] of k.seri)ek('polyline',{fill:'none',stroke:c,'stroke-width':2.5,'stroke-linejoin':'round',points:[0,...v].map((p,i)=>`${(i*(W-50)/(n-1)).toFixed(1)},${Y(p).toFixed(1)}`).join(' ')});
   const l=el('div','lejant');for(const [ad,v,c] of k.seri){const s=el('span'),i=el('i');i.style.background=c;s.append(i,ad+' ',el('b',yon(v.at(-1)),usd(v.at(-1))));l.append(s)}
   a.append(el('div','coin','200 $ ile kim önde?'),el('div','soluk',`${gunAd(k.g[0])} ile ${gunAd(k.g.at(-1))} arası, komisyon düşülmüş`),g,l,
-    el('p','soluk',`Sanal hesap: ${k.bn} işlem; bazı günler aynı anda birden çok 200 $ kullandı, bu yüzden olduğundan iyi görünebilir. Radar: ${k.rn} günün uyarılarından rastgele birini almanın ortalaması. QQQ: ilk gün alıp hiç dokunmamak.`),
+    el('p','soluk',`Sanal hesap: botun sahte parayla yaptığı ${k.bn} işlem. Radar: ${k.rn} günün uyarılarından rastgele birini almanın ortalaması. QQQ: ilk gün alıp hiç dokunmamak.`),
     el('p','soluk',k.g.length<60?'Süre çok kısa, henüz bir şey kanıtlamaz.':'Geçmiş sonuç geleceği garanti etmez.'));
+  return a;
+}
+function sanalKarti(){
+  const l=Object.entries(D.sanal).flatMap(([g,x])=>(x.islemler||[]).map(y=>({...y,gun:g}))).reverse();if(!l.length)return null;
+  const a=el('article','karne');a.append(el('div','coin','Sanal işlemler'),el('div','soluk','Aynı anda tek hisse, en fazla 200 $. Komisyon ve fiyat farkı düşülmüş.'));
+  for(const x of l.slice(0,20)){const r=el('div','satir'),v=el('div','soluk');r.style.marginTop='14px';r.append(el('b','',x.s),el('b',yon(x.net),usd(x.net)));v.textContent=`${gunAd(x.gun)}, ${x.adet} adet. Alış nedeni: ${TUR[x.tur]||'bilinmiyor'}. Satış nedeni: ${x.neden||'bilinmiyor'}.`;a.append(r,v)}
+  if(D.sanal['2026-12-18']?.not)a.append(el('p','soluk','18-21 Aralık kayıtları düzeltildi: o günlerde bot 200 $ yerine yaklaşık 2.900 $ kullanmış ve 3 hisse hata yüzünden gün sonunda satılamamıştı.'));
+  return a;
+}
+function yarisKarti(){
+  const o=D.yaris?.ozet;if(!o)return null;
+  const a=el('article','karne'),t=el('div','yaris'),h=x=>{const e=el('b',x==null?'soluk':yon(x));e.textContent=x==null?'yok':usd(x);return e},AD={zirve:['Sakin zirve','60 gün tutar'],guclu:['Güçlü hisse','60 gün tutar']};
+  a.append(el('div','coin','Yöntem yarışı'),el('div','soluk',`${gunAd(D.yaris.baslangic)} kapanışında başladı. Kurala uyan her hisse 200 $ sahte parayla ölçülür. Rakamlar işlem başına ortalamadır.`));
+  for(const x of ['Yöntem','Biten','Açık','QQQ olsa'])t.append(el('span','soluk',x));
+  for(const k in AD){const y=o[k],c=el('span','',AD[k][0]),b=h(y.kapanan_ort),q=h(y.acik_ort),bitti=y.kapanan>0;c.append(el('small','',AD[k][1]));const B=el('span'),Q=el('span');B.append(b,el('small','',`${y.kapanan} işlem`));Q.append(q,el('small','',`${y.acik} işlem`));const R=el('span');R.append(h(bitti?y.kapanan_qqq:y.acik_qqq),el('small','',bitti?'bitenlerle':'açıklarla'));t.append(c,B,Q,R)}
+  a.append(t,dok('QQQ al, dokunma',usd(o.qqq.net),yon(o.qqq.net)),dok(`QQQ yalnız yükselişte (${o.qqq_kontrollu.elde?'elde':'nakitte'})`,usd(o.qqq_kontrollu.net),yon(o.qqq_kontrollu.net)));
+  const S={gecti:'başarılı',kaldi:'başarısız'},b=Object.keys(AD).filter(k=>S[o[k].sonuc]);
+  a.append(el('p','soluk',b.length?b.map(k=>`${AD[k][0]}: ${S[o[k].sonuc]}.`).join(' '):'Karar için erken. Başarılı sayılması için en az 12 ay ve 30 biten işlem, artı sonuç ve QQQ’ya karşı şansla açıklanamayacak bir üstünlük gerekir.'));
+  const l=Object.keys(AD).flatMap(k=>D.yaris.kol[k].acik.map(x=>({...x,k})));
+  if(l.length){const z=el('details'),m=el('summary','',`Elde tutulanlar (${l.length})`);z.append(m);for(const x of l.sort((p,q)=>p.gun-q.gun).slice(0,40))z.append(dok(`${x.s}, ${AD[x.k][0]}, ${x.gun}. gün`,usd(x.net),yon(x.net)));if(l.length>40)z.append(el('p','soluk','En yeni 40 hisse gösteriliyor.'));a.append(z)}
   return a;
 }
 function ortalamaKarti(){
@@ -210,16 +230,16 @@ function ciz(){
   $('suz').hidden=!suz.length;$('suz').replaceChildren(...suz);
   $('tarih').textContent='● '+gunAd(gun);const bayat=(Date.now()-Date.parse(gun+'T12:00:00Z'))/864e5>4;$('tarih').className=bayat?'kotu':'iyi';
   $('ozet').textContent=`${A.adaylar.length} aday, ${C.length} canlı uyarı`+(bayat?'. Veri eski, bot çalışmıyor olabilir.':'');
-  if(S.sekme=='karne')return $('liste').replaceChildren(...[ara?null:kiyasKarti(),...karne(ara)].filter(Boolean));
+  if(S.sekme=='karne')return $('liste').replaceChildren(...[...(ara?[]:[kiyasKarti(),yarisKarti(),sanalKarti()]),...karne(ara)].filter(Boolean));
   l=l.filter(x=>x.sembol.includes(ara));
   $('liste').replaceChildren(...(l.length?l.map(x=>kart(x,gun)):[el('div','bos',ara?'Bu aramayla eşleşen hisse yok.':'Bu listede hisse yok. Beklemek de bir karardır.')]));
 }
 async function oku(ad,bos){const r=await fetch(`${TABAN}${ad}.json?t=${Math.floor(Date.now()/3e5)}`,{signal:AbortSignal.timeout(15000)});if(r.status==404&&bos)return bos;if(!r.ok)throw Error(ad);return r.json()}
 async function getir(){
   try{
-    const [aday,secim,canli,s1,s2,uyari,sanal,kiyas]=await Promise.all([oku('adaylar'),oku('secim'),oku('canli'),oku('sinyal_sonuc'),oku('uyari_sonuc',{}),oku('uyari_gecmis',{}),oku('sanal_alpaca',{}),oku('kiyas',{}).catch(()=>({}))]);
+    const [aday,secim,canli,s1,s2,uyari,sanal,kiyas,yaris]=await Promise.all([oku('adaylar'),oku('secim'),oku('canli'),oku('sinyal_sonuc'),oku('uyari_sonuc',{}),oku('uyari_gecmis',{}),oku('sanal_alpaca',{}),oku('kiyas',{}).catch(()=>({})),oku('yaris',{}).catch(()=>({}))]);
     const sonuc={};for(const k of [s1,s2])for(const g in k)sonuc[g]=[...(sonuc[g]||[]),...k[g]];
-    D={aday,secim,canli,sonuc,uyari,sanal,kiyas};ciz();
+    D={aday,secim,canli,sonuc,uyari,sanal,kiyas,yaris};ciz();
   }catch(e){if(!D)$('liste').replaceChildren(el('div','bos','Veri okunamadı. Birazdan yeniden denenecek.'))}
 }
 $('ara').oninput=ciz;setInterval(()=>{if(!document.hidden)getir()},3e5);
