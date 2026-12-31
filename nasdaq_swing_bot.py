@@ -2764,6 +2764,24 @@ def durumu_kaydet():
     print("UYARI: durum kaydedilemedi:", (son.stderr if son else "")[-300:])
 
 
+MODLAR = {
+    "tara": mod_tara, "kirilim": mod_kirilim, "radar": mod_radar, "yenile": mod_yenile, "momentum": mod_momentum,
+    "erken": mod_erken, "erken_sina": mod_erken_sina,
+    "canli": mod_canli, "canli_test": lambda: mod_canli(test=True),
+    "sanal_kontrol": mod_sanal_kontrol,
+    "acil_durdur": mod_acil_durdur,
+    "devam": mod_devam,
+    "secim": lambda: __import__("secim").mod_secim(),
+    "geri_test": lambda: __import__("geri_test").mod_geri_test(),
+    "geri_test2": lambda: __import__("geri_test2").mod_geri_test2(),
+    "geri_test5": lambda: __import__("geri_test5").mod_geri_test5(),
+    "geri_test6": lambda: __import__("geri_test6").mod_geri_test6(),
+    "yaris": lambda: __import__("yaris").mod_yaris(),
+    "kripto": lambda: __import__("kripto").mod_kripto(),
+    "kripto_test": lambda: __import__("kripto").mod_kripto_test(),
+}
+
+
 if __name__ == "__main__":
     if len(sys.argv) > 1:
         mod = sys.argv[1]
@@ -2788,25 +2806,15 @@ if __name__ == "__main__":
     if mod == "tara" and elle and json_oku(ADAY_DOSYA, {}).get("tarih") == simdi().strftime("%Y-%m-%d"):
         mod = "yenile"      # bugun zaten taranmis: elle calistirma = piyasayi yeniden tara, sadece yenileri goster
         print("Bugun tarama yapilmis -> yenile modu")
+    if mod not in MODLAR:       # eskiden kirilim taramasina dusup bildirim atiyordu
+        print(f"HATA: bilinmeyen mod: {mod}")
+        sys.exit(1)
     if elle:   # sadece elle calistirmada "basladi" mesaji
         if not bildir(f"Bot calisti ({mod} modu basladi). Sonuc mesaji birkac dakika icinde gelir.", "Nasdaq bot", "low", "robot"):
             print("HATA: ntfy'a mesaj gonderilemedi (konu adi veya baglanti).")
             sys.exit(1)
     try:
-        {"tara": mod_tara, "radar": mod_radar, "yenile": mod_yenile, "momentum": mod_momentum,
-         "erken": mod_erken, "erken_sina": mod_erken_sina,
-         "canli": mod_canli, "canli_test": lambda: mod_canli(test=True),
-         "sanal_kontrol": mod_sanal_kontrol,
-         "acil_durdur": mod_acil_durdur,
-         "devam": mod_devam,
-         "secim": lambda: __import__("secim").mod_secim(),
-         "geri_test": lambda: __import__("geri_test").mod_geri_test(),
-         "geri_test2": lambda: __import__("geri_test2").mod_geri_test2(),
-         "geri_test5": lambda: __import__("geri_test5").mod_geri_test5(),
-         "geri_test6": lambda: __import__("geri_test6").mod_geri_test6(),
-         "yaris": lambda: __import__("yaris").mod_yaris(),
-         "kripto": lambda: __import__("kripto").mod_kripto(),
-         "kripto_test": lambda: __import__("kripto").mod_kripto_test()}.get(mod, mod_kirilim)()
+        MODLAR[mod]()
     except Exception as e:
         bildir(f"Bot hata verdi: {e}", "Bot HATA", "urgent", "warning")
         raise
