@@ -98,6 +98,87 @@
         2.87,
         2.94
       ]
+    },
+    {
+      "sembol": "DFLI",
+      "tur": "radar",
+      "fiyat": 5.2,
+      "giris": 5.37,
+      "kirilim": 5.34,
+      "stop": 4.94,
+      "hedef": 6.23,
+      "adet": 37,
+      "gap": 30.0,
+      "pm_hacim": 5916473,
+      "pm_dolar": 30765659,
+      "xhacim": 0.2,
+      "net_odul": 28.82,
+      "net_risk": 18.91,
+      "ort_hacim": 26384720,
+      "uyari_gonderildi": false,
+      "kirilim_gonderildi": false,
+      "risk_kritik": [],
+      "risk_uyari": [
+        "çok düşük float (~1.9M adet): ani sıçrama ve işlem durdurma riski",
+        "çok küçük piyasa değeri ~8M$",
+        "80 gün önce 1:8 reverse split (Nasdaq: sonrasında tolerans yok)"
+      ],
+      "ay": -19,
+      "haber": "Dragonfly Energy Q3: Trucking Up, RV Sales Down"
+    },
+    {
+      "sembol": "TONX",
+      "tur": "radar",
+      "fiyat": 1.71,
+      "giris": 1.86,
+      "kirilim": 1.85,
+      "stop": 1.71,
+      "hedef": 2.16,
+      "adet": 107,
+      "gap": 25.8,
+      "pm_hacim": 3359970,
+      "pm_dolar": 5748908,
+      "xhacim": 2.7,
+      "net_odul": 29.1,
+      "net_risk": 19.05,
+      "ort_hacim": 1227980,
+      "uyari_gonderildi": false,
+      "kirilim_gonderildi": false,
+      "risk_kritik": [],
+      "risk_uyari": [],
+      "ay": -35,
+      "haber": "TON Strategy Co. Q3 2026 Earnings Call Summary"
+    },
+    {
+      "sembol": "VIVK",
+      "tur": "radar",
+      "fiyat": 1.0,
+      "giris": 1.11,
+      "kirilim": 1.1,
+      "stop": 1.02,
+      "hedef": 1.29,
+      "adet": 180,
+      "gap": 78.9,
+      "pm_hacim": 39025456,
+      "pm_dolar": 39025456,
+      "xhacim": 15.7,
+      "net_odul": 29.4,
+      "net_risk": 19.2,
+      "ort_hacim": 2488940,
+      "uyari_gonderildi": false,
+      "kirilim_gonderildi": false,
+      "risk_kritik": [
+        "piyasa değeri ~0.7M$ (5M$ altı: Nasdaq silme eşiği; Yahoo verisi, doğrula)"
+      ],
+      "risk_uyari": [
+        "çok düşük float (~0.7M adet): ani sıçrama ve işlem durdurma riski",
+        "282 gün önce 1:200 reverse split (Nasdaq: sonrasında tolerans yok)",
+        "167 gün önce 1:20 reverse split (Nasdaq: sonrasında tolerans yok)",
+        "87 gün önce 1:15 reverse split (Nasdaq: sonrasında tolerans yok)",
+        "29 gün önce 1:15 reverse split (Nasdaq: sonrasında tolerans yok)"
+      ],
+      "ay": -63,
+      "haber": "Vivakor Highlights Direct Midstream’s Texas Water Infrastructure Expansion Ahead of Planned Acquisition"
     }
   ]
 }

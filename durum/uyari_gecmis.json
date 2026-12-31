@@ -364,5 +364,31 @@
       "hedef": 1.94,
       "an": "09:09"
     }
+  ],
+  "2026-12-31": [
+    {
+      "sembol": "DFLI",
+      "tur": "radar",
+      "giris": 5.37,
+      "stop": 4.94,
+      "hedef": 6.23,
+      "an": "09:08"
+    },
+    {
+      "sembol": "TONX",
+      "tur": "radar",
+      "giris": 1.86,
+      "stop": 1.71,
+      "hedef": 2.16,
+      "an": "09:08"
+    },
+    {
+      "sembol": "VIVK",
+      "tur": "radar",
+      "giris": 1.11,
+      "stop": 1.02,
+      "hedef": 1.29,
+      "an": "09:08"
+    }
   ]
 }
