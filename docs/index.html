@@ -38,7 +38,7 @@ article{border-top:1px solid var(--cizgi)}
 .sev{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;margin-top:12px;background:var(--yuzey);border-radius:12px;padding:12px}
 .sev span{display:block;font-size:13px;color:var(--soluk)}
 .sev b{font-size:18px;margin-right:6px}.sev small{font-size:14px;white-space:nowrap}
-.bot{background:var(--yuzey);border-radius:12px;padding:12px;margin-top:12px}.bot div{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:8px}.bot span{font-size:13px;color:var(--soluk)}.bot b{display:block;font-size:17px;color:#f3f5f8}.bot b.kotu{color:var(--kirmizi)}.bot b.iyi{color:var(--yesil)}.kiyas{margin:14px 0 6px;font-size:14px;color:#dfe3e8}.bot .uclu{grid-template-columns:repeat(3,auto)}.lejant{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;margin:6px 0}.lejant i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}.karne svg{width:100%;height:auto;display:block;margin-top:10px}.yaris{display:grid;grid-template-columns:1.5fr repeat(3,1fr);gap:0 8px;font-size:14px;margin-top:8px}.yaris>*{padding:9px 0;border-bottom:1px solid var(--cizgi)}.yaris>:not(:nth-child(4n+1)){text-align:right}.yaris small{display:block;color:var(--soluk)}.bot p{margin:8px 0 0;font-size:13px;color:var(--soluk)}
+.bot{background:var(--yuzey);border-radius:12px;padding:12px;margin-top:12px}.bot div{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:8px}.bot span{font-size:13px;color:var(--soluk)}.bot b{display:block;font-size:17px;color:#f3f5f8}.bot b.kotu{color:var(--kirmizi)}.bot b.iyi{color:var(--yesil)}.kiyas{margin:14px 0 6px;font-size:14px;color:#dfe3e8}.bot .uclu{grid-template-columns:repeat(3,auto)}.lejant{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;margin:6px 0}.lejant i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}.karne svg{width:100%;height:auto;display:block;margin-top:10px}.yaris{display:grid;grid-template-columns:1.5fr repeat(3,1fr);gap:0 8px;font-size:14px;margin-top:8px}.yaris>*{padding:9px 0;border-bottom:1px solid var(--cizgi)}.yaris>:not(:nth-child(4n+1)){text-align:right}.yaris small{display:block;color:var(--soluk)}.bulgu{margin:12px 0;padding-left:20px;line-height:1.5}.bulgu li{margin:4px 0}.bot p{margin:8px 0 0;font-size:13px;color:var(--soluk)}
 .takvim{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:12px 0 8px;text-align:center}.takvim>div{min-height:58px;border-radius:8px;padding:5px 0;background:var(--yuzey);font-size:12px;color:var(--soluk)}.takvim>span{font-size:12px;color:var(--soluk)}.takvim b{display:block;font-size:15px;color:#dfe3e8}.takvim .g-iyi{background:#0b2210}.takvim .g-iyi b{color:#62c46d}.takvim .g-kotu{background:#2b0f0c}.takvim .g-kotu b{color:#f0705f}.takvim .bugun{outline:1px solid #dfe3e8}
 .okuma{margin:14px 0}.okuma h3{font-size:16px;margin:0 0 6px}.okuma a{color:#8ab4f8;overflow-wrap:anywhere}.okuma small{display:block}.okuma .dok span:last-child{text-align:right}.grf{margin-top:10px}.uyari.kirmizi{color:#ff7b72;font-weight:600}.karnesatir{margin-top:10px}.eylem{margin-top:12px;font-size:15px;font-weight:600}.bekle{color:#e3bd63}.oldu{color:#62c46d}.uyari{margin-top:8px;font-size:14px;color:#d9b768}
 .detay{padding:0 0 18px;font-size:15px}
@@ -195,6 +195,15 @@ function yarisKarti(){
   if(l.length){const z=el('details'),m=el('summary','',`Elde tutulanlar (${l.length})`);z.append(m);for(const x of l.sort((p,q)=>p.gun-q.gun).slice(0,40))z.append(dok(`${x.s}, ${x.gun}. gün (${AD[x.k][1]})`,usd(x.net),yon(x.net)));if(l.length>40)z.append(el('p','soluk','En yeni 40 hisse gösteriliyor.'));a.append(z)}
   return a;
 }
+function denetimKarti(){
+  const ay=Object.keys(D.denetim||{}).sort().at(-1);if(!ay)return null;
+  const r=D.denetim[ay],g=r.genel,a=el('article','karne'),ad=new Date(ay+'-15T00:00:00Z').toLocaleDateString('tr-TR',{month:'long',year:'numeric',timeZone:'UTC'});
+  const grup=(o)=>`${o.islem} karar, %${o.kazanan} kazandı, ${usd(o.ort)}`,liste=(b,x)=>{const z=el('details');z.append(el('summary','',b));for(const [k,o] of x)if(o.islem)z.append(dok(k,grup(o),yon(o.ort)));return z};
+  a.append(el('div','coin','Aylık karar denetimi'),el('div','soluk',`${ad}. 200 $ sahte para, masraf düşülmüş.`));
+  if(g.islem)a.append(dok('Gün içi kararlar',`${g.islem} karar, ${g.gun} gün`),dok('Kazanan',`%${g.kazanan}`+(r.basabas==null?'':` (başa baş %${r.basabas})`)),dok('Karar başına',usd(g.ort),yon(g.ort)));
+  const u=el('ul','bulgu');for(const x of r.bulgu)u.append(el('li','',x));a.append(u,liste('Türlere göre',Object.entries(r.tur).map(([k,o])=>[TUR[k]||k,o])),liste('Saate göre (ABD saati)',Object.entries(r.saat)));
+  return a;
+}
 function ortalamaKarti(){
   const e=$('bot'),h=Object.values(D.sanal),n=h.reduce((a,x)=>a+x.islem,0),t=h.reduce((a,x)=>a+x.net,0),g=el('div');
   for(const [ad,v,c] of [['Piyasa',{yukselis:'Yükselen',dusus:'Düşen',yatay:'Yatay'}[D.secim.rejim]||'Bilinmiyor'],['Aktif tür',Object.values(D.secim.durum||{}).filter(x=>x=='aktif').length],['Sanal işlem',n],...(kiyas()?[]:[['Sanal net',usd(t),yon(t)]])]){const x=el('span','',ad);x.append(el('b',c||'',v));g.append(x)}
@@ -230,16 +239,16 @@ function ciz(){
   $('suz').hidden=!suz.length;$('suz').replaceChildren(...suz);
   $('tarih').textContent='● '+gunAd(gun);const bayat=(Date.now()-Date.parse(gun+'T12:00:00Z'))/864e5>4;$('tarih').className=bayat?'kotu':'iyi';
   $('ozet').textContent=`${A.adaylar.length} aday, ${C.length} canlı uyarı`+(bayat?'. Veri eski, bot çalışmıyor olabilir.':'');
-  if(S.sekme=='karne')return $('liste').replaceChildren(...[...(ara?[]:[kiyasKarti(),yarisKarti(),sanalKarti()]),...karne(ara)].filter(Boolean));
+  if(S.sekme=='karne')return $('liste').replaceChildren(...[...(ara?[]:[kiyasKarti(),yarisKarti(),sanalKarti(),denetimKarti()]),...karne(ara)].filter(Boolean));
   l=l.filter(x=>x.sembol.includes(ara));
   $('liste').replaceChildren(...(l.length?l.map(x=>kart(x,gun)):[el('div','bos',ara?'Bu aramayla eşleşen hisse yok.':'Bu listede hisse yok. Beklemek de bir karardır.')]));
 }
 async function oku(ad,bos){const r=await fetch(`${TABAN}${ad}.json?t=${Math.floor(Date.now()/3e5)}`,{signal:AbortSignal.timeout(15000)});if(r.status==404&&bos)return bos;if(!r.ok)throw Error(ad);return r.json()}
 async function getir(){
   try{
-    const [aday,secim,canli,s1,s2,uyari,sanal,kiyas,yaris]=await Promise.all([oku('adaylar'),oku('secim'),oku('canli'),oku('sinyal_sonuc'),oku('uyari_sonuc',{}),oku('uyari_gecmis',{}),oku('sanal_alpaca',{}),oku('kiyas',{}).catch(()=>({})),oku('yaris',{}).catch(()=>({}))]);
+    const [aday,secim,canli,s1,s2,uyari,sanal,kiyas,yaris,denetim]=await Promise.all([oku('adaylar'),oku('secim'),oku('canli'),oku('sinyal_sonuc'),oku('uyari_sonuc',{}),oku('uyari_gecmis',{}),oku('sanal_alpaca',{}),oku('kiyas',{}).catch(()=>({})),oku('yaris',{}).catch(()=>({})),oku('denetim',{}).catch(()=>({}))]);
     const sonuc={};for(const k of [s1,s2])for(const g in k)sonuc[g]=[...(sonuc[g]||[]),...k[g]];
-    D={aday,secim,canli,sonuc,uyari,sanal,kiyas,yaris};ciz();
+    D={aday,secim,canli,sonuc,uyari,sanal,kiyas,yaris,denetim};ciz();
   }catch(e){if(!D)$('liste').replaceChildren(el('div','bos','Veri okunamadı. Birazdan yeniden denenecek.'))}
 }
 $('ara').oninput=ciz;setInterval(()=>{if(!document.hidden)getir()},3e5);

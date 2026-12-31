@@ -306,6 +306,11 @@ def secim_yap(bildirim=True):
         kiyas_yaz(bugun)
     except Exception as e:                                    # panel susu: secimi asla durdurmasin
         print("KIYAS hatasi:", repr(e))
+    if bildirim:
+        try:
+            __import__("denetim").aylik(bugun, canli_sonuc, uyari_sonuc)
+        except Exception as e:
+            print("DENETIM hatasi:", repr(e))
     durum, ist_tum = {}, {}
     for tur, liste in sorted(turler.items()):
         ist = istatistik(liste)
