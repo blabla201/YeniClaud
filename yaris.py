@@ -167,21 +167,31 @@ def _cek(semboller, gun_once, bugun, n):
 
 
 def mod_yaris():
+    """Her islem gununun ertesi sabahi: once uzun tutma plani (plan.py), sonra yaris. Ikisi ayni fiyat verisini kullanir."""
+    import plan
     bugun = b.et_simdi().strftime("%Y-%m-%d")
     durum = b.json_oku(DOSYA, {})
     evren = sorted(a["symbol"] for a in b.alpaca_paper("GET", "/v2/assets", params={"status": "active", "asset_class": "us_equity"})
                    if a.get("exchange") in ("NASDAQ", "NYSE", "AMEX") and re.fullmatch(r"[A-Z]{1,5}", a["symbol"])
                    and not re.fullmatch(r"[A-Z]{4}[WRUF]", a["symbol"]) and not FON_DEGIL.search(a.get("name") or ""))
     elde = {p["s"] for kol in durum.get("kol", {}).values() for p in kol["acik"]} | \
-           {s for kol in durum.get("kol", {}).values() for s in kol["bekleyen"]}
+           {s for kol in durum.get("kol", {}).values() for s in kol["bekleyen"]} | plan.elde()
     kisa = _cek(evren, 45, bugun, 300)                             # on eleme: yalniz likit hisselerin uzun gecmisi indirilir
     likit = {s for s, d in kisa.items() if (d["Close"] * d["Volume"]).median() >= 1e7 and d["Close"].iloc[-1] >= 4}
     gun, ad, O, H, C, D = matris(_cek(sorted(likit | elde | {"QQQ"}), 440, bugun, 100))
     print(f"YARIS evren {len(evren)}, likit {len(ad)}, {len(gun)} gun, son {gun[-1]}")
+    hata = None
+    try:
+        plan.isle(gun, ad, O, C, D)
+    except Exception as e:                                         # biri bozulursa digeri yine kaydedilsin, sonra hata bildirilsin
+        print("PLAN hatasi:", repr(e))
+        hata = e
     if durum.get("surum") == SURUM and durum["son_gun"] >= gun[-1] and durum.get("ozet"):
         print("YARIS: yeni gun yok")
-        return
-    durum = yurut(durum, gun, ad, O, H, C, D)
-    durum["ozet"] = ozetle(durum, gun, O, C, ad.index("QQQ"))
-    b.json_yaz(DOSYA, durum)
-    print("YARIS", durum["son_gun"], durum["ozet"], {k: len(v["bekleyen"]) for k, v in durum["kol"].items()})
+    else:
+        durum = yurut(durum, gun, ad, O, H, C, D)
+        durum["ozet"] = ozetle(durum, gun, O, C, ad.index("QQQ"))
+        b.json_yaz(DOSYA, durum)
+        print("YARIS", durum["son_gun"], durum["ozet"], {k: len(v["bekleyen"]) for k, v in durum["kol"].items()})
+    if hata:
+        raise RuntimeError(f"plan: {hata}")
