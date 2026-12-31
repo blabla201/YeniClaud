@@ -4,7 +4,7 @@ name: Nasdaq Bot
 # saatlerce geciktirip yinelenen/eski mesajlara yol actigi icin kaldirildi.
 on:
   schedule:
-    - cron: '17 5 * * *'     # yalnizca kripto modu (gunluk; GitHub gecikmesi bu mod icin sorun degil)
+    - cron: '17 5 * * *'     # gunluk mod: kripto + yontem yarisi (GitHub gecikmesi bu mod icin sorun degil)
   workflow_dispatch:
     inputs:
       mod:

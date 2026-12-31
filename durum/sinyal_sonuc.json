@@ -4,1126 +4,1126 @@
       "sembol": "MARA",
       "an": "09:18",
       "tur": "kirilim",
-      "net": 9.04,
+      "net": 8.05,
       "sonuc": "hedef",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "SMR",
       "an": "09:30",
       "tur": "kirilim",
-      "net": -8.68,
+      "net": -10.63,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "RXRX",
       "an": "09:30",
       "tur": "kirilim",
-      "net": 5.84,
+      "net": 3.82,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "ACHR",
       "an": "09:30",
       "tur": "kirilim",
-      "net": -8.76,
+      "net": -10.7,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "CIFR",
       "an": "09:31",
       "tur": "kirilim",
-      "net": 18.06,
+      "net": 17.08,
       "sonuc": "hedef",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "CLSK",
       "an": "09:31",
       "tur": "kirilim",
-      "net": -5.73,
+      "net": -7.7,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "SNAP",
       "an": "09:32",
       "tur": "kirilim",
-      "net": -0.12,
+      "net": -2.11,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "IOVA",
       "an": "09:32",
       "tur": "kirilim",
-      "net": -4.86,
+      "net": -6.83,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "USAR",
       "an": "09:32",
       "tur": "kirilim",
-      "net": -9.44,
+      "net": -11.39,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "BBAI",
       "an": "09:32",
       "tur": "kirilim",
-      "net": -9.2,
+      "net": -11.17,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "EOSE",
       "an": "09:33",
       "tur": "kirilim",
-      "net": -11.82,
+      "net": -13.78,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "SHLS",
       "an": "09:34",
       "tur": "kirilim",
-      "net": -3.84,
+      "net": -5.8,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "ALM",
       "an": "09:35",
       "tur": "kirilim",
-      "net": -3.5,
+      "net": -5.48,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "XE",
       "an": "09:36",
       "tur": "kirilim",
-      "net": -10.48,
+      "net": -12.37,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "BRUN",
       "an": "09:36",
       "tur": "kirilim",
-      "net": -13.8,
+      "net": -15.74,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "JOBY",
       "an": "09:37",
       "tur": "kirilim",
-      "net": -9.16,
+      "net": -11.1,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "NVAX",
       "an": "09:37",
       "tur": "kirilim",
-      "net": 0.92,
+      "net": -1.1,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "GLXY",
       "an": "09:37",
       "tur": "kirilim",
-      "net": 5.1,
+      "net": 3.07,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "OABI",
       "an": "09:38",
       "tur": "kirilim",
-      "net": -1.25,
+      "net": -3.22,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "DUOT",
       "an": "09:41",
       "tur": "kirilim",
-      "net": 8.17,
+      "net": 7.18,
       "sonuc": "hedef",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "ONDS",
       "an": "09:43",
       "tur": "haber",
-      "net": -8.88,
+      "net": -10.85,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "NTLA",
       "an": "09:44",
       "tur": "kirilim",
-      "net": 3.4,
+      "net": 1.43,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "PLAY",
       "an": "09:45",
       "tur": "kirilim",
-      "net": -3.43,
+      "net": -5.39,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "KODK",
       "an": "09:47",
       "tur": "kirilim",
-      "net": 4.14,
+      "net": 2.12,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "PSQL",
       "an": "09:47",
       "tur": "kirilim",
-      "net": -7.76,
+      "net": -9.7,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "XNDU",
       "an": "09:49",
       "tur": "kirilim",
-      "net": -9.0,
+      "net": -10.94,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "RIG",
       "an": "09:49",
       "tur": "kirilim",
-      "net": -3.0,
+      "net": -4.97,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "FRMI",
       "an": "09:49",
       "tur": "kirilim",
-      "net": -10.56,
+      "net": -12.5,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "BULL",
       "an": "09:49",
       "tur": "kirilim",
-      "net": 0.0,
+      "net": -2.0,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "PUMP",
       "an": "09:50",
       "tur": "kirilim",
-      "net": -5.7,
+      "net": -7.64,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "NRGV",
       "an": "09:51",
       "tur": "kirilim",
-      "net": -8.04,
+      "net": -9.99,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "SBET",
       "an": "09:53",
       "tur": "kirilim",
-      "net": 1.8,
+      "net": -0.21,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "KOPN",
       "an": "09:58",
       "tur": "kirilim",
-      "net": -8.6,
+      "net": -10.56,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "EXK",
       "an": "10:02",
       "tur": "kirilim",
-      "net": -3.96,
+      "net": -5.94,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "NAT",
       "an": "10:04",
       "tur": "kirilim",
-      "net": -5.25,
+      "net": -7.19,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "SNDX",
       "an": "10:05",
       "tur": "kirilim",
-      "net": -3.12,
+      "net": -5.05,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "UWMC",
       "an": "10:05",
       "tur": "kirilim",
-      "net": -8.7,
+      "net": -10.67,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "PRQR",
       "an": "10:08",
       "tur": "kirilim",
-      "net": -10.61,
+      "net": -12.56,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "INDI",
       "an": "10:08",
       "tur": "kirilim",
-      "net": 0.9,
+      "net": -1.11,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "FLNC",
       "an": "10:08",
       "tur": "kirilim",
-      "net": -9.0,
+      "net": -10.96,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "TTI",
       "an": "10:11",
       "tur": "kirilim",
-      "net": 8.52,
+      "net": 7.54,
       "sonuc": "hedef",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "TGB",
       "an": "10:11",
       "tur": "kirilim",
-      "net": -0.69,
+      "net": -2.69,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "BW",
       "an": "10:12",
       "tur": "kirilim",
-      "net": -8.98,
+      "net": -10.95,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "PHAT",
       "an": "10:13",
       "tur": "kirilim",
-      "net": -4.82,
+      "net": -6.78,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "EROC",
       "an": "10:15",
       "tur": "kirilim",
-      "net": -2.28,
+      "net": -4.24,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "PRME",
       "an": "10:17",
       "tur": "kirilim",
-      "net": -0.93,
+      "net": -2.91,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "RLMD",
       "an": "10:19",
       "tur": "kirilim",
-      "net": 3.19,
+      "net": 1.17,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "NN",
       "an": "10:21",
       "tur": "kirilim",
-      "net": 8.76,
+      "net": 7.79,
       "sonuc": "hedef",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "EIKN",
       "an": "10:21",
       "tur": "kirilim",
-      "net": 12.99,
+      "net": 10.95,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "ALMS",
       "an": "10:22",
       "tur": "kirilim",
-      "net": -8.88,
+      "net": -10.82,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "NNBR",
       "an": "10:23",
       "tur": "kirilim",
-      "net": -9.12,
+      "net": -11.08,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "IPSC",
       "an": "10:23",
       "tur": "kirilim",
-      "net": -10.28,
+      "net": -12.24,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "OCUL",
       "an": "10:28",
       "tur": "kirilim",
-      "net": -6.5,
+      "net": -8.47,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "VSTM",
       "an": "10:31",
       "tur": "kirilim",
-      "net": -0.35,
+      "net": -2.29,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "CAL",
       "an": "10:32",
       "tur": "kirilim",
-      "net": -4.89,
+      "net": -6.87,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "IMMR",
       "an": "10:35",
       "tur": "kirilim",
-      "net": -8.72,
+      "net": -10.63,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "PSEC",
       "an": "10:38",
       "tur": "kirilim",
-      "net": 7.68,
+      "net": 6.68,
       "sonuc": "hedef",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "ATEC",
       "an": "10:41",
       "tur": "kirilim",
-      "net": -3.25,
+      "net": -5.2,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "EDIT",
       "an": "10:46",
       "tur": "kirilim",
-      "net": 1.36,
+      "net": -0.66,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "UROY",
       "an": "10:47",
       "tur": "kirilim",
-      "net": -0.45,
+      "net": -2.46,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "AMC",
       "an": "10:51",
       "tur": "kirilim",
-      "net": -4.62,
+      "net": -6.58,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "SGML",
       "an": "10:52",
       "tur": "kirilim",
-      "net": -8.88,
+      "net": -10.83,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "ARVN",
       "an": "10:52",
       "tur": "kirilim",
-      "net": -8.88,
+      "net": -10.8,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "BFLY",
       "an": "10:53",
       "tur": "kirilim",
-      "net": -0.6,
+      "net": -2.59,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "APPS",
       "an": "10:55",
       "tur": "kirilim",
-      "net": -0.12,
+      "net": -2.06,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "PUSA",
       "an": "11:04",
       "tur": "kirilim",
-      "net": -14.62,
+      "net": -16.55,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "WU",
       "an": "11:05",
       "tur": "kirilim",
-      "net": -3.51,
+      "net": -5.51,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "DNUT",
       "an": "11:06",
       "tur": "kirilim",
-      "net": 4.77,
+      "net": 2.73,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "POWW",
       "an": "11:08",
       "tur": "kirilim",
-      "net": -9.03,
+      "net": -10.98,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "MFG",
       "an": "11:09",
       "tur": "kirilim",
-      "net": -2.67,
+      "net": -4.66,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "ECVT",
       "an": "11:09",
       "tur": "kirilim",
-      "net": -3.7,
+      "net": -5.62,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "WEN",
       "an": "11:10",
       "tur": "kirilim",
-      "net": -3.1,
+      "net": -5.03,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "STLA",
       "an": "11:11",
       "tur": "kirilim",
-      "net": -6.1,
+      "net": -8.06,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "FMC",
       "an": "11:13",
       "tur": "kirilim",
-      "net": 7.14,
+      "net": 5.12,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "CADL",
       "an": "11:14",
       "tur": "kirilim",
-      "net": -9.08,
+      "net": -11.03,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "ARDX",
       "an": "11:18",
       "tur": "kirilim",
-      "net": -9.1,
+      "net": -11.06,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "VITL",
       "an": "11:20",
       "tur": "kirilim",
-      "net": -8.88,
+      "net": -10.84,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "ALEC",
       "an": "11:22",
       "tur": "kirilim",
-      "net": -3.28,
+      "net": -5.26,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "GSM",
       "an": "11:23",
       "tur": "kirilim",
-      "net": -3.43,
+      "net": -5.42,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "FLG",
       "an": "11:23",
       "tur": "kirilim",
-      "net": -2.06,
+      "net": -4.04,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "ALHC",
       "an": "11:24",
       "tur": "kirilim",
-      "net": -0.48,
+      "net": -2.44,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "NUAI",
       "an": "11:33",
       "tur": "kirilim",
-      "net": -9.0,
+      "net": -10.93,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "ACB",
       "an": "11:34",
       "tur": "kirilim",
-      "net": 2.37,
+      "net": 0.35,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "SKYD",
       "an": "11:44",
       "tur": "kirilim",
-      "net": 0.6,
+      "net": -1.41,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "WLTH",
       "an": "11:57",
       "tur": "kirilim",
-      "net": -4.5,
+      "net": -6.47,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "BKD",
       "an": "11:59",
       "tur": "kirilim",
-      "net": -3.4,
+      "net": -5.36,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "IMTX",
       "an": "12:00",
       "tur": "kirilim",
-      "net": -6.19,
+      "net": -8.12,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "VRRM",
       "an": "12:06",
       "tur": "kirilim",
-      "net": -3.69,
+      "net": -5.67,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "HAFN",
       "an": "12:07",
       "tur": "kirilim",
-      "net": -4.7,
+      "net": -6.61,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "AVTX",
       "an": "12:09",
       "tur": "kirilim",
-      "net": -5.04,
+      "net": -7.02,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "TDOC",
       "an": "12:19",
       "tur": "kirilim",
-      "net": -1.74,
+      "net": -3.69,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "EBS",
       "an": "12:19",
       "tur": "kirilim",
-      "net": -6.4,
+      "net": -8.38,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "SABS",
       "an": "12:24",
       "tur": "kirilim",
-      "net": -11.4,
+      "net": -13.36,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "QUBT",
       "an": "12:36",
       "tur": "kirilim",
-      "net": 2.58,
+      "net": 0.58,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "GENI",
       "an": "12:37",
       "tur": "kirilim",
-      "net": -0.85,
+      "net": -2.87,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "CTVA",
       "an": "12:37",
       "tur": "kirilim",
-      "net": -1.5,
+      "net": -3.47,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "USAS",
       "an": "12:37",
       "tur": "kirilim",
-      "net": -5.42,
+      "net": -7.4,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "LPTH",
       "an": "12:38",
       "tur": "kirilim",
-      "net": -0.54,
+      "net": -2.53,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "PMT",
       "an": "12:41",
       "tur": "kirilim",
-      "net": -1.83,
+      "net": -3.8,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "RITM",
       "an": "12:42",
       "tur": "kirilim",
-      "net": -3.72,
+      "net": -5.65,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "ANNX",
       "an": "12:45",
       "tur": "kirilim",
-      "net": -8.9,
+      "net": -10.86,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "CLB",
       "an": "12:51",
       "tur": "kirilim",
-      "net": 8.5,
+      "net": 7.53,
       "sonuc": "hedef",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "SBSW",
       "an": "12:53",
       "tur": "kirilim",
-      "net": -4.0,
+      "net": -5.96,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "INTR",
       "an": "12:55",
       "tur": "kirilim",
-      "net": -6.6,
+      "net": -8.55,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "RES",
       "an": "13:05",
       "tur": "kirilim",
-      "net": -3.19,
+      "net": -5.17,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "TSHA",
       "an": "13:05",
       "tur": "kirilim",
-      "net": -1.32,
+      "net": -3.29,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "HUN",
       "an": "13:08",
       "tur": "kirilim",
-      "net": -3.65,
+      "net": -5.64,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "HE",
       "an": "13:09",
       "tur": "kirilim",
-      "net": -0.88,
+      "net": -2.82,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "ZIP",
       "an": "13:13",
       "tur": "kirilim",
-      "net": -8.54,
+      "net": -10.45,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "NAUT",
       "an": "13:19",
       "tur": "kirilim",
-      "net": -8.92,
+      "net": -10.87,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "RUN",
       "an": "13:19",
       "tur": "kirilim",
-      "net": 1.55,
+      "net": -0.41,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "NAVI",
       "an": "13:24",
       "tur": "kirilim",
-      "net": -5.34,
+      "net": -7.29,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "SPT",
       "an": "13:25",
       "tur": "kirilim",
-      "net": 0.15,
+      "net": -1.82,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "MUX",
       "an": "13:25",
       "tur": "kirilim",
-      "net": -1.7,
+      "net": -3.67,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "FSM",
       "an": "13:27",
       "tur": "kirilim",
-      "net": -6.22,
+      "net": -8.13,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "CLOV",
       "an": "13:30",
       "tur": "kirilim",
-      "net": 0.6,
+      "net": -1.39,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "FUN",
       "an": "13:31",
       "tur": "kirilim",
-      "net": -1.53,
+      "net": -3.47,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "PACK",
       "an": "13:33",
       "tur": "kirilim",
-      "net": -11.04,
+      "net": -13.0,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "SVC",
       "an": "13:33",
       "tur": "kirilim",
-      "net": -5.96,
+      "net": -7.9,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "LADR",
       "an": "13:34",
       "tur": "kirilim",
-      "net": -3.99,
+      "net": -5.97,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "NXE",
       "an": "13:35",
       "tur": "kirilim",
-      "net": -2.87,
+      "net": -4.86,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "ALIT",
       "an": "13:37",
       "tur": "kirilim",
-      "net": -6.0,
+      "net": -7.95,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "YSS",
       "an": "13:38",
       "tur": "kirilim",
-      "net": -10.04,
+      "net": -11.98,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "METC",
       "an": "13:39",
       "tur": "kirilim",
-      "net": -7.75,
+      "net": -9.69,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "DCH",
       "an": "13:43",
       "tur": "kirilim",
-      "net": -8.72,
+      "net": -10.68,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     }
   ],
   "2026-12-18": [
@@ -1131,685 +1131,685 @@
       "sembol": "CRGY",
       "an": "09:34",
       "tur": "kirilim",
-      "net": 0.5,
+      "net": -1.44,
       "sonuc": "kapanis",
       "bildirildi": true,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "QBTS",
       "an": "09:36",
       "tur": "kirilim",
-      "net": 3.7,
+      "net": 1.67,
       "sonuc": "kapanis",
       "bildirildi": true,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "BULL",
       "an": "09:47",
       "tur": "kirilim",
-      "net": -9.11,
+      "net": -11.06,
       "sonuc": "stop",
       "bildirildi": true,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "NUAI",
       "an": "09:47",
       "tur": "hazir",
-      "net": 0.33,
+      "net": -1.67,
       "sonuc": "kapanis",
       "bildirildi": true,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "ADTN",
       "an": "09:47",
       "tur": "kirilim",
-      "net": -8.67,
+      "net": -10.57,
       "sonuc": "stop",
       "bildirildi": true,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "AMPX",
       "an": "09:49",
       "tur": "kirilim",
-      "net": 7.32,
+      "net": 5.29,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "AMPX",
       "an": "09:51",
       "tur": "hazir",
-      "net": 4.92,
+      "net": 2.88,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "MPT",
       "an": "09:53",
       "tur": "hazir",
-      "net": 2.23,
+      "net": 0.21,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "CRGY",
       "an": "10:10",
       "tur": "hazir",
-      "net": -0.3,
+      "net": -2.24,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "QUBT",
       "an": "10:13",
       "tur": "kirilim",
-      "net": -9.08,
+      "net": -11.0,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "ONDS",
       "an": "10:24",
       "tur": "hazir",
-      "net": 5.8,
+      "net": 3.79,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "RUN",
       "an": "10:26",
       "tur": "kirilim",
-      "net": -0.36,
+      "net": -2.3,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "LUMN",
       "an": "10:27",
       "tur": "kirilim",
-      "net": 5.19,
+      "net": 3.19,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "GENI",
       "an": "10:31",
       "tur": "kirilim",
-      "net": -9.0,
+      "net": -10.95,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "ACHR",
       "an": "11:01",
       "tur": "hazir",
-      "net": 2.52,
+      "net": 0.5,
       "sonuc": "kapanis",
       "bildirildi": true,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "RUN",
       "an": "11:04",
       "tur": "hazir",
-      "net": -0.36,
+      "net": -2.3,
       "sonuc": "kapanis",
       "bildirildi": true,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "PTLO",
       "an": "11:34",
       "tur": "kirilim",
-      "net": 1.5,
+      "net": -0.5,
       "sonuc": "kapanis",
       "bildirildi": true,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "MPT",
       "an": "11:41",
       "tur": "kirilim",
-      "net": -8.58,
+      "net": -10.53,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "BBAI",
       "an": "11:47",
       "tur": "kirilim",
-      "net": 4.34,
+      "net": 2.32,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "UUUU",
       "an": "11:55",
       "tur": "hazir",
-      "net": -2.32,
+      "net": -4.32,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "ACHR",
       "an": "12:02",
       "tur": "kirilim",
-      "net": 0.4,
+      "net": -1.6,
       "sonuc": "kapanis",
       "bildirildi": true,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "BBAI",
       "an": "12:09",
       "tur": "hazir",
-      "net": 2.04,
+      "net": 0.02,
       "sonuc": "kapanis",
       "bildirildi": true,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "PLUG",
       "an": "12:12",
       "tur": "hazir",
-      "net": -2.11,
+      "net": -4.11,
       "sonuc": "kapanis",
       "bildirildi": true,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "TRIP",
       "an": "12:31",
       "tur": "hazir",
-      "net": -4.38,
+      "net": -6.3,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "SMR",
       "an": "12:41",
       "tur": "kirilim",
-      "net": 9.42,
+      "net": 8.43,
       "sonuc": "hedef",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "NAT",
       "an": "12:44",
       "tur": "hazir",
-      "net": -1.11,
+      "net": -3.06,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "QS",
       "an": "12:57",
       "tur": "hazir",
-      "net": -3.35,
+      "net": -5.32,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "HIVE",
       "an": "12:59",
       "tur": "kirilim",
-      "net": -10.38,
+      "net": -12.34,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "NXE",
       "an": "13:00",
       "tur": "kirilim",
-      "net": -5.47,
+      "net": -7.45,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "HIVE",
       "an": "13:01",
       "tur": "hazir",
-      "net": -9.15,
+      "net": -11.11,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "QUBT",
       "an": "13:01",
       "tur": "hazir",
-      "net": -1.56,
+      "net": -3.52,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "NXE",
       "an": "13:18",
       "tur": "hazir",
-      "net": -6.51,
+      "net": -8.49,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "RXRX",
       "an": "13:19",
       "tur": "hazir",
-      "net": -4.83,
+      "net": -6.82,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "SMR",
       "an": "13:30",
       "tur": "hazir",
-      "net": 9.42,
+      "net": 8.42,
       "sonuc": "hedef",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "DNN",
       "an": "13:40",
       "tur": "kirilim",
-      "net": -6.36,
+      "net": -8.34,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "JOBY",
       "an": "13:44",
       "tur": "hazir",
-      "net": 6.08,
+      "net": 4.06,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "NVTS",
       "an": "14:31",
       "tur": "sikisma",
-      "net": -3.6,
+      "net": -5.53,
       "sonuc": "kapanis",
       "bildirildi": true,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "MPT",
       "an": "14:32",
       "tur": "sikisma",
-      "net": -2.54,
+      "net": -4.53,
       "sonuc": "kapanis",
       "bildirildi": true,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "CLSK",
       "an": "14:34",
       "tur": "sikisma",
-      "net": 2.92,
+      "net": 1.94,
       "sonuc": "hedef",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "AEG",
       "an": "14:37",
       "tur": "sikisma",
-      "net": -4.2,
+      "net": -6.18,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "AMPX",
       "an": "14:43",
       "tur": "sikisma",
-      "net": -0.01,
+      "net": -1.99,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "RIG",
       "an": "14:44",
       "tur": "sikisma",
-      "net": -3.6,
+      "net": -5.56,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "JOBY",
       "an": "14:45",
       "tur": "sikisma",
-      "net": 1.59,
+      "net": -0.41,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "RDW",
       "an": "14:45",
       "tur": "hazir",
-      "net": 1.18,
+      "net": -0.83,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "KOS",
       "an": "14:48",
       "tur": "sikisma",
-      "net": -5.7,
+      "net": -7.68,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "AMC",
       "an": "14:53",
       "tur": "sikisma",
-      "net": -1.65,
+      "net": -3.63,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "RITM",
       "an": "14:53",
       "tur": "sikisma",
-      "net": -2.28,
+      "net": -4.27,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "BTE",
       "an": "14:55",
       "tur": "sikisma",
-      "net": -3.0,
+      "net": -4.99,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "AUR",
       "an": "14:57",
       "tur": "sikisma",
-      "net": -2.72,
+      "net": -4.7,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "ABSI",
       "an": "14:58",
       "tur": "sikisma",
-      "net": -7.18,
+      "net": -9.15,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "CIFR",
       "an": "14:59",
       "tur": "sikisma",
-      "net": -1.05,
+      "net": -3.04,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "AUR",
       "an": "14:59",
       "tur": "hazir",
-      "net": -3.28,
+      "net": -5.26,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "BTG",
       "an": "15:00",
       "tur": "sikisma",
-      "net": -4.6,
+      "net": -6.56,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "FUN",
       "an": "15:00",
       "tur": "sikisma",
-      "net": -9.3,
+      "net": -11.23,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "UEC",
       "an": "15:00",
       "tur": "sikisma",
-      "net": -1.77,
+      "net": -3.76,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "QUBT",
       "an": "15:04",
       "tur": "sikisma",
-      "net": -2.2,
+      "net": -4.16,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "HOS",
       "an": "15:08",
       "tur": "sikisma",
-      "net": -5.8,
+      "net": -7.73,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "NUAI",
       "an": "15:08",
       "tur": "sikisma",
-      "net": -0.41,
+      "net": -2.41,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "MARA",
       "an": "15:08",
       "tur": "sikisma",
-      "net": -4.0,
+      "net": -5.99,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "BTDR",
       "an": "15:09",
       "tur": "sikisma",
-      "net": -4.95,
+      "net": -6.91,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "QS",
       "an": "15:10",
       "tur": "sikisma",
-      "net": -2.65,
+      "net": -4.64,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "CLSK",
       "an": "15:11",
       "tur": "hazir",
-      "net": -3.9,
+      "net": -5.85,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "IE",
       "an": "15:13",
       "tur": "sikisma",
-      "net": -6.06,
+      "net": -8.01,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "RXRX",
       "an": "15:14",
       "tur": "sikisma",
-      "net": -3.61,
+      "net": -5.59,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "KEEL",
       "an": "15:17",
       "tur": "sikisma",
-      "net": -6.93,
+      "net": -8.9,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "PTLO",
       "an": "15:20",
       "tur": "hazir",
-      "net": -3.17,
+      "net": -5.14,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "XRAY",
       "an": "15:24",
       "tur": "sikisma",
-      "net": -5.25,
+      "net": -7.17,
       "sonuc": "kapanis",
       "bildirildi": true,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "DCH",
       "an": "15:27",
       "tur": "hazir",
-      "net": -4.0,
+      "net": -5.97,
       "sonuc": "kapanis",
       "bildirildi": true,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "OPEN",
       "an": "15:28",
       "tur": "sikisma",
-      "net": -0.4,
+      "net": -2.41,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "GT",
       "an": "15:28",
       "tur": "sikisma",
-      "net": -4.98,
+      "net": -6.96,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "UUUU",
       "an": "15:28",
       "tur": "sikisma",
-      "net": -3.99,
+      "net": -5.94,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "LPTH",
       "an": "15:28",
       "tur": "sikisma",
-      "net": -3.0,
+      "net": -4.95,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "RDW",
       "an": "15:29",
       "tur": "sikisma",
-      "net": -2.25,
+      "net": -4.21,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "OTF",
       "an": "15:29",
       "tur": "sikisma",
-      "net": -4.5,
+      "net": -6.45,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "OPEN",
       "an": "15:29",
       "tur": "hazir",
-      "net": -1.27,
+      "net": -3.28,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "SATL",
       "an": "15:30",
       "tur": "hazir",
-      "net": -2.65,
+      "net": -4.65,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     }
   ],
   "2026-12-21": [
@@ -1817,658 +1817,658 @@
       "sembol": "SMR",
       "an": "09:00",
       "tur": "hazir",
-      "net": -8.9,
+      "net": -10.84,
       "sonuc": "stop",
       "bildirildi": true,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "ALT",
       "an": "09:13",
       "tur": "haber",
-      "net": -8.7,
+      "net": -10.66,
       "sonuc": "stop",
       "bildirildi": true,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "ONDS",
       "an": "09:30",
       "tur": "hazir",
-      "net": -8.92,
+      "net": -10.84,
       "sonuc": "stop",
       "bildirildi": true,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "JOBY",
       "an": "09:30",
       "tur": "kirilim",
-      "net": -10.0,
+      "net": -11.94,
       "sonuc": "stop",
       "bildirildi": true,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "QS",
       "an": "09:30",
       "tur": "kirilim",
-      "net": -9.7,
+      "net": -11.66,
       "sonuc": "stop",
       "bildirildi": true,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "SMR",
       "an": "09:31",
       "tur": "ani",
-      "net": -16.05,
+      "net": -17.98,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "ANGX",
       "an": "09:31",
       "tur": "ani",
-      "net": -1.29,
+      "net": -3.28,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "BYND",
       "an": "09:31",
       "tur": "ani",
-      "net": -7.25,
+      "net": -9.19,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "JOBY",
       "an": "09:32",
       "tur": "hazir",
-      "net": -11.82,
+      "net": -13.75,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "CABO",
       "an": "09:32",
       "tur": "ani",
-      "net": -15.48,
+      "net": -17.39,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "AI",
       "an": "09:33",
       "tur": "kirilim",
-      "net": -9.24,
+      "net": -11.17,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "SANA",
       "an": "09:34",
       "tur": "ani",
-      "net": 21.82,
+      "net": 20.83,
       "sonuc": "hedef",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "FLNC",
       "an": "09:35",
       "tur": "kirilim",
-      "net": -11.12,
+      "net": -13.05,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "SANA",
       "an": "09:35",
       "tur": "hazir",
-      "net": 11.96,
+      "net": 9.89,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "FEAM",
       "an": "09:39",
       "tur": "ani",
-      "net": -15.48,
+      "net": -17.39,
       "sonuc": "stop",
       "bildirildi": true,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "TDOC",
       "an": "09:40",
       "tur": "kirilim",
-      "net": 4.62,
+      "net": 2.58,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "INO",
       "an": "09:49",
       "tur": "acilis",
-      "net": 1.2,
+      "net": -0.81,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "SNAP",
       "an": "09:57",
       "tur": "kirilim",
-      "net": -2.15,
+      "net": -4.13,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "NUVB",
       "an": "09:59",
       "tur": "sikisma",
-      "net": -1.02,
+      "net": -3.0,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "NEXT",
       "an": "10:13",
       "tur": "sikisma",
-      "net": -3.55,
+      "net": -5.55,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "STLA",
       "an": "10:15",
       "tur": "sikisma",
-      "net": 0.3,
+      "net": -1.72,
       "sonuc": "kapanis",
       "bildirildi": true,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "GT",
       "an": "10:16",
       "tur": "sikisma",
-      "net": 1.22,
+      "net": -0.79,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "ALHC",
       "an": "10:17",
       "tur": "sikisma",
-      "net": -0.62,
+      "net": -2.58,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "DNUT",
       "an": "10:22",
       "tur": "sikisma",
-      "net": -8.26,
+      "net": -10.22,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "IBRX",
       "an": "10:24",
       "tur": "sikisma",
-      "net": -1.25,
+      "net": -3.22,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "PNNT",
       "an": "10:26",
       "tur": "acilis",
-      "net": 1.35,
+      "net": -0.64,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "PWP",
       "an": "10:29",
       "tur": "sikisma",
-      "net": -7.5,
+      "net": -9.4,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "SNAP",
       "an": "10:34",
       "tur": "hazir",
-      "net": -5.15,
+      "net": -7.08,
       "sonuc": "kapanis",
       "bildirildi": true,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "MBLY",
       "an": "10:36",
       "tur": "sikisma",
-      "net": -6.2,
+      "net": -8.16,
       "sonuc": "stop",
       "bildirildi": true,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "WU",
       "an": "10:37",
       "tur": "sikisma",
-      "net": -4.16,
+      "net": -6.1,
       "sonuc": "kapanis",
       "bildirildi": true,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "OPEN",
       "an": "10:37",
       "tur": "sikisma",
-      "net": -10.69,
+      "net": -12.65,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "PURR",
       "an": "10:42",
       "tur": "sikisma",
-      "net": -6.6,
+      "net": -8.52,
       "sonuc": "stop",
       "bildirildi": true,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "LCID",
       "an": "10:43",
       "tur": "sikisma",
-      "net": -8.4,
+      "net": -10.35,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "IRWD",
       "an": "10:54",
       "tur": "sikisma",
-      "net": -6.0,
+      "net": -7.94,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "FLO",
       "an": "10:59",
       "tur": "hazir",
-      "net": -0.2,
+      "net": -2.18,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "NEXT",
       "an": "10:59",
       "tur": "kirilim",
-      "net": -9.0,
+      "net": -10.95,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "JBLU",
       "an": "11:02",
       "tur": "sikisma",
-      "net": -6.14,
+      "net": -8.11,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "TDOC",
       "an": "11:13",
       "tur": "sikisma",
-      "net": -3.41,
+      "net": -5.4,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "NVAX",
       "an": "11:23",
       "tur": "sikisma",
-      "net": 1.46,
+      "net": -0.55,
       "sonuc": "kapanis",
       "bildirildi": true,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "COUR",
       "an": "11:34",
       "tur": "sikisma",
-      "net": 2.75,
+      "net": 0.75,
       "sonuc": "kapanis",
       "bildirildi": true,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "COUR",
       "an": "11:36",
       "tur": "hazir",
-      "net": 2.25,
+      "net": 0.25,
       "sonuc": "kapanis",
       "bildirildi": true,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "STLA",
       "an": "11:40",
       "tur": "hazir",
-      "net": -1.7,
+      "net": -3.7,
       "sonuc": "kapanis",
       "bildirildi": true,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "IBRX",
       "an": "11:46",
       "tur": "hazir",
-      "net": -4.25,
+      "net": -6.24,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "LAES",
       "an": "11:51",
       "tur": "sikisma",
-      "net": -9.2,
+      "net": -11.15,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "SKYD",
       "an": "11:52",
       "tur": "sikisma",
-      "net": -1.92,
+      "net": -3.92,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "TDAY",
       "an": "11:55",
       "tur": "hazir",
-      "net": -3.47,
+      "net": -5.46,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "SOUN",
       "an": "12:05",
       "tur": "sikisma",
-      "net": -7.08,
+      "net": -9.05,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "IE",
       "an": "12:08",
       "tur": "sikisma",
-      "net": -8.25,
+      "net": -10.17,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "NG",
       "an": "12:14",
       "tur": "sikisma",
-      "net": -8.92,
+      "net": -10.88,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "MPT",
       "an": "12:20",
       "tur": "sikisma",
-      "net": -5.35,
+      "net": -7.32,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "RXRX",
       "an": "12:21",
       "tur": "sikisma",
-      "net": -6.6,
+      "net": -8.55,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "FLNC",
       "an": "12:34",
       "tur": "sikisma",
-      "net": 5.06,
+      "net": 4.06,
       "sonuc": "hedef",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "EAF",
       "an": "12:38",
       "tur": "kirilim",
-      "net": -4.03,
+      "net": -6.0,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "ALT",
       "an": "12:42",
       "tur": "sikisma",
-      "net": -9.05,
+      "net": -11.02,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "GENI",
       "an": "12:47",
       "tur": "sikisma",
-      "net": -3.14,
+      "net": -5.13,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "RIG",
       "an": "13:09",
       "tur": "sikisma",
-      "net": -2.0,
+      "net": -3.97,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "LUMN",
       "an": "13:16",
       "tur": "sikisma",
-      "net": -3.18,
+      "net": -5.14,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "ONDS",
       "an": "13:38",
       "tur": "sikisma",
-      "net": -6.42,
+      "net": -8.4,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "XTND",
       "an": "13:39",
       "tur": "hazir",
-      "net": 5.17,
+      "net": 3.14,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "SMR",
       "an": "13:44",
       "tur": "sikisma",
-      "net": -6.9,
+      "net": -8.86,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "NAVI",
       "an": "14:10",
       "tur": "hazir",
-      "net": -0.37,
+      "net": -2.36,
       "sonuc": "kapanis",
       "bildirildi": true,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "IMTX",
       "an": "14:21",
       "tur": "sikisma",
-      "net": 2.25,
+      "net": 0.27,
       "sonuc": "kapanis",
       "bildirildi": true,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "FMC",
       "an": "14:21",
       "tur": "sikisma",
-      "net": -7.5,
+      "net": -9.46,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "BLDP",
       "an": "14:29",
       "tur": "sikisma",
-      "net": -2.1,
+      "net": -4.1,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "UIS",
       "an": "14:30",
       "tur": "sikisma",
-      "net": -1.28,
+      "net": -3.28,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "JOBY",
       "an": "14:38",
       "tur": "sikisma",
-      "net": -5.81,
+      "net": -7.75,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "PTON",
       "an": "14:48",
       "tur": "sikisma",
-      "net": -4.32,
+      "net": -6.28,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "BORR",
       "an": "14:53",
       "tur": "sikisma",
-      "net": -2.8,
+      "net": -4.76,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "VSTM",
       "an": "14:58",
       "tur": "sikisma",
-      "net": -5.07,
+      "net": -6.99,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "ADTN",
       "an": "15:04",
       "tur": "sikisma",
-      "net": 0.33,
+      "net": -1.65,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "AMC",
       "an": "15:05",
       "tur": "sikisma",
-      "net": -6.85,
+      "net": -8.81,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "ABSI",
       "an": "15:16",
       "tur": "sikisma",
-      "net": -4.76,
+      "net": -6.72,
       "sonuc": "kapanis",
       "bildirildi": true,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "HUN",
       "an": "15:22",
       "tur": "hazir",
-      "net": -0.48,
+      "net": -2.43,
       "sonuc": "kapanis",
       "bildirildi": true,
-      "surum": 2
+      "surum": 3
     }
   ],
   "2026-12-22": [
@@ -2476,406 +2476,406 @@
       "sembol": "UA",
       "an": "09:33",
       "tur": "kirilim",
-      "net": -4.25,
+      "net": -6.22,
       "sonuc": "kapanis",
       "bildirildi": true,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "UUUU",
       "an": "09:39",
       "tur": "kirilim",
-      "net": -8.94,
+      "net": -10.9,
       "sonuc": "stop",
       "bildirildi": true,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "UAA",
       "an": "09:45",
       "tur": "kirilim",
-      "net": -6.99,
+      "net": -8.94,
       "sonuc": "kapanis",
       "bildirildi": true,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "NUAI",
       "an": "09:54",
       "tur": "kirilim",
-      "net": -9.08,
+      "net": -11.03,
       "sonuc": "stop",
       "bildirildi": true,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "ALM",
       "an": "10:06",
       "tur": "acilis",
-      "net": -10.13,
+      "net": -12.05,
       "sonuc": "stop",
       "bildirildi": true,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "IE",
       "an": "10:09",
       "tur": "sikisma",
-      "net": -9.12,
+      "net": -11.06,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "FLO",
       "an": "10:09",
       "tur": "hazir",
-      "net": 2.89,
+      "net": 0.88,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "UEC",
       "an": "10:13",
       "tur": "acilis",
-      "net": -10.35,
+      "net": -12.31,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "SOUN",
       "an": "10:15",
       "tur": "sikisma",
-      "net": -9.57,
+      "net": -11.52,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "NNBR",
       "an": "10:16",
       "tur": "acilis",
-      "net": -5.75,
+      "net": -7.73,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "SNAP",
       "an": "10:16",
       "tur": "sikisma",
-      "net": -4.81,
+      "net": -6.76,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "NAT",
       "an": "10:16",
       "tur": "kirilim",
-      "net": 2.26,
+      "net": 0.3,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "ACHR",
       "an": "10:16",
       "tur": "acilis",
-      "net": -8.36,
+      "net": -10.32,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "NAT",
       "an": "10:18",
       "tur": "hazir",
-      "net": 2.26,
+      "net": 0.3,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "POET",
       "an": "10:20",
       "tur": "acilis",
-      "net": -9.5,
+      "net": -11.43,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "RXST",
       "an": "10:23",
       "tur": "sikisma",
-      "net": -7.25,
+      "net": -9.18,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "DH",
       "an": "10:24",
       "tur": "sikisma",
-      "net": -6.46,
+      "net": -8.43,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "UA",
       "an": "10:38",
       "tur": "hazir",
-      "net": -8.88,
+      "net": -10.84,
       "sonuc": "stop",
       "bildirildi": true,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "ASST",
       "an": "10:39",
       "tur": "hazir",
-      "net": 9.0,
+      "net": 8.01,
       "sonuc": "hedef",
       "bildirildi": true,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "KOS",
       "an": "10:42",
       "tur": "hazir",
-      "net": 4.87,
+      "net": 2.83,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "SKYD",
       "an": "11:00",
       "tur": "sikisma",
-      "net": -5.86,
+      "net": -7.77,
       "sonuc": "stop",
       "bildirildi": true,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "BORR",
       "an": "11:04",
       "tur": "sikisma",
-      "net": -4.56,
+      "net": -6.51,
       "sonuc": "kapanis",
       "bildirildi": true,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "FLO",
       "an": "11:08",
       "tur": "sikisma",
-      "net": -3.92,
+      "net": -5.91,
       "sonuc": "kapanis",
       "bildirildi": true,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "WU",
       "an": "11:13",
       "tur": "sikisma",
-      "net": -2.51,
+      "net": -4.47,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "AUR",
       "an": "11:22",
       "tur": "sikisma",
-      "net": -7.95,
+      "net": -9.92,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "ARRY",
       "an": "11:30",
       "tur": "sikisma",
-      "net": -10.0,
+      "net": -11.96,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "FLO",
       "an": "11:35",
       "tur": "kirilim",
-      "net": -8.76,
+      "net": -10.71,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "KOS",
       "an": "11:40",
       "tur": "sikisma",
-      "net": 2.36,
+      "net": 0.34,
       "sonuc": "kapanis",
       "bildirildi": true,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "UAA",
       "an": "12:03",
       "tur": "hazir",
-      "net": -9.11,
+      "net": -11.08,
       "sonuc": "stop",
       "bildirildi": true,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "MPT",
       "an": "12:20",
       "tur": "sikisma",
-      "net": -5.82,
+      "net": -7.79,
       "sonuc": "stop",
       "bildirildi": true,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "KEEL",
       "an": "12:49",
       "tur": "sikisma",
-      "net": -3.0,
+      "net": -4.99,
       "sonuc": "kapanis",
       "bildirildi": true,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "PEPG",
       "an": "12:50",
       "tur": "sikisma",
-      "net": -7.29,
+      "net": -9.23,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "RXRX",
       "an": "13:23",
       "tur": "sikisma",
-      "net": -6.3,
+      "net": -8.28,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "WULF",
       "an": "13:29",
       "tur": "sikisma",
-      "net": -3.3,
+      "net": -5.28,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "LAC",
       "an": "14:24",
       "tur": "sikisma",
-      "net": -6.4,
+      "net": -8.37,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "MEI",
       "an": "14:34",
       "tur": "sikisma",
-      "net": -6.64,
+      "net": -8.57,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "MBLY",
       "an": "14:40",
       "tur": "sikisma",
-      "net": -2.16,
+      "net": -4.15,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "ASAN",
       "an": "14:46",
       "tur": "sikisma",
-      "net": -3.0,
+      "net": -4.98,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "PURR",
       "an": "14:53",
       "tur": "sikisma",
-      "net": 3.0,
+      "net": 2.01,
       "sonuc": "hedef",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "MARA",
       "an": "14:54",
       "tur": "sikisma",
-      "net": -6.08,
+      "net": -8.03,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "ALM",
       "an": "15:05",
       "tur": "sikisma",
-      "net": -3.11,
+      "net": -5.03,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "LUMN",
       "an": "15:10",
       "tur": "sikisma",
-      "net": -5.96,
+      "net": -7.91,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "QDEL",
       "an": "15:27",
       "tur": "sikisma",
-      "net": -4.27,
+      "net": -6.21,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "QDEL",
       "an": "15:28",
       "tur": "hazir",
-      "net": -4.73,
+      "net": -6.67,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "SBET",
       "an": "15:29",
       "tur": "sikisma",
-      "net": -2.78,
+      "net": -4.77,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     }
   ],
   "2026-12-23": [
@@ -2883,298 +2883,298 @@
       "sembol": "USAR",
       "an": "09:30",
       "tur": "hazir",
-      "net": -8.76,
+      "net": -10.69,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "UUUU",
       "an": "09:31",
       "tur": "hazir",
-      "net": 9.0,
+      "net": 8.02,
       "sonuc": "hedef",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "ALM",
       "an": "09:32",
       "tur": "kirilim",
-      "net": 8.88,
+      "net": 7.89,
       "sonuc": "hedef",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "TMC",
       "an": "09:37",
       "tur": "ani",
-      "net": -16.41,
+      "net": -18.35,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "AMC",
       "an": "09:38",
       "tur": "hazir",
-      "net": -8.83,
+      "net": -10.79,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "EOSE",
       "an": "09:41",
       "tur": "acilis",
-      "net": 8.92,
+      "net": 6.88,
       "sonuc": "kapanis",
       "bildirildi": true,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "USAS",
       "an": "09:44",
       "tur": "kirilim",
-      "net": -8.58,
+      "net": -10.54,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "USAS",
       "an": "09:45",
       "tur": "hazir",
-      "net": -8.58,
+      "net": -10.54,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "CSAI",
       "an": "09:47",
       "tur": "ani",
-      "net": -21.4,
+      "net": -23.3,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "AREC",
       "an": "09:56",
       "tur": "ani",
-      "net": 0.63,
+      "net": -1.39,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "NFE",
       "an": "09:57",
       "tur": "ani",
-      "net": -16.39,
+      "net": -18.31,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "NAT",
       "an": "10:14",
       "tur": "hazir",
-      "net": 0.12,
+      "net": -1.84,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "MDXG",
       "an": "10:17",
       "tur": "hazir",
-      "net": -8.94,
+      "net": -10.9,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "ASAN",
       "an": "10:33",
       "tur": "sikisma",
-      "net": -6.9,
+      "net": -8.87,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "CSIQ",
       "an": "10:34",
       "tur": "hazir",
-      "net": 1.52,
+      "net": -0.49,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "EOSE",
       "an": "10:35",
       "tur": "sikisma",
-      "net": 7.88,
+      "net": 6.88,
       "sonuc": "hedef",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "RIG",
       "an": "11:05",
       "tur": "sikisma",
-      "net": -5.87,
+      "net": -7.84,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "VNDA",
       "an": "11:14",
       "tur": "kirilim",
-      "net": -8.92,
+      "net": -10.85,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "VNDA",
       "an": "11:15",
       "tur": "hazir",
-      "net": -8.92,
+      "net": -10.85,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "PURR",
       "an": "11:23",
       "tur": "sikisma",
-      "net": 1.44,
+      "net": -0.55,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "HIVE",
       "an": "11:37",
       "tur": "sikisma",
-      "net": -2.37,
+      "net": -4.36,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "UAA",
       "an": "12:39",
       "tur": "kirilim",
-      "net": 1.7,
+      "net": -0.28,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "MARA",
       "an": "12:43",
       "tur": "sikisma",
-      "net": -0.85,
+      "net": -2.86,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "PLUG",
       "an": "12:47",
       "tur": "sikisma",
-      "net": -6.66,
+      "net": -8.64,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "HIVE",
       "an": "12:50",
       "tur": "hazir",
-      "net": -6.1,
+      "net": -8.08,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "UUUU",
       "an": "12:51",
       "tur": "sikisma",
-      "net": -2.29,
+      "net": -4.23,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "METC",
       "an": "13:02",
       "tur": "sikisma",
-      "net": -7.16,
+      "net": -9.08,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "GENI",
       "an": "13:44",
       "tur": "sikisma",
-      "net": -0.75,
+      "net": -2.74,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "KEEL",
       "an": "14:22",
       "tur": "kirilim",
-      "net": -8.44,
+      "net": -10.41,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "UAA",
       "an": "14:31",
       "tur": "hazir",
-      "net": -3.92,
+      "net": -5.89,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "FRMI",
       "an": "14:35",
       "tur": "hazir",
-      "net": -5.7,
+      "net": -7.68,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "FLNC",
       "an": "14:38",
       "tur": "sikisma",
-      "net": -3.46,
+      "net": -5.44,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "UA",
       "an": "15:37",
       "tur": "kirilim",
-      "net": -3.72,
+      "net": -5.69,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     }
   ],
   "2026-12-24": [
@@ -3182,388 +3182,388 @@
       "sembol": "XRX",
       "an": "09:33",
       "tur": "ani",
-      "net": 20.04,
+      "net": 19.05,
       "sonuc": "hedef",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "AMC",
       "an": "09:35",
       "tur": "kirilim",
-      "net": -2.49,
+      "net": -4.48,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "NUCL",
       "an": "09:35",
       "tur": "ani",
-      "net": 18.65,
+      "net": 17.67,
       "sonuc": "hedef",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "CRML",
       "an": "09:53",
       "tur": "acilis",
-      "net": 10.32,
+      "net": 8.27,
       "sonuc": "kapanis",
       "bildirildi": true,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "CIFR",
       "an": "09:56",
       "tur": "acilis",
-      "net": -4.69,
+      "net": -6.64,
       "sonuc": "kapanis",
       "bildirildi": true,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "PLUG",
       "an": "09:58",
       "tur": "sikisma",
-      "net": -6.5,
+      "net": -8.48,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "ALM",
       "an": "10:00",
       "tur": "acilis",
-      "net": 1.93,
+      "net": -0.01,
       "sonuc": "kapanis",
       "bildirildi": true,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "PURR",
       "an": "10:03",
       "tur": "kirilim",
-      "net": -6.45,
+      "net": -8.43,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "PSEC",
       "an": "10:03",
       "tur": "sikisma",
-      "net": -6.1,
+      "net": -8.08,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "AMPX",
       "an": "10:04",
       "tur": "sikisma",
-      "net": 0.12,
+      "net": -1.86,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "FLNC",
       "an": "10:08",
       "tur": "sikisma",
-      "net": -1.14,
+      "net": -3.14,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "RLMD",
       "an": "10:09",
       "tur": "sikisma",
-      "net": -10.28,
+      "net": -12.24,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "GT",
       "an": "10:09",
       "tur": "sikisma",
-      "net": 7.72,
+      "net": 6.73,
       "sonuc": "hedef",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "IBRX",
       "an": "10:14",
       "tur": "sikisma",
-      "net": -2.74,
+      "net": -4.74,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "TMC",
       "an": "10:19",
       "tur": "sikisma",
-      "net": -1.62,
+      "net": -3.61,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "LCID",
       "an": "10:19",
       "tur": "sikisma",
-      "net": -5.72,
+      "net": -7.69,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "AESI",
       "an": "10:21",
       "tur": "acilis",
-      "net": 0.96,
+      "net": -1.06,
       "sonuc": "kapanis",
       "bildirildi": true,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "OI",
       "an": "10:37",
       "tur": "sikisma",
-      "net": -2.55,
+      "net": -4.51,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "EOSE",
       "an": "10:40",
       "tur": "hazir",
-      "net": 0.48,
+      "net": -1.53,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "DJT",
       "an": "10:51",
       "tur": "sikisma",
-      "net": -5.79,
+      "net": -7.76,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "STUB",
       "an": "10:57",
       "tur": "sikisma",
-      "net": -2.79,
+      "net": -4.78,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "STUB",
       "an": "10:58",
       "tur": "hazir",
-      "net": -3.63,
+      "net": -5.62,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "AESI",
       "an": "11:10",
       "tur": "sikisma",
-      "net": -1.08,
+      "net": -3.05,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "NVTS",
       "an": "11:12",
       "tur": "sikisma",
-      "net": -5.97,
+      "net": -7.9,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "QS",
       "an": "11:16",
       "tur": "sikisma",
-      "net": -7.5,
+      "net": -9.46,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "PLAY",
       "an": "11:17",
       "tur": "sikisma",
-      "net": -7.0,
+      "net": -8.89,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "ONDS",
       "an": "11:24",
       "tur": "kirilim",
-      "net": 1.08,
+      "net": -0.92,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "ONDS",
       "an": "11:25",
       "tur": "hazir",
-      "net": 0.69,
+      "net": -1.31,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "GRAB",
       "an": "11:27",
       "tur": "kirilim",
-      "net": -4.8,
+      "net": -6.79,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "ACHR",
       "an": "11:28",
       "tur": "sikisma",
-      "net": -3.99,
+      "net": -5.96,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "UAA",
       "an": "11:29",
       "tur": "sikisma",
-      "net": -4.38,
+      "net": -6.36,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "CLSK",
       "an": "11:31",
       "tur": "sikisma",
-      "net": -1.67,
+      "net": -3.66,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "KEEL",
       "an": "11:32",
       "tur": "sikisma",
-      "net": -5.66,
+      "net": -7.64,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "CLSK",
       "an": "11:33",
       "tur": "hazir",
-      "net": -3.57,
+      "net": -5.57,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "GENI",
       "an": "11:41",
       "tur": "sikisma",
-      "net": -3.87,
+      "net": -5.86,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "CLSK",
       "an": "11:49",
       "tur": "kirilim",
-      "net": -3.92,
+      "net": -5.87,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "KEEL",
       "an": "12:07",
       "tur": "kirilim",
-      "net": -3.66,
+      "net": -5.65,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "KEEL",
       "an": "12:09",
       "tur": "hazir",
-      "net": -3.66,
+      "net": -5.65,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "GT",
       "an": "12:20",
       "tur": "hazir",
-      "net": -0.44,
+      "net": -2.44,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "ALM",
       "an": "12:35",
       "tur": "sikisma",
-      "net": 0.25,
+      "net": -1.7,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "CRML",
       "an": "12:41",
       "tur": "sikisma",
-      "net": 10.32,
+      "net": 8.27,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "UUUU",
       "an": "12:44",
       "tur": "sikisma",
-      "net": -5.03,
+      "net": -6.99,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "METC",
       "an": "12:45",
       "tur": "kirilim",
-      "net": -7.76,
+      "net": -9.73,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     }
   ],
   "2026-12-28": [
@@ -3571,226 +3571,226 @@
       "sembol": "USAR",
       "an": "09:30",
       "tur": "kirilim",
-      "net": -10.28,
+      "net": -12.18,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "NWL",
       "an": "09:34",
       "tur": "acilis",
-      "net": -0.72,
+      "net": -2.68,
       "sonuc": "kapanis",
       "bildirildi": true,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "EHGO",
       "an": "09:34",
       "tur": "ani",
-      "net": 21.11,
+      "net": 20.12,
       "sonuc": "hedef",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "CIFR",
       "an": "09:34",
       "tur": "acilis",
-      "net": 5.96,
+      "net": 3.97,
       "sonuc": "kapanis",
       "bildirildi": true,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "NWL",
       "an": "10:01",
       "tur": "kirilim",
-      "net": -2.83,
+      "net": -4.79,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "CSIQ",
       "an": "10:03",
       "tur": "acilis",
-      "net": -15.18,
+      "net": -17.1,
       "sonuc": "stop",
       "bildirildi": true,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "SHLS",
       "an": "10:08",
       "tur": "sikisma",
-      "net": -7.35,
+      "net": -9.3,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "NUAI",
       "an": "10:11",
       "tur": "sikisma",
-      "net": -7.68,
+      "net": -9.64,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "BTDR",
       "an": "10:11",
       "tur": "acilis",
-      "net": 5.37,
+      "net": 3.36,
       "sonuc": "kapanis",
       "bildirildi": true,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "CLSK",
       "an": "10:13",
       "tur": "sikisma",
-      "net": -5.78,
+      "net": -7.75,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "PACB",
       "an": "10:18",
       "tur": "sikisma",
-      "net": -8.8,
+      "net": -10.75,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "AMC",
       "an": "10:19",
       "tur": "sikisma",
-      "net": -7.0,
+      "net": -8.94,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "ONDS",
       "an": "10:49",
       "tur": "sikisma",
-      "net": -7.29,
+      "net": -9.25,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "BBAI",
       "an": "11:37",
       "tur": "sikisma",
-      "net": 1.96,
+      "net": 0.96,
       "sonuc": "hedef",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "KURA",
       "an": "12:03",
       "tur": "sikisma",
-      "net": -5.18,
+      "net": -7.15,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "UUUU",
       "an": "12:14",
       "tur": "sikisma",
-      "net": -2.58,
+      "net": -4.58,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "HOS",
       "an": "12:16",
       "tur": "sikisma",
-      "net": -6.5,
+      "net": -8.47,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "XRX",
       "an": "12:30",
       "tur": "hazir",
-      "net": 23.62,
+      "net": 22.63,
       "sonuc": "hedef",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "PLAY",
       "an": "12:42",
       "tur": "sikisma",
-      "net": -3.3,
+      "net": -5.27,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "SABR",
       "an": "13:24",
       "tur": "sikisma",
-      "net": -3.62,
+      "net": -5.6,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "SMR",
       "an": "14:42",
       "tur": "sikisma",
-      "net": -8.12,
+      "net": -10.08,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "KOS",
       "an": "14:52",
       "tur": "sikisma",
-      "net": -5.48,
+      "net": -7.46,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "CIFR",
       "an": "15:20",
       "tur": "hazir",
-      "net": -1.92,
+      "net": -3.88,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "MARA",
       "an": "15:22",
       "tur": "sikisma",
-      "net": -3.07,
+      "net": -5.04,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "BTDR",
       "an": "15:29",
       "tur": "hazir",
-      "net": -3.45,
+      "net": -5.43,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     }
   ],
   "2026-12-29": [
@@ -3798,352 +3798,352 @@
       "sembol": "USAR",
       "an": "09:30",
       "tur": "kirilim",
-      "net": -12.1,
+      "net": -13.98,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "CRML",
       "an": "09:30",
       "tur": "kirilim",
-      "net": 7.61,
+      "net": 5.58,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "ALOY",
       "an": "09:31",
       "tur": "ani",
-      "net": -15.6,
+      "net": -17.54,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "RXRX",
       "an": "09:32",
       "tur": "acilis",
-      "net": 3.15,
+      "net": 1.14,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "QUBT",
       "an": "09:32",
       "tur": "hazir",
-      "net": -9.12,
+      "net": -11.08,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "QBTS",
       "an": "09:32",
       "tur": "hazir",
-      "net": -12.03,
+      "net": -13.94,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "FCEL",
       "an": "09:32",
       "tur": "acilis",
-      "net": -9.51,
+      "net": -11.45,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "UUUU",
       "an": "09:33",
       "tur": "acilis",
-      "net": -10.83,
+      "net": -12.77,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "EOSE",
       "an": "09:33",
       "tur": "kirilim",
-      "net": -17.28,
+      "net": -19.2,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "EOSE",
       "an": "09:34",
       "tur": "hazir",
-      "net": -17.28,
+      "net": -19.21,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "BBAI",
       "an": "09:51",
       "tur": "sikisma",
-      "net": -9.9,
+      "net": -11.85,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "QUBT",
       "an": "10:01",
       "tur": "sikisma",
-      "net": -8.95,
+      "net": -10.9,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "TE",
       "an": "10:01",
       "tur": "kirilim",
-      "net": -10.06,
+      "net": -12.02,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "EOSE",
       "an": "10:03",
       "tur": "sikisma",
-      "net": -10.92,
+      "net": -12.87,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "ALM",
       "an": "10:09",
       "tur": "hazir",
-      "net": -9.0,
+      "net": -10.94,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "RXRX",
       "an": "10:09",
       "tur": "sikisma",
-      "net": -3.53,
+      "net": -5.51,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "RXRX",
       "an": "10:11",
       "tur": "hazir",
-      "net": -4.83,
+      "net": -6.82,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "IOVA",
       "an": "10:15",
       "tur": "sikisma",
-      "net": -6.41,
+      "net": -8.35,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "NLST",
       "an": "10:30",
       "tur": "sikisma",
-      "net": -11.41,
+      "net": -13.32,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "ARRY",
       "an": "10:32",
       "tur": "sikisma",
-      "net": -0.55,
+      "net": -2.55,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "NLST",
       "an": "10:32",
       "tur": "hazir",
-      "net": -8.8,
+      "net": -10.72,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "UAA",
       "an": "10:36",
       "tur": "hazir",
-      "net": -8.72,
+      "net": -10.67,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "HTZ",
       "an": "10:37",
       "tur": "hazir",
-      "net": -8.88,
+      "net": -10.85,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "VSTM",
       "an": "10:39",
       "tur": "sikisma",
-      "net": -5.25,
+      "net": -7.2,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "NUAI",
       "an": "10:39",
       "tur": "sikisma",
-      "net": -8.04,
+      "net": -10.01,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "UAA",
       "an": "10:55",
       "tur": "sikisma",
-      "net": -8.72,
+      "net": -10.68,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "UA",
       "an": "10:56",
       "tur": "hazir",
-      "net": -8.98,
+      "net": -10.95,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "ABX",
       "an": "11:08",
       "tur": "sikisma",
-      "net": -2.36,
+      "net": -4.31,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "SHLS",
       "an": "11:48",
       "tur": "sikisma",
-      "net": -3.42,
+      "net": -5.4,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "TE",
       "an": "11:49",
       "tur": "sikisma",
-      "net": 7.25,
+      "net": 6.25,
       "sonuc": "hedef",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "TRIP",
       "an": "12:16",
       "tur": "sikisma",
-      "net": -5.97,
+      "net": -7.92,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "UWMC",
       "an": "14:23",
       "tur": "sikisma",
-      "net": 0.52,
+      "net": -1.49,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "WVE",
       "an": "14:32",
       "tur": "kirilim",
-      "net": -5.56,
+      "net": -7.54,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "RC",
       "an": "14:41",
       "tur": "hazir",
-      "net": 9.0,
+      "net": 8.01,
       "sonuc": "hedef",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "NVTS",
       "an": "14:46",
       "tur": "sikisma",
-      "net": -3.56,
+      "net": -5.49,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "MBLY",
       "an": "14:49",
       "tur": "sikisma",
-      "net": 2.88,
+      "net": 1.88,
       "sonuc": "hedef",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "INFQ",
       "an": "15:00",
       "tur": "sikisma",
-      "net": -0.69,
+      "net": -2.68,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "NTLA",
       "an": "15:03",
       "tur": "sikisma",
-      "net": -3.1,
+      "net": -5.02,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "CRML",
       "an": "15:06",
       "tur": "sikisma",
-      "net": -0.58,
+      "net": -2.57,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     }
   ],
   "2026-12-30": [
@@ -4151,208 +4151,208 @@
       "sembol": "NAT",
       "an": "09:55",
       "tur": "acilis",
-      "net": -8.4,
+      "net": -10.31,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "UUUU",
       "an": "09:55",
       "tur": "acilis",
-      "net": -5.61,
+      "net": -7.55,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "LUNR",
       "an": "09:56",
       "tur": "acilis",
-      "net": -12.2,
+      "net": -14.07,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "ALM",
       "an": "10:10",
       "tur": "sikisma",
-      "net": -8.4,
+      "net": -10.35,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "UA",
       "an": "10:14",
       "tur": "sikisma",
-      "net": 1.22,
+      "net": -0.76,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "UAA",
       "an": "10:21",
       "tur": "acilis",
-      "net": -1.88,
+      "net": -3.88,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "KOS",
       "an": "10:42",
       "tur": "sikisma",
-      "net": -5.54,
+      "net": -7.52,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "HIVE",
       "an": "10:54",
       "tur": "sikisma",
-      "net": -6.3,
+      "net": -8.28,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "OLMA",
       "an": "11:24",
       "tur": "sikisma",
-      "net": -2.02,
+      "net": -3.98,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "SMR",
       "an": "11:28",
       "tur": "sikisma",
-      "net": -5.76,
+      "net": -7.73,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "ARRY",
       "an": "13:00",
       "tur": "sikisma",
-      "net": -6.43,
+      "net": -8.38,
       "sonuc": "stop",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "AVBP",
       "an": "13:00",
       "tur": "sikisma",
-      "net": -3.0,
+      "net": -4.9,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "UAA",
       "an": "13:13",
       "tur": "sikisma",
-      "net": -2.34,
+      "net": -4.3,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "IOVA",
       "an": "13:14",
       "tur": "sikisma",
-      "net": -3.82,
+      "net": -5.82,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "ABEO",
       "an": "13:39",
       "tur": "sikisma",
-      "net": -2.64,
+      "net": -4.63,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "ALHC",
       "an": "14:37",
       "tur": "sikisma",
-      "net": 0.36,
+      "net": -1.6,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "CRML",
       "an": "14:38",
       "tur": "sikisma",
-      "net": -7.5,
+      "net": -9.47,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "SLS",
       "an": "14:48",
       "tur": "sikisma",
-      "net": -1.22,
+      "net": -3.21,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "PLUG",
       "an": "14:48",
       "tur": "sikisma",
-      "net": -0.15,
+      "net": -2.16,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "SNAP",
       "an": "14:52",
       "tur": "sikisma",
-      "net": 0.91,
+      "net": -1.07,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "BORR",
       "an": "15:10",
       "tur": "sikisma",
-      "net": -1.07,
+      "net": -3.07,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "RUN",
       "an": "15:20",
       "tur": "sikisma",
-      "net": -1.92,
+      "net": -3.91,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     },
     {
       "sembol": "FLNC",
       "an": "15:24",
       "tur": "sikisma",
-      "net": -3.16,
+      "net": -5.15,
       "sonuc": "kapanis",
       "bildirildi": false,
-      "surum": 2
+      "surum": 3
     }
   ]
 }

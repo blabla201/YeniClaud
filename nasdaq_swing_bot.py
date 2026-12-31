@@ -125,7 +125,7 @@ SANAL_ZAMAN_STOP_DK = 45             # alimdan 45 dk sonra fiyat girisin 0,5R us
 SANAL_ZAMAN_STOP_R = 0.5
 SANAL_BASABAS_R = 1.0                # fiyat girisin 1R ustune cikinca stop girise cekilir
 SANAL_SADECE_ANI = False             # eski ayar; artik sanal islem gece seciminde "aktif" turlerle yapilir (secim.py)
-SANAL_ANI_MAX = 3                    # gunde en fazla 3 ani yukselis islemi, ayni anda tek pozisyon
+SANAL_ANI_MAX = 1                    # 200 $ gunde bir kez kullanilabilir (satis parasi ertesi gun gelir)
 SANAL_ANI_IZ = 6.0                   # cikis: en yuksek fiyatin %6 altindan izleyen stop (kazanani kostur)
 MIDAS_KOMISYON = 1.5                 # Midas: alista ve satista ayri ayri
 CANLI_BEKLEME_DK = 30                # ayni hisse icin iki bildirim arasi en az 30 dk
@@ -149,7 +149,7 @@ ZAMAN_MOD = {
     "33 16 * * 1-5": "yenile", "3 17 * * 1-5": "kirilim", "33 18 * * 1-5": "yenile",
     "27 19 * * 1-5": "kirilim", "27 20 * * 1-5": "kirilim",
     "17 15 * * 1-5": "momentum", "17 16 * * 1-5": "momentum", "47 17 * * 1-5": "momentum", "17 19 * * 1-5": "momentum",
-    "17 5 * * *": "kripto",          # kripto ileriye donuk sanal test: her gun 08:17 TR (gecikmesi onemsiz)
+    "17 5 * * *": "gunluk",          # kripto + yontem yarisi (sanal): her gun 08:17 TR (gecikmesi onemsiz)
 }
 # -----------------------------------------
 
@@ -1389,14 +1389,20 @@ def _fyt(x):
 
 def sanal_dusus(bugun_kz=0.0):
     """Sanal sonuclarin (komisyonlu) 200 $'lik hesaba gore zirveden dususu, %. "devam" denince zirve o gunden yeniden sayilir."""
+    para, zirve = sanal_para()
+    return 100 * (1 - (para + min(bugun_kz, 0)) / zirve)
+
+
+def sanal_para():
+    """200 $ ile baslayan sanal hesabin bugunku parasi ve gordugu en yuksek deger (onceki gunlerin net sonuclariyla)."""
     bas = json_oku(os.path.join(DURUM_DIR, "risk.json"), {}).get("baslangic", "")
     bugun = et_simdi().strftime("%Y-%m-%d")
     para = zirve = SANAL_POZISYON_MAX
     for g, v in sorted(json_oku(os.path.join(DURUM_DIR, "sanal_alpaca.json"), {}).items()):
-        if bas <= g < bugun:
+        if g < bugun:
             para += v["net"]
-            zirve = max(zirve, para)
-    return 100 * (1 - (para + min(bugun_kz, 0)) / zirve)
+            zirve = max(zirve, para) if g >= bas else para     # "devam" zirveyi sifirlar, kaybedilen parayi geri getirmez
+    return para, zirve
 
 
 def mod_acil_durdur():
@@ -1453,7 +1459,7 @@ class SanalHesap:
             print("SANAL: acik pozisyon/emir var, ayni anda tek islem")
             return None
         limit = _fyt(k["fiyat"] * 1.005)
-        adet = int(SANAL_POZISYON_MAX // limit)
+        adet = int(min(SANAL_POZISYON_MAX, sanal_para()[0]) // limit)
         if adet < 1:
             return None
         emir = alpaca_paper("POST", "/v2/orders", json={
@@ -1498,6 +1504,10 @@ class SanalHesap:
         dusus = sanal_dusus(bugun)
         if dusus >= SANAL_MAX_DUSUS:
             return f"zirveden %{dusus:.0f} dusus (sinir %{SANAL_MAX_DUSUS:.0f})"
+        dolu = [p["symbol"] for p in alpaca_paper("GET", "/v2/positions")] + \
+               [e["symbol"] for e in alpaca_paper("GET", "/v2/orders", params={"status": "open", "limit": 200}) if e.get("side") == "buy"]
+        if dolu:
+            return f"para dolu, elde/emirde: {', '.join(dolu)}"
         return None
 
     def dene(self, k, an):
@@ -1537,7 +1547,7 @@ class SanalHesap:
         risk = limit - stop
         if risk <= 0 or hedef <= limit:
             return None
-        adet = int(min(SANAL_POZISYON_MAX / limit, SANAL_RISK / risk))
+        adet = int(min(SANAL_POZISYON_MAX / limit, sanal_para()[0] / limit, SANAL_RISK / risk))
         if adet < 1:
             return None
         hedef_kar = adet * (hedef - limit) - 2 * MIDAS_KOMISYON
@@ -1547,6 +1557,7 @@ class SanalHesap:
         emir = alpaca_paper("POST", "/v2/orders", json={
             "symbol": k["sembol"], "qty": str(adet), "side": "buy", "type": "limit", "limit_price": str(limit),
             "time_in_force": "day", "order_class": "bracket",
+            "client_order_id": f"{k['tur']}-{k['sembol']}-{an.strftime('%H%M%S')}-{int(time.time()) % 100000}",
             "take_profit": {"limit_price": str(hedef)}, "stop_loss": {"stop_price": str(stop)}})
         print("SANAL ALIM", k["sembol"], adet, limit, stop, hedef, emir.get("id"))
         return (f"🧪 Sanal hesapta alım emri: {adet} adet, en fazla {f2(limit)} $ (≈{adet * limit:,.0f} $), "
@@ -1659,13 +1670,39 @@ class SanalHesap:
         except Exception as ex:
             print("zaman stopu hatasi:", repr(ex))
 
+    def emir_bilgisi(self):
+        """Bugunun emirleri (bracket bacaklari dahil): id -> emir. Alinamazsa bos: rapor yine yazilir."""
+        bas, cikti = et_simdi().replace(hour=0, minute=0, second=0, microsecond=0).isoformat(), {}
+        try:
+            for e in alpaca_paper("GET", "/v2/orders", params={"status": "all", "after": bas, "limit": 500, "nested": "true"}):
+                for x in [e] + (e.get("legs") or []):
+                    cikti[x["id"]] = x
+        except Exception as ex:
+            print("SANAL: emir bilgisi alinamadi:", repr(ex))
+        return cikti
+
+    @staticmethod
+    def satis_nedeni(e, an):
+        tip = e.get("type")
+        if tip != "market":
+            return {"limit": "hedef", "stop": "stop", "trailing_stop": "izleyen stop"}.get(tip, "bilinmiyor")
+        t = pd.Timestamp(an).tz_convert(ET)
+        return "gün sonu" if _dakika(t) >= pozisyon_kapatma_dk(t) else "hareketsiz kaldı"
+
     def rapor(self):
         """Bugunun dolan islemlerinden sembol basina kar/zarar, Midas komisyonu dusulmus. Durum dosyasina ekler."""
         tarih = et_simdi().strftime("%Y-%m-%d")
         dolumlar = alpaca_paper("GET", "/v2/account/activities/FILL", params={"date": tarih})
-        sem = {}
+        sem, emirler = {}, self.emir_bilgisi()
         for d in dolumlar:
-            x = sem.setdefault(d["symbol"], {"al": 0.0, "sat": 0.0, "al_adet": 0.0, "sat_adet": 0.0, "emir": set()})
+            x = sem.setdefault(d["symbol"], {"al": 0.0, "sat": 0.0, "al_adet": 0.0, "sat_adet": 0.0, "emir": set(), "kayan": 0.0})
+            e = emirler.get(d.get("order_id"), {})
+            if e.get("type") != "limit" or d["side"] == "buy":     # hedef satisi limit emirdir, kaymaz
+                x["kayan"] += float(d["qty"]) * float(d["price"])
+            if d["side"] == "buy":
+                x["tur"] = str(e.get("client_order_id") or "").split("-")[0]
+            else:
+                x["neden"] = self.satis_nedeni(e, d.get("transaction_time"))
             tutar = float(d["qty"]) * float(d["price"])
             if d["side"] == "buy":
                 x["al"] += tutar; x["al_adet"] += float(d["qty"])
@@ -1676,7 +1713,7 @@ class SanalHesap:
             anlik = {p["symbol"]: float(p["current_price"]) for p in alpaca_paper("GET", "/v2/positions")}
         except Exception:
             anlik = {}
-        satirlar, brut, komisyon = [], 0.0, 0.0
+        satirlar, brut, komisyon, kayma, islemler = [], 0.0, 0.0, 0.0, []
         eski = dict(getattr(self, "eski_kz", {}))
         kayitli = json_oku(os.path.join(DURUM_DIR, "eski_kz.json"), {})
         if kayitli.get("tarih") == tarih:                # sabah calismasi kapatti, rapor ogle calismasinda yaziliyor
@@ -1684,8 +1721,9 @@ class SanalHesap:
         for s, x in sem.items():
             if x["al_adet"] == 0:                        # bugun alinmamis, sadece satilmis: onceki gunden kalan pozisyon
                 kz = eski.get(s, 0.0)                    # satis tutari kar degildir; yalnizca onceki kapanistan beri degisim
-                kom = MIDAS_KOMISYON
-                brut += kz; komisyon += kom
+                kom, kay = MIDAS_KOMISYON, KAYMA * x["kayan"]
+                brut += kz; komisyon += kom; kayma += kay
+                islemler.append({"s": s, "tur": "eski", "adet": round(x["sat_adet"]), "neden": "önceki günden kaldı", "net": round(kz - kom - kay, 2)})
                 satirlar.append(f"{s}: önceki günden kalan pozisyon kapatıldı, dünkü kapanışa göre {kz:+.2f} $, komisyon −{kom:.2f} $"
                                 + ("" if s in eski else " (tutar bulunamadı, 0 sayıldı)"))
                 continue
@@ -1699,22 +1737,26 @@ class SanalHesap:
                 else:
                     acik = " (AÇIK KALDI, fiyat alınamadı)"
             kz = x["sat"] - x["al"]
-            kom = MIDAS_KOMISYON * len(x["emir"])
-            brut += kz; komisyon += kom
-            satirlar.append(f"{s}: {x['al_adet']:.0f} adet, brut {kz:+.2f} $, komisyon −{kom:.2f} $ → net {kz - kom:+.2f} ${acik}")
-        net = brut - komisyon
+            kom, kay = MIDAS_KOMISYON * len(x["emir"]), KAYMA * x["kayan"]
+            brut += kz; komisyon += kom; kayma += kay
+            tur, neden = x.get("tur", ""), "açık kaldı" if acik else x.get("neden", "")
+            islemler.append({"s": s, "tur": tur, "adet": round(x["al_adet"]), "al": round(x["al"] / x["al_adet"], 4),
+                             "sat": round(x["sat"] / x["al_adet"], 4), "neden": neden, "net": round(kz - kom - kay, 2)})
+            satirlar.append(f"{s}: {x['al_adet']:.0f} adet, {neden}, brüt {kz:+.2f} $, komisyon −{kom:.2f} $, fiyat farkı −{kay:.2f} $ → net {kz - kom - kay:+.2f} ${acik}")
+        net, alinan = brut - komisyon - kayma, sum(x["al_adet"] > 0 for x in sem.values())
         try:
             satirlar.append(f"(Kontrol: Alpaca hesabının bugünkü gerçek değişimi {self.gun_kz():+.2f} $, komisyonsuz)")
         except Exception:
             pass
         yol = os.path.join(DURUM_DIR, "sanal_alpaca.json")
         kayit = json_oku(yol, {})
-        kayit[tarih] = {"islem": len(sem), "brut": round(brut, 2), "komisyon": round(komisyon, 2), "net": round(net, 2)}
+        kayit[tarih] = {"islem": alinan, "brut": round(brut, 2), "komisyon": round(komisyon, 2), "kayma": round(kayma, 2),
+                        "net": round(net, 2), "islemler": islemler}
         json_yaz(yol, kayit)
         toplam = sum(v["net"] for v in kayit.values())
         islem = sum(v["islem"] for v in kayit.values())
-        return (f"📒 SANAL İŞLEM RAPORU · {tr_zaman()}\nBugün {len(sem)} işlem · brüt {brut:+.2f} $ · Midas komisyonu −{komisyon:.2f} $ "
-                f"· net {net:+.2f} $\n" + ("\n".join(satirlar) if satirlar else "Bugün işlem açılmadı.") +
+        return (f"📒 SANAL İŞLEM RAPORU · {tr_zaman()}\nBugün {alinan} işlem · brüt {brut:+.2f} $ · Midas komisyonu −{komisyon:.2f} $ "
+                f"· fiyat farkı −{kayma:.2f} $ · net {net:+.2f} $\n" + ("\n".join(satirlar) if satirlar else "Bugün işlem açılmadı.") +
                 f"\n\nBaşlangıçtan beri: {islem} işlem, net {toplam:+.2f} $ ({len(kayit)} gün)"
                 f"\nGerçek para değil; Alpaca sanal hesabı. İşlem başına {SANAL_POZISYON_MAX:.0f} $ (gerçek sermayeye göre). Gerçeğe geçiş için en az 20 işlem ve komisyon sonrası artı gerekir.")
 
@@ -2164,7 +2206,7 @@ def mod_canli(test=False):
             time.sleep(5)
             rapor = takip.sanal.rapor()
             bugunku = json_oku(os.path.join(DURUM_DIR, "sanal_alpaca.json"), {}).get(n.strftime("%Y-%m-%d"), {})
-            if bugunku.get("islem"):                       # islem yoksa bos rapor gonderme
+            if bugunku.get("islemler"):                    # islem yoksa bos rapor gonderme
                 bildir(rapor + FOOTER, "Nasdaq SANAL rapor", "default", "ledger")
             else:
                 print(rapor)
@@ -2761,7 +2803,13 @@ if __name__ == "__main__":
          "geri_test2": lambda: __import__("geri_test2").mod_geri_test2(),
          "geri_test5": lambda: __import__("geri_test5").mod_geri_test5(),
          "geri_test6": lambda: __import__("geri_test6").mod_geri_test6(),
+<<<<<<< HEAD
          "geri_test10": lambda: __import__("geri_test10").mod_geri_test10(),
+         "geri_test11": lambda: __import__("geri_test11").mod_geri_test11(),
+=======
+         "gunluk": lambda: __import__("yaris").mod_gunluk(),
+         "yaris": lambda: __import__("yaris").mod_yaris(),
+>>>>>>> sanal-yaris
          "kripto": lambda: __import__("kripto").mod_kripto(),
          "kripto_test": lambda: __import__("kripto").mod_kripto_test()}.get(mod, mod_kirilim)()
     except Exception as e:
