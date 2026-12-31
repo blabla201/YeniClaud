@@ -82,3 +82,17 @@ def test_durum_degisince_bir_kez_haber_verir(b, s, monkeypatch):
     for _ in range(2):
         assert s.secim_yap()["durum"] == {"acilis": "aktif"}
     assert len(b.giden) == 1 and "Açılış hamlesi" in b.giden[0]
+
+
+def test_kiyas_yalniz_biten_gunler_ve_hatada_eski_kalir(b, s, monkeypatch):
+    yol = b.DURUM_DIR + "/kiyas.json"
+    b.json_yaz(b.DURUM_DIR + "/sanal_alpaca.json", {"2026-12-28": {"net": 1.0}, "2026-12-29": {"net": 0}})
+    i = pd.DatetimeIndex(["2026-12-28", "2026-12-29", "2026-12-30"]).tz_localize(b.ET).tz_convert("UTC")
+    df = pd.DataFrame({"Open": [600.0, 606, 610], "Close": [606.0, 603, 611]}, index=i)
+    monkeypatch.setattr(b, "alpaca_barlar", lambda *a, **k: ({"QQQ": df.copy()}, None))
+    s.kiyas_yaz("2026-12-30")
+    beklenen = {"QQQ": {"2026-12-28": [600.0, 606.0], "2026-12-29": [606.0, 603.0]}}
+    assert b.json_oku(yol, {}) == beklenen
+    monkeypatch.setattr(b, "alpaca_barlar", lambda *a, **k: ({}, "HTTP 500"))
+    s.kiyas_yaz("2026-12-31")
+    assert b.json_oku(yol, {}) == beklenen
