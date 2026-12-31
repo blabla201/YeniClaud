@@ -111,7 +111,10 @@ SANAL_POZISYON_MAX = float(os.environ.get("SANAL_POZISYON", "200"))    # bir isl
 SANAL_RISK = float(os.environ.get("SANAL_RISK", "10"))                 # islem basina stopta kaybedilecek en fazla $ (200 $ icin %5)
 SANAL_MAX_ISLEM = 1                  # gunde en fazla islem (nakit hesapta 200 $ gunde bir kez kullanilabilir)
 SANAL_GUNLUK_ZARAR = 20.0            # gunluk zarar 20 $'a (%10) ulasirsa o gun yeni islem yok
-SANAL_MAX_DUSUS = 15.0               # hesap zirvesinden %15 duserse yeni islem yok; yalniz elle "devam" acar
+SANAL_MAX_DUSUS = 50.0               # cuzdan zirvesinden %50 duserse yeni islem yok; yalniz elle "devam" acar (sahte para: karar icin 20 islem gerekir)
+GERCEK_DUSUS_SINIRI = 15.0           # gercek parada durulacak dusus; asilinca kapanis raporu bunu soyler
+CUZDAN_BASLANGIC = "2027-01-04"      # sanal cuzdan bu gun 200 $ ile basladi; onceki sanal kayitlar sayilmaz (docs/index.html ile ayni)
+CUZDAN_TURLERI = {"kirilim", "acilis"}   # kanitlanmadan da sanal cuzdanda islem yapan turler; sikisma (40 denemede 2 kazanc), haber ve ani disarida
 KAYMA = 0.005                        # olcumde her piyasa alis/satisinda %0,5 fiyat farki sayilir (hedef satisi limit: fark yok)
 SANAL_KIRILIM_PENCERE = (570, 630)   # kirilim islemleri sadece 09:30-10:30 ET
 SANAL_KIRILIM_DOLAR = 100_000        # kirilim dakikasinda en az 100 bin $ (IEX)
@@ -1400,7 +1403,7 @@ def sanal_para():
     bugun = et_simdi().strftime("%Y-%m-%d")
     para = zirve = SANAL_POZISYON_MAX
     for g, v in sorted(json_oku(os.path.join(DURUM_DIR, "sanal_alpaca.json"), {}).items()):
-        if g < bugun:
+        if CUZDAN_BASLANGIC <= g < bugun:
             para += v["net"]
             zirve = max(zirve, para) if g >= bas else para     # "devam" zirveyi sifirlar, kaybedilen parayi geri getirmez
     return para, zirve
@@ -1418,15 +1421,15 @@ def mod_acil_durdur():
 
 
 def mod_devam():
-    """Acil durdurmayi ve %15 dusus kilidini kaldirir; dusus bundan sonra bugunden baslayarak sayilir."""
+    """Acil durdurmayi ve %50 dusus kilidini kaldirir; dusus bundan sonra bugunden baslayarak sayilir."""
     alpaca_paper("PATCH", "/v2/account/configurations", json={"suspend_trade": False})
     json_yaz(os.path.join(DURUM_DIR, "risk.json"), {"baslangic": et_simdi().strftime("%Y-%m-%d")})
     bildir("▶️ DEVAM\nSanal alım yeniden açık. Düşüş sınırı bugünden itibaren sayılıyor.", "Nasdaq RISK", "default", "arrow_forward")
 
 
 class SanalHesap:
-    """Alpaca paper (sanal) hesapta otomatik islem: gunde en fazla 3 bracket alim, gunluk zarar siniri,
-    15:50'de hepsini kapatma, aksam rapor."""
+    """Sanal cuzdan (Alpaca paper): gunde en fazla 1 alim, stop ve hedef emirleriyle; gunluk zarar siniri,
+    15:50'de hepsini kapatma, kapanista rapor."""
 
     def __init__(self):
         self.aktif, self.kapatildi = False, False
@@ -1749,17 +1752,57 @@ class SanalHesap:
             satirlar.append(f"(Kontrol: Alpaca hesabının bugünkü gerçek değişimi {self.gun_kz():+.2f} $, komisyonsuz)")
         except Exception:
             pass
+        print("SANAL ayrinti:", *satirlar, sep="\n  ")
         yol = os.path.join(DURUM_DIR, "sanal_alpaca.json")
         kayit = json_oku(yol, {})
         kayit[tarih] = {"islem": alinan, "brut": round(brut, 2), "komisyon": round(komisyon, 2), "kayma": round(kayma, 2),
                         "net": round(net, 2), "islemler": islemler}
         json_yaz(yol, kayit)
-        toplam = sum(v["net"] for v in kayit.values())
-        islem = sum(v["islem"] for v in kayit.values())
-        return (f"📒 SANAL İŞLEM RAPORU · {tr_zaman()}\nBugün {alinan} işlem · brüt {brut:+.2f} $ · Midas komisyonu −{komisyon:.2f} $ "
-                f"· fiyat farkı −{kayma:.2f} $ · net {net:+.2f} $\n" + ("\n".join(satirlar) if satirlar else "Bugün işlem açılmadı.") +
-                f"\n\nBaşlangıçtan beri: {islem} işlem, net {toplam:+.2f} $ ({len(kayit)} gün)"
-                f"\nGerçek para değil; Alpaca sanal hesabı. İşlem başına {SANAL_POZISYON_MAX:.0f} $ (gerçek sermayeye göre). Gerçeğe geçiş için en az 20 işlem ve komisyon sonrası artı gerekir.")
+        return self.rapor_metni(kayit, tarih)
+
+    def rapor_metni(self, kayit, tarih):
+        """Kapanis mesaji: cuzdanda ne var, bugun ne alindi ve satildi, simdiye kadar kac islem kazandi."""
+        cuzdan = {g: v for g, v in kayit.items() if g >= CUZDAN_BASLANGIC}
+        bugun, hepsi = kayit[tarih], [x for v in cuzdan.values() for x in v.get("islemler", [])]
+        para, gun = SANAL_POZISYON_MAX + sum(v["net"] for v in cuzdan.values()), pd.Timestamp(tarih)
+        dusus = sanal_dusus(sum(v["net"] for g, v in cuzdan.items() if g == tarih))
+        satir = [f"👛 SANAL CÜZDAN · {gun.day} {AYLAR[gun.month - 1]} kapanışı",
+                 f"Cüzdanda {para:.2f} $ var (başlangıç {SANAL_POZISYON_MAX:.0f} $, toplam {para - SANAL_POZISYON_MAX:+.2f} $).", ""]
+        if bugun["islemler"]:
+            satir.append(f"Bugün {bugun['islem']} işlem, net {bugun['net']:+.2f} $")
+            for x in bugun["islemler"]:
+                yol = f"{f2(x['al'])} $ → {f2(x['sat'])} $, " if x.get("al") else ""
+                satir.append(f"• {x['s']}: {x['adet']} adet, {yol}{x['neden']}. Net {x['net']:+.2f} $")
+        elif dusus >= SANAL_MAX_DUSUS:
+            satir.append("Bugün işlem yok. Cüzdan yarıya indiği için alım durdu.")
+        elif alpaca_paper("GET", "/v2/account").get("trade_suspended_by_user"):
+            satir.append("Bugün işlem yok. Acil durdurma açık.")
+        elif self.bugunku_alimlar():
+            satir.append("Bugün işlem yok. Alım emri verildi ama fiyat kaçtığı için dolmadı.")
+        else:
+            satir.append("Bugün işlem yok. Kurala uyan hisse çıkmadı, para bekledi.")
+        satir += ["", f"Şimdiye kadar {len(hepsi)} işlem, {sum(x['net'] > 0 for x in hepsi)} kazandı."]
+        if GERCEK_DUSUS_SINIRI <= dusus < SANAL_MAX_DUSUS:
+            satir.append(f"⚠️ Cüzdan en yüksek değerinden %{dusus:.0f} düştü. Gerçek parada burada dururduk.")
+        return "\n".join(satir) + "\nMasraflar düşüldü. Gerçek para değil, yatırım tavsiyesi değildir."
+
+
+def kapanis_raporu(sh):
+    """Her islem gunu kapanisinda bir mesaj. Rapor cikmazsa da bunu soyler; gun icinde ikinci kez gonderilmez."""
+    tarih, yol = et_simdi().strftime("%Y-%m-%d"), os.path.join(DURUM_DIR, "cuzdan_rapor.json")
+    if json_oku(yol, {}).get("tarih") == tarih:
+        return
+    try:
+        if not sh.aktif:
+            raise RuntimeError("sanal hesaba ulasilamadi")
+        sh.bakim(pd.Timestamp(et_simdi()))
+        time.sleep(5)
+        metin = sh.rapor()
+        json_yaz(yol, {"tarih": tarih})
+    except Exception as e:
+        print("sanal rapor hatasi:", repr(e))
+        metin = "👛 SANAL CÜZDAN\nBugünün raporu hazırlanamadı: Alpaca hesabına ulaşılamadı. Yarın kapanışta yeniden denenecek."
+    bildir(metin, "Sanal Cüzdan", "default", "purse")
 
 
 class CanliTakip:
@@ -1987,12 +2030,12 @@ class CanliTakip:
              "stop": stop, "hedef": hedef, "zirve": yuv(zirve) if zirve else None, "haber": self.haberler.get(s, ""),
              "borsa": self.borsalar.get(s, "?"), "bildirildi": gonder,
              "yukselis": round(yukselis, 1) if yukselis is not None else None, "secim": secim}
-        if self.sanal and self.sanal.aktif and secim == "aktif":       # sanal islem yalnizca kanitlanmis turlerde
+        if self.sanal and self.sanal.aktif and (secim == "aktif" or tur in CUZDAN_TURLERI):
             try:
                 k["sanal"] = self.sanal.dene(k, an)
             except Exception as e:
                 print("sanal islem hatasi:", repr(e))
-        if k.get("sanal") and not gonder:          # islem acildiysa sinir dolu olsa da bildir
+        if k.get("sanal") and not gonder and secim == "aktif":     # kanitlanmamis turde alim kapanis raporunda yazar, telefona ayrica gitmez
             gonder = k["bildirildi"] = True
         print("SINYAL", k)
         self.sinyaller.append(k)
@@ -2201,18 +2244,8 @@ def mod_canli(test=False):
     asyncio.run(ana())
     takip.gonder()
     canli_barlari_yaz(takip)
-    if takip.sanal and takip.sanal.aktif and _dakika(et_simdi()) >= pozisyon_kapatma_dk():
-        try:
-            takip.sanal.bakim(pd.Timestamp(et_simdi()))
-            time.sleep(5)
-            rapor = takip.sanal.rapor()
-            bugunku = json_oku(os.path.join(DURUM_DIR, "sanal_alpaca.json"), {}).get(n.strftime("%Y-%m-%d"), {})
-            if bugunku.get("islemler"):                    # islem yoksa bos rapor gonderme
-                bildir(rapor + FOOTER, "Nasdaq SANAL rapor", "default", "ledger")
-            else:
-                print(rapor)
-        except Exception as e:
-            print("sanal rapor hatasi:", repr(e))
+    if takip.sanal and _dakika(et_simdi()) >= pozisyon_kapatma_dk():
+        kapanis_raporu(takip.sanal)
     satirlar, toplam = takip.ozet()
     print(f"CANLI BITTI: {takip.sayac['bar']} bar, {takip.sayac['haber']} haber, {len(takip.sinyaller)} sinyal, toplam {toplam:+.2f}$")
     for x in satirlar:

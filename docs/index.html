@@ -73,7 +73,7 @@ const $=id=>document.getElementById(id);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 // Botun yazdigi durum/ dosyalari okunur; sunucu ve anahtar yoktur. Bilgisayarda denerken yerel klasor kullanilir.
 const TABAN=['localhost','127.0.0.1'].includes(location.hostname)?'../durum/':'https://raw.githubusercontent.com/blabla201/YeniClaud/main/durum/';
-const SEKME={plan:['Plan','Uzun tut','Sakin giden güçlü 2 hisse al, yaklaşık 1 yıl tut. Sahte 200 $ ile deneniyor, kazandırdığı kanıtlanmadı.'],radar:['Radar','Erken','Açılıştan önce en az %15 yükselen hisseler. Her iş günü 17:05 civarı. Telefona yalnız bunlar bildirilir.'],tara:['Sabah','Günler','Birkaç gün ile iki hafta arası için adaylar. Her iş günü 16:00 civarı.'],canli:['Canlı','Gün içi','Seans içi uyarılar. Yalnız ölçülür, telefona bildirim gelmez. Liste canlı takip bitince güncellenir.'],karne:['Karne','Sonuçlar','Geçmiş uyarıların gerçek fiyatlarla ölçülen sonuçları.']};
+const SEKME={plan:['Cüzdan','Sahte para','Bot sahte parayla iki yol deniyor: günlük al-sat ve 1 yıl tutma. Kazandırdıkları kanıtlanmadı.'],radar:['Radar','Erken','Açılıştan önce en az %15 yükselen hisseler. Her iş günü 17:05 civarı. Telefona yalnız bunlar bildirilir.'],tara:['Sabah','Günler','Birkaç gün ile iki hafta arası için adaylar. Her iş günü 16:00 civarı.'],canli:['Canlı','Gün içi','Seans içi uyarılar. Yalnız ölçülür, telefona bildirim gelmez. Liste canlı takip bitince güncellenir.'],karne:['Karne','Sonuçlar','Geçmiş uyarıların gerçek fiyatlarla ölçülen sonuçları.']};
 const TUR={radar:'Radar',tara:'Sabah listesi',yenile:'Yenileme',momentum:'Momentum',erken:'Erken momentum',acilis:'Açılış hamlesi',ani:'Ani yükseliş',haber:'Haber',hazir:'Hazırlanıyor',kirilim:'Kırılım',sikisma:'Yükseliş başlıyor'};
 const HAL={aktif:['Aktif','guclu'],ogrenme:['Deneme','takip'],pasif:['Kapalı','uygun_degil']};
 const SONUC={hedef:['Hedef','guclu'],stop:['Stop','uygun_degil'],kapanis:['Gün sonu','takip']};
@@ -153,7 +153,7 @@ function detay(s){
 }
 // Uc cizgi de ayni gun 200 $ ile baslar, komisyon dahil. Radar: o gunku uyarilardan rastgele birini almanin ortalamasi.
 function kiyas(){
-  const q=D.kiyas?.QQQ,g=q&&Object.keys(q).sort();if(!g?.length)return null;
+  const q=D.kiyas?.QQQ;let g=q&&Object.keys(q).sort();if(!g?.length)return null;if(g.at(-1)>=CUZDAN)g=g.filter(x=>x>=CUZDAN);
   const adetQ=200/q[g[0]][0],bot=[],radar=[],qqq=[];let b=0,r=0,bn=0,rn=0;
   for(const x of g){
     const s=D.sanal[x],l=(D.sonuc[x]||[]).filter(y=>y.tur=='radar');
@@ -176,8 +176,8 @@ function kiyasKarti(){
   return a;
 }
 function sanalKarti(){
-  const l=Object.entries(D.sanal).flatMap(([g,x])=>(x.islemler||[]).map(y=>({...y,gun:g}))).reverse();if(!l.length)return null;
-  const a=el('article','karne');a.append(el('div','coin','Sanal işlemler'),el('div','soluk','Aynı anda tek hisse, en fazla 200 $. Komisyon ve fiyat farkı düşülmüş.'));
+  const l=Object.entries(D.sanal).filter(([g])=>g<CUZDAN).flatMap(([g,x])=>(x.islemler||[]).map(y=>({...y,gun:g}))).reverse();if(!l.length)return null;
+  const a=el('article','karne');a.append(el('div','coin','Eski sanal işlemler'),el('div','soluk','Aynı anda tek hisse, en fazla 200 $. Komisyon ve fiyat farkı düşülmüş.'));
   for(const x of l.slice(0,20)){const r=el('div','satir'),v=el('div','soluk');r.style.marginTop='14px';r.append(el('b','',x.s),el('b',yon(x.net),usd(x.net)));v.textContent=`${gunAd(x.gun)}, ${x.adet} adet. Alış nedeni: ${TUR[x.tur]||'bilinmiyor'}. Satış nedeni: ${x.neden||'bilinmiyor'}.`;a.append(r,v)}
   if(D.sanal['2026-12-18']?.not)a.append(el('p','soluk','18-21 Aralık kayıtları düzeltildi: o günlerde bot 200 $ yerine yaklaşık 2.900 $ kullanmış ve 3 hisse hata yüzünden gün sonunda satılamamıştı.'));
   return a;
@@ -195,10 +195,24 @@ function yarisKarti(){
   if(l.length){const z=el('details'),m=el('summary','',`Elde tutulanlar (${l.length})`);z.append(m);for(const x of l.sort((p,q)=>p.gun-q.gun).slice(0,40))z.append(dok(`${x.s}, ${x.gun}. gün (${AD[x.k][1]})`,usd(x.net),yon(x.net)));if(l.length>40)z.append(el('p','soluk','En yeni 40 hisse gösteriliyor.'));a.append(z)}
   return a;
 }
+const CUZDAN='2027-01-04';
+function cuzdanKarti(){
+  const g=Object.keys(D.sanal).filter(x=>x>=CUZDAN).sort(),l=g.flatMap(x=>(D.sanal[x].islemler||[]).map(y=>({...y,gun:x}))).reverse(),a=el('article','karne');let p=200,z=200;
+  for(const x of g){p+=D.sanal[x].net;z=Math.max(z,p)}
+  a.append(el('div','coin','Günlük al-sat cüzdanı'),dok('Cüzdanda',usd(p).slice(1)));
+  if(!g.length){a.append(el('p','soluk',`${gunAd(CUZDAN)} açılışında başlıyor. Bot kendisi alıp satacak, her gün kapanışta telefonuna rapor gelecek.`));return a}
+  const q=D.kiyas?.QQQ||{},qg=Object.keys(q).filter(x=>x>=CUZDAN).sort();
+  a.append(dok('Kazanç',usd(p-200),yon(p-200)),dok('İşlem',`${l.length}, ${l.filter(x=>x.net>0).length} kazandı`));
+  if(qg.length)a.append(dok('QQQ alınsaydı',usd(200/q[qg[0]][0]*q[qg.at(-1)][1]-203),yon(200/q[qg[0]][0]*q[qg.at(-1)][1]-203)));
+  const satir=x=>{const d=el('div'),r=el('div','satir');r.style.marginTop='14px';r.append(el('b','',x.s),el('b',yon(x.net),usd(x.net)));d.append(r,el('div','soluk',`${gunAd(x.gun)}, ${x.adet} adet`+(x.al?`, ${say(x.al)} $ ile alındı, ${say(x.sat)} $ ile satıldı`:'')+`. Satış nedeni: ${x.neden||'bilinmiyor'}.`));return d};
+  a.append(...l.slice(0,5).map(satir));if(l.length>5){const d=el('details');d.append(el('summary','',`Önceki işlemler (${l.length-5})`),...l.slice(5,60).map(satir));a.append(d)}
+  if(100*(1-p/z)>=15)a.append(el('p','uyari',`Cüzdan en yüksek değerinden %${Math.round(100*(1-p/z))} düştü. Gerçek parada burada dururduk.`));
+  a.append(el('p','soluk','Günde en fazla 1 hisse alır, aynı gün satar. Masraflar düşülmüş. Karar için en az 20 işlem gerekir.'));return a;
+}
 function planKartlari(){
-  const p=D.plan;if(!p?.test)return [el('div','bos','Plan henüz başlamadı. İlk çalışmadan sonra burada görünür.')];
+  const p=D.plan;if(!p?.test)return [el('div','bos','1 yıl tutma hesabı henüz başlamadı. İlk çalışmadan sonra burada görünür.')];
   const a=el('article','karne'),l=el('article','karne'),t=el('article','karne'),T=p.test,o=[a];
-  a.append(el('div','coin','Sahte 200 $ hesabı'));
+  a.append(el('div','coin','1 yıl tutma hesabı'));
   if(p.ilk_alis){a.append(dok('Şu anki değer',usd(p.deger).slice(1)),dok('Kazanç',usd(p.deger-200),yon(p.deger-200)),dok('QQQ alınsaydı',usd(p.qqq-200),yon(p.qqq-200)));
     for(const x of p.acik){const r=el('div','satir');r.style.marginTop='14px';r.append(el('b','',x.s),el('b',yon(x.net),usd(x.net)));a.append(r,el('div','soluk',`${gunAd(x.giris)} günü ${usd(x.tutar).slice(1)} ile ${say(x.fiyat)} $ fiyattan alındı. ${x.gun}. gün, ${p.tutma-x.gun} işlem günü sonra satılacak.`))}
     if(!p.acik.length&&!p.bekleyen.length)a.append(el('p','soluk','Hisse yok, para bekliyor. Yeni alım gelecek ayın başında.'))}
@@ -219,10 +233,10 @@ function denetimKarti(){
   return a;
 }
 function ortalamaKarti(){
-  const e=$('bot'),h=Object.values(D.sanal),n=h.reduce((a,x)=>a+x.islem,0),t=h.reduce((a,x)=>a+x.net,0),g=el('div');
+  const e=$('bot'),h=Object.entries(D.sanal).filter(([x])=>!Object.keys(D.sanal).some(y=>y>=CUZDAN)||x>=CUZDAN).map(x=>x[1]),n=h.reduce((a,x)=>a+x.islem,0),t=h.reduce((a,x)=>a+x.net,0),g=el('div');
   for(const [ad,v,c] of [['Piyasa',{yukselis:'Yükselen',dusus:'Düşen',yatay:'Yatay'}[D.secim.rejim]||'Bilinmiyor'],['Aktif tür',Object.values(D.secim.durum||{}).filter(x=>x=='aktif').length],['Sanal işlem',n],...(kiyas()?[]:[['Sanal net',usd(t),yon(t)]])]){const x=el('span','',ad);x.append(el('b',c||'',v));g.append(x)}
   const k=kiyas(),ek=[];if(k){const s=el('div','uclu');for(const [ad,v] of k.seri){const x=el('span','',ad),o=v.at(-1);x.append(el('b',yon(o),usd(o)));s.append(x)}ek.push(el('p','kiyas',`${gunAd(k.g[0])} gününden beri 200 $ ile (${gunAd(k.g.at(-1))} kapanışı):`),s)}
-  e.replaceChildren(g,...ek,el('p','',`Sanal hesap, gerçek para değil. Kâr kanıtlanan tür yoksa bot sanal işlem de açmaz.`));e.hidden=false;
+  e.replaceChildren(g,...ek,el('p','',`Sanal hesap, gerçek para değil. Ayrıntısı Cüzdan sekmesinde.`));e.hidden=false;
 }
 function takvim(t){
   const a=el('article','karne'),k=el('div','takvim'),bugun=new Date(Date.now()+108e5).toISOString().slice(0,10),d=new Date(bugun+'T00:00:00Z');
@@ -253,7 +267,7 @@ function ciz(){
   $('suz').hidden=!suz.length;$('suz').replaceChildren(...suz);
   $('tarih').textContent='● '+gunAd(gun);const bayat=(Date.now()-Date.parse(gun+'T12:00:00Z'))/864e5>4;$('tarih').className=bayat?'kotu':'iyi';
   $('ozet').textContent=`${A.adaylar.length} aday, ${C.length} canlı uyarı`+(bayat?'. Veri eski, bot çalışmıyor olabilir.':'');
-  if(S.sekme=='plan')return $('liste').replaceChildren(...planKartlari());
+  if(S.sekme=='plan')return $('liste').replaceChildren(cuzdanKarti(),...planKartlari());
   if(S.sekme=='karne')return $('liste').replaceChildren(...[...(ara?[]:[kiyasKarti(),yarisKarti(),sanalKarti(),denetimKarti()]),...karne(ara)].filter(Boolean));
   l=l.filter(x=>x.sembol.includes(ara));
   $('liste').replaceChildren(...(l.length?l.map(x=>kart(x,gun)):[el('div','bos',ara?'Bu aramayla eşleşen hisse yok.':'Bu listede hisse yok. Beklemek de bir karardır.')]));

@@ -1,3 +1,5 @@
+import os
+
 import pandas as pd
 import pytest
 
@@ -17,6 +19,7 @@ def hesap(b, monkeypatch):
     monkeypatch.setattr(b, "alpaca_paper", paper)
     monkeypatch.setattr(b, "et_simdi", lambda: AN.tz_localize(b.ET))
     monkeypatch.setattr(b.time, "sleep", lambda s: None)
+    monkeypatch.setattr(b, "CUZDAN_BASLANGIC", "2026-12-28")
     return h
 
 
@@ -35,7 +38,7 @@ def test_alim_risk_sinirinda(b, hesap):
 @pytest.mark.parametrize("degisen,gecmis", [
     ({"equity": "979"}, {}),                                                   # gunluk zarar 21 $
     ({"trade_suspended_by_user": True}, {}),                                   # acil durdurma
-    ({}, {"2026-12-28": 50.0, "2026-12-29": -40.0}),                           # 250 -> 210: %16 dusus
+    ({}, {"2026-12-28": 50.0, "2026-12-29": -130.0}),                          # 250 -> 120: %52 dusus
 ])
 def test_kilit_her_turu_durdurur(b, hesap, tur, degisen, gecmis):
     hesap.update(degisen)
@@ -80,6 +83,44 @@ def test_kaybedilen_para_geri_gelmez(b, hesap):
     assert b.sanal_para() == (150.0, 150.0) and b.sanal_dusus() == 0
     b.SanalHesap().dene(dict(SINYAL, tur="ani"), AN.tz_localize(b.ET))
     assert int(alimlar(b)[0]["qty"]) * float(alimlar(b)[0]["limit_price"]) <= 150
+
+
+def test_cuzdan_eski_kayitlari_saymaz(b, hesap):
+    b.json_yaz(b.DURUM_DIR + "/sanal_alpaca.json", {"2026-12-21": {"net": -90.0}, "2026-12-28": {"net": 5.0}})
+    assert b.sanal_para() == (205.0, 205.0)
+
+
+@pytest.mark.parametrize("tur,secim,alim,mesaj", [
+    ("kirilim", "pasif", 1, 0), ("acilis", "ogrenme", 1, 0),        # cuzdan dener, telefona gitmez
+    ("sikisma", "pasif", 0, 0), ("haber", "ogrenme", 0, 0), ("ani", "aktif", 0, 0),
+    ("sikisma", "aktif", 1, 1)])                                    # kanitlanan tur: alim + bildirim
+def test_cuzdan_kendi_basina_alir(b, hesap, tur, secim, alim, mesaj):
+    t = b.CanliTakip({"AA": {"onceki": 4.6}}, {}, test=False)
+    t.sanal, t.secim = b.SanalHesap(), {tur: secim}
+    t.sinyal("AA", AN.tz_localize(b.ET), 5.0, 8.0, 6, 200000, tur, 4.8, zirve=5.0, yukselis=5.0)
+    t.gonder()
+    assert len(alimlar(b)) == alim and bool(t.sinyaller[0].get("sanal")) == bool(alim) and len(b.giden) == mesaj
+
+
+def test_kapanista_her_gun_bir_rapor(b, hesap, monkeypatch):
+    b.json_yaz(b.DURUM_DIR + "/sanal_alpaca.json", {"2026-12-21": {"net": -90.0}, "2026-12-28": {"net": -40.0, "islem": 1, "islemler": [{"net": -40.0}]}})
+    sh = b.SanalHesap()
+    b.kapanis_raporu(sh)
+    b.kapanis_raporu(sh)
+    assert len(b.giden) == 1
+    for x in ("30 Ara kapanışı", "160.00 $ var", "-40.00 $", "para bekledi", "1 işlem, 0 kazandı", "%20 düştü"):
+        assert x in b.giden[0], x
+
+
+def test_rapor_cikmazsa_soylenir(b, hesap):
+    hesap["status"] = "KAPALI"
+    b.kapanis_raporu(b.SanalHesap())
+    assert len(b.giden) == 1 and "hazırlanamadı" in b.giden[0]
+
+
+def test_panel_ayni_baslangici_kullanir(b):
+    kok = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    assert f"CUZDAN='{b.CUZDAN_BASLANGIC}'" in open(os.path.join(kok, "docs/index.html"), encoding="utf-8").read()
 
 
 def test_rapor_nedenleri_ve_sayiyi_dogru_yazar(b, monkeypatch):

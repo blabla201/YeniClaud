@@ -63,25 +63,26 @@ gelir. Tum dakikalik barlar GitHub'da calismanin "Artifacts" bolumune 30 gun sak
 (kurallari gercek veriyle sinamak icin).
 "canli_test" modu 30 dakika calisir, bildirim atmaz.
 
-SANAL ISLEM (Alpaca paper hesabi, gercek para degil)
-Canli mod guclu sinyallerde Alpaca sanal hesabinda otomatik alim yapar (stop ve hedef emirleriyle):
+SANAL CUZDAN (Alpaca paper hesabi, gercek para degil)
+4 Ocak 2027'de 200 $ ile baslar. Canli mod kendisi alir ve satar (stop ve hedef emirleriyle). Kural kanitlanmadi, amac denemek:
+  - Hangi turler: Kirilim ve Acilis hamlesi (CUZDAN_TURLERI) ile gece seciminde "aktif" olan turler
   - Kirilim: sadece 09:30-10:30 ET, kirilim dakikasinda en az 100 bin $ ve gunluk en az +%6
-  - Haber: ABD'de tepki goren haber sinyali (09:30-15:30)
   - Gunluk zarar 2 islemlik riske ulasirsa o gun yeni islem yok
   - Gercek sermayeye gore: islem basina en fazla 200 $ pozisyon, gunde 1 islem (nakit hesapta 200 $ gunde
     bir kez kullanilabilir), stopta en fazla 10 $ (degisken: SANAL_POZISYON, SANAL_RISK).
-    Risk siniri: gunde 20 $ zarar ya da zirveden %15 dusus yeni alimi durdurur. Elle durdurmak icin
+    Risk siniri: gunde 20 $ zarar ya da zirveden %50 dusus yeni alimi durdurur (gercek parada sinir %15: rapor uyarir). Elle durdurmak icin
     mod=acil_durdur, yeniden acmak icin mod=devam.
     Ayni anda tek hisse, gunde tek alim. Para 200 $'dan baslar, zarar ettikce alim tutari kuculur.
   - Yontem yarisi (yaris.py): borsa gunlerinin ertesi sabahi 08:37 TR civari kendiliginden calisir, emir gondermez; sonuc panelde, Karne sekmesinde.
   - Uzun tutma plani (plan.py): yaris ile ayni sabah isinde calisir. Ay basinda sakin ve guclu 50 hisse listesi, sahte 200 $
-    ile 2 hisse, yaklasik 1 yil tutma, satis gunu mesaji. Panelde Plan sekmesi. Emir gondermez.
+    ile 2 hisse, yaklasik 1 yil tutma, satis gunu mesaji. Panelde Cuzdan sekmesi. Emir gondermez.
     Kanitlanmis degil: 10 yillik testte kendi sinirini az farkla gecemedi.
   - Aylik karar denetimi (denetim.py): her ayin ilk is gunu gecen ayin kararlarini inceler, telefona tek mesaj atar;
     ayrinti panelde, Karne sekmesinde. Hicbir ayari kendisi degistirmez.
     Hedefte komisyon sonrasi en az 5 $ kazandirmayacak islem acilmaz.
   - 5 dakikada dolmayan alim emri iptal; 15:50 ET'de tum pozisyonlar kapatilir
-  - Aksam "SANAL ISLEM RAPORU": Midas komisyonu (1,5 $ + 1,5 $) dusulmus net sonuc, durum/sanal_alpaca.json
+  - Her islem gunu kapanista (TR 00:00) telefona "SANAL CUZDAN" raporu; islem olmasa da gelir. Midas komisyonu (1,5 $ + 1,5 $)
+    ve fiyat farki dusulmus net sonuc, durum/sanal_alpaca.json. Alim aninda ayrica mesaj gitmez.
 "sanal_kontrol" modu hesabi kontrol eder, islem yapmaz.
 Gercek paraya gecis olcutu: 200 $ ayariyla en az 20 sanal islem ve komisyon sonrasi net arti.
 
@@ -107,7 +108,7 @@ Geri test (30 gun, 1 dk SIP verisi, geri_test.py) sonucu en iyi kural:
 - 09:31-10:00 ET arasi, fiyat 1-10 $, 20 gunluk ort. hacim >= 200 bin
 - 1 dakikalik bar bir onceki bara gore >= %4 yukselmis, hacim onceki 30 dk ortalamasinin >= 10 kati, yesil bar
 - Hisse basina gunde 1 uyari
-Sanal hesap artik YALNIZCA bu kuralla islem yapar (SANAL_SADECE_ANI = True):
+Eski sanal hesap ayari (artik kullanilmiyor, bkz. SANAL CUZDAN):
 - Islem basina 200 $, limit alim (fiyat x 1.005), 2 dk'da dolmazsa iptal
 - Gunde en fazla 3 islem, ayni anda tek pozisyon, gunluk zarar 25 $'a ulasirsa yeni islem yok
 - Dolunca %6 izleyen stop (trailing stop); 15:50'de her sey kapanir
@@ -119,6 +120,7 @@ Her sabah ilk canli calismada, onceki gunlerin TUM sinyalleri 1 dk SIP barlariyl
 - aktif: en az 15 islem, 5 gun, ortalama artida ve iki yarisi da artida -> bildirim + sanal islem
 - deneme: yeterli veri yok -> "DENEME" etiketli bildirim, sanal islem yok
 - kapali: zararda -> bildirim yok, olcum devam eder
+(Sanal cuzdan, Kirilim ve Acilis hamlesi turlerinde bu karara bakmadan dener.)
 Piyasa durumu IWM (20 gunluk ortalama) ile yukselis/dusus/yatay; o durumda en az 10 islem varsa ve zarardaysa tur kapanir.
 Sonuc her sabah "Gunun secimi" bildirimiyle gelir (durum/secim.json). Elle: mod=secim.
 Sabah listesi (Tara) da olculur: 5 gun icinde giris ustu kapanista alis, 1. kademede stop girise,
