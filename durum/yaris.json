@@ -1,0 +1,49 @@
+{
+  "surum": 1,
+  "baslangic": "2026-12-30",
+  "son_gun": "2026-12-30",
+  "kol": {
+    "guclu": {
+      "bekleyen": [],
+      "acik": [],
+      "kapanan": []
+    },
+    "guclu120": {
+      "bekleyen": [],
+      "acik": [],
+      "kapanan": []
+    }
+  },
+  "ozet": {
+    "guclu": {
+      "kapanan": 0,
+      "acik": 0,
+      "kapanan_ort": null,
+      "kapanan_qqq": null,
+      "acik_ort": null,
+      "acik_qqq": null,
+      "ay": 0,
+      "t": 0.0,
+      "sonuc": "bekliyor"
+    },
+    "guclu120": {
+      "kapanan": 0,
+      "acik": 0,
+      "kapanan_ort": null,
+      "kapanan_qqq": null,
+      "acik_ort": null,
+      "acik_qqq": null,
+      "ay": 0,
+      "t": 0.0,
+      "sonuc": "bekliyor"
+    },
+    "qqq_kontrollu": {
+      "net": 0.0,
+      "elde": false,
+      "alis": 0
+    },
+    "qqq": {
+      "net": 0.0
+    }
+  }
+}

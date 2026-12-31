@@ -1,0 +1,280 @@
+{
+  "surum": 1,
+  "baslangic": "2026-12-30",
+  "son_gun": "2026-12-30",
+  "nakit": 200.0,
+  "bekleyen": [],
+  "acik": [],
+  "kapanan": [],
+  "ilk_alis": null,
+  "liste": {
+    "gun": "2026-12-01",
+    "hisse": [
+      {
+        "s": "AAMI",
+        "fiyat": 88.05,
+        "yil": 99
+      },
+      {
+        "s": "ACHC",
+        "fiyat": 34.8,
+        "yil": 74
+      },
+      {
+        "s": "APA",
+        "fiyat": 47.6,
+        "yil": 118
+      },
+      {
+        "s": "ARCB",
+        "fiyat": 138.55,
+        "yil": 96
+      },
+      {
+        "s": "AZN",
+        "fiyat": 181.46,
+        "yil": 105
+      },
+      {
+        "s": "BTSG",
+        "fiyat": 66.08,
+        "yil": 85
+      },
+      {
+        "s": "CAKE",
+        "fiyat": 110.41,
+        "yil": 139
+      },
+      {
+        "s": "CNC",
+        "fiyat": 63.83,
+        "yil": 74
+      },
+      {
+        "s": "CON",
+        "fiyat": 42.42,
+        "yil": 98
+      },
+      {
+        "s": "COP",
+        "fiyat": 140.0,
+        "yil": 77
+      },
+      {
+        "s": "CVE",
+        "fiyat": 28.28,
+        "yil": 87
+      },
+      {
+        "s": "DHT",
+        "fiyat": 22.23,
+        "yil": 118
+      },
+      {
+        "s": "DINO",
+        "fiyat": 92.17,
+        "yil": 122
+      },
+      {
+        "s": "EC",
+        "fiyat": 13.98,
+        "yil": 84
+      },
+      {
+        "s": "EQNR",
+        "fiyat": 40.25,
+        "yil": 118
+      },
+      {
+        "s": "HAFN",
+        "fiyat": 9.02,
+        "yil": 109
+      },
+      {
+        "s": "HALO",
+        "fiyat": 93.52,
+        "yil": 83
+      },
+      {
+        "s": "HNGE",
+        "fiyat": 108.39,
+        "yil": 134
+      },
+      {
+        "s": "INSW",
+        "fiyat": 101.32,
+        "yil": 146
+      },
+      {
+        "s": "KNTK",
+        "fiyat": 58.65,
+        "yil": 75
+      },
+      {
+        "s": "LFST",
+        "fiyat": 13.87,
+        "yil": 106
+      },
+      {
+        "s": "LPG",
+        "fiyat": 46.92,
+        "yil": 135
+      },
+      {
+        "s": "MATX",
+        "fiyat": 193.46,
+        "yil": 107
+      },
+      {
+        "s": "MEOH",
+        "fiyat": 63.95,
+        "yil": 104
+      },
+      {
+        "s": "MPC",
+        "fiyat": 379.86,
+        "yil": 132
+      },
+      {
+        "s": "MSGK",
+        "fiyat": 322.45,
+        "yil": 87
+      },
+      {
+        "s": "NAT",
+        "fiyat": 6.48,
+        "yil": 151
+      },
+      {
+        "s": "NEOG",
+        "fiyat": 10.33,
+        "yil": 98
+      },
+      {
+        "s": "NUE",
+        "fiyat": 268.27,
+        "yil": 74
+      },
+      {
+        "s": "OVV",
+        "fiyat": 62.93,
+        "yil": 81
+      },
+      {
+        "s": "PEB",
+        "fiyat": 21.78,
+        "yil": 91
+      },
+      {
+        "s": "PR",
+        "fiyat": 22.13,
+        "yil": 86
+      },
+      {
+        "s": "PSX",
+        "fiyat": 250.83,
+        "yil": 111
+      },
+      {
+        "s": "RLJ",
+        "fiyat": 12.69,
+        "yil": 79
+      },
+      {
+        "s": "RNG",
+        "fiyat": 70.4,
+        "yil": 190
+      },
+      {
+        "s": "SAIC",
+        "fiyat": 147.79,
+        "yil": 79
+      },
+      {
+        "s": "SDRL",
+        "fiyat": 42.83,
+        "yil": 72
+      },
+      {
+        "s": "SLAB",
+        "fiyat": 223.08,
+        "yil": 74
+      },
+      {
+        "s": "SN",
+        "fiyat": 240.42,
+        "yil": 113
+      },
+      {
+        "s": "SU",
+        "fiyat": 66.46,
+        "yil": 82
+      },
+      {
+        "s": "TBBB",
+        "fiyat": 66.44,
+        "yil": 74
+      },
+      {
+        "s": "TGT",
+        "fiyat": 171.28,
+        "yil": 75
+      },
+      {
+        "s": "TGTX",
+        "fiyat": 68.46,
+        "yil": 84
+      },
+      {
+        "s": "TNK",
+        "fiyat": 89.53,
+        "yil": 79
+      },
+      {
+        "s": "TRGP",
+        "fiyat": 300.56,
+        "yil": 83
+      },
+      {
+        "s": "VAC",
+        "fiyat": 111.58,
+        "yil": 121
+      },
+      {
+        "s": "VCTR",
+        "fiyat": 125.2,
+        "yil": 80
+      },
+      {
+        "s": "VLO",
+        "fiyat": 351.43,
+        "yil": 129
+      },
+      {
+        "s": "VTRS",
+        "fiyat": 19.43,
+        "yil": 82
+      },
+      {
+        "s": "WT",
+        "fiyat": 21.17,
+        "yil": 89
+      }
+    ]
+  },
+  "mesaj": "2026-12-01",
+  "deger": 200.0,
+  "qqq": null,
+  "test": {
+    "donem": "2017-2026",
+    "arti_ilk": 75,
+    "arti_son": 73,
+    "arti_tum": 75,
+    "ortanca": 364,
+    "kotu10": 105,
+    "qqq": 1002,
+    "sinir": 75,
+    "gecti": false
+  },
+  "tutma": 250
+}
