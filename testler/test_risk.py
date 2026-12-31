@@ -20,6 +20,8 @@ def hesap(b, monkeypatch):
     monkeypatch.setattr(b, "et_simdi", lambda: AN.tz_localize(b.ET))
     monkeypatch.setattr(b.time, "sleep", lambda s: None)
     monkeypatch.setattr(b, "CUZDAN_BASLANGIC", "2026-12-28")
+    for ad, sinir in (("SANAL_MAX_ISLEM", 1), ("SANAL_ANI_MAX", 1), ("SANAL_GUNLUK_ZARAR", 20.0), ("SANAL_MAX_DUSUS", 15.0)):
+        monkeypatch.setattr(b, ad, sinir)                                      # gercek para sinirlari: konunca calismali
     return h
 
 
@@ -38,7 +40,7 @@ def test_alim_risk_sinirinda(b, hesap):
 @pytest.mark.parametrize("degisen,gecmis", [
     ({"equity": "979"}, {}),                                                   # gunluk zarar 21 $
     ({"trade_suspended_by_user": True}, {}),                                   # acil durdurma
-    ({}, {"2026-12-28": 50.0, "2026-12-29": -130.0}),                          # 250 -> 120: %52 dusus
+    ({}, {"2026-12-28": 50.0, "2026-12-29": -40.0}),                           # 250 -> 210: %16 dusus
 ])
 def test_kilit_her_turu_durdurur(b, hesap, tur, degisen, gecmis):
     hesap.update(degisen)
@@ -74,7 +76,21 @@ def test_para_doluyken_ve_ayni_gun_ikinci_kez_alinmaz(b, hesap):
     b.pozlar = [{"symbol": "ESKI"}]
     sh = b.SanalHesap()
     assert "ESKI" in sh.risk_kilidi() and sh.dene(SINYAL, AN.tz_localize(b.ET)) is None and not alimlar(b)
-    assert b.SANAL_ANI_MAX == b.SANAL_MAX_ISLEM == 1
+
+
+def test_sahte_cuzdanda_gunluk_sinir_yok(b, hesap, monkeypatch):
+    """Zarar ve onceki islemler alimi durdurmaz; ikinci alim cuzdanda KALAN parayla yapilir."""
+    for ad in ("SANAL_MAX_ISLEM", "SANAL_GUNLUK_ZARAR", "SANAL_MAX_DUSUS"):
+        monkeypatch.setattr(b, ad, float("inf"))
+    hesap["equity"] = "940"                                                    # bugun 60 $ zarar
+    asil, eski = b.alpaca_paper, {"symbol": "ZZZ", "side": "buy", "order_class": "bracket", "filled_qty": "40", "status": "filled"}
+    monkeypatch.setattr(b, "alpaca_paper", lambda y, yol, **k: [eski] if (y, yol) == ("GET", "/v2/orders") and k["params"]["status"] == "all" else asil(y, yol, **k))
+    sh = b.SanalHesap()
+    assert sh.kalan_para() == pytest.approx(200 - 60 - 3 - 2)
+    assert sh.dene(dict(SINYAL, stop=4.95, hedef=5.6), AN.tz_localize(b.ET))
+    e = alimlar(b)[0]
+    assert 125 < int(e["qty"]) * float(e["limit_price"]) <= 135
+    assert sh.dene(dict(SINYAL, sembol="ZZZ"), AN.tz_localize(b.ET)) is None   # ayni hisse gunde bir kez
 
 
 def test_kaybedilen_para_geri_gelmez(b, hesap):
@@ -103,6 +119,7 @@ def test_cuzdan_kendi_basina_alir(b, hesap, tur, secim, alim, mesaj):
 
 
 def test_kapanista_her_gun_bir_rapor(b, hesap, monkeypatch):
+    monkeypatch.setattr(b, "SANAL_MAX_DUSUS", float("inf"))
     b.json_yaz(b.DURUM_DIR + "/sanal_alpaca.json", {"2026-12-21": {"net": -90.0}, "2026-12-28": {"net": -40.0, "islem": 1, "islemler": [{"net": -40.0}]}})
     sh = b.SanalHesap()
     b.kapanis_raporu(sh)

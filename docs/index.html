@@ -207,7 +207,7 @@ function cuzdanKarti(){
   const satir=x=>{const d=el('div'),r=el('div','satir');r.style.marginTop='14px';r.append(el('b','',x.s),el('b',yon(x.net),usd(x.net)));d.append(r,el('div','soluk',`${gunAd(x.gun)}, ${x.adet} adet`+(x.al?`, ${say(x.al)} $ ile alındı, ${say(x.sat)} $ ile satıldı`:'')+`. Satış nedeni: ${x.neden||'bilinmiyor'}.`));return d};
   a.append(...l.slice(0,5).map(satir));if(l.length>5){const d=el('details');d.append(el('summary','',`Önceki işlemler (${l.length-5})`),...l.slice(5,60).map(satir));a.append(d)}
   if(100*(1-p/z)>=15)a.append(el('p','uyari',`Cüzdan en yüksek değerinden %${Math.round(100*(1-p/z))} düştü. Gerçek parada burada dururduk.`));
-  a.append(el('p','soluk','Günde en fazla 1 hisse alır, aynı gün satar. Masraflar düşülmüş. Karar için en az 20 işlem gerekir.'));return a;
+  a.append(el('p','soluk','Günlük sınır yok: satınca sıradaki hisseye geçer, aynı anda tek hisse tutar. Masraflar düşülmüş. Karar için en az 20 işlem gerekir.'));return a;
 }
 function planKartlari(){
   const p=D.plan;if(!p?.test)return [el('div','bos','1 yıl tutma hesabı henüz başlamadı. İlk çalışmadan sonra burada görünür.')];

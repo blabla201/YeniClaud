@@ -68,11 +68,11 @@ SANAL CUZDAN (Alpaca paper hesabi, gercek para degil)
   - Hangi turler: Kirilim ve Acilis hamlesi (CUZDAN_TURLERI) ile gece seciminde "aktif" olan turler
   - Kirilim: sadece 09:30-10:30 ET, kirilim dakikasinda en az 100 bin $ ve gunluk en az +%6
   - Gunluk zarar 2 islemlik riske ulasirsa o gun yeni islem yok
-  - Gercek sermayeye gore: islem basina en fazla 200 $ pozisyon, gunde 1 islem (nakit hesapta 200 $ gunde
-    bir kez kullanilabilir), stopta en fazla 10 $ (degisken: SANAL_POZISYON, SANAL_RISK).
-    Risk siniri: gunde 20 $ zarar ya da zirveden %50 dusus yeni alimi durdurur (gercek parada sinir %15: rapor uyarir). Elle durdurmak icin
+  - Gercek sermayeye gore: islem basina en fazla 200 $ pozisyon, stopta en fazla 10 $ (degisken: SANAL_POZISYON, SANAL_RISK).
+    Sahte cuzdanda gunluk islem, gunluk zarar ve dusus siniri yok (gercek paraya gecilirse geri konmali: 1 islem, 20 $, %15).
+    Dusus %15'i gecince rapor uyarir. Elle durdurmak icin
     mod=acil_durdur, yeniden acmak icin mod=devam.
-    Ayni anda tek hisse, gunde tek alim. Para 200 $'dan baslar, zarar ettikce alim tutari kuculur.
+    Ayni anda tek hisse (para tek); satinca siradaki sinyale gecer, ayni hisse gunde bir kez. Para 200 $'dan baslar, zarar ettikce alim tutari kuculur.
   - Yontem yarisi (yaris.py): borsa gunlerinin ertesi sabahi 08:37 TR civari kendiliginden calisir, emir gondermez; sonuc panelde, Karne sekmesinde.
   - Uzun tutma plani (plan.py): yaris ile ayni sabah isinde calisir. Ay basinda sakin ve guclu 50 hisse listesi, sahte 200 $
     ile 2 hisse, yaklasik 1 yil tutma, satis gunu mesaji. Panelde Cuzdan sekmesi. Emir gondermez.

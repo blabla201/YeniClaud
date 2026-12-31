@@ -109,9 +109,10 @@ CANLI_SAATLIK_MAX = 5                # bir saatte en fazla bu kadar
 ALPACA_PAPER = "https://paper-api.alpaca.markets"
 SANAL_POZISYON_MAX = float(os.environ.get("SANAL_POZISYON", "200"))    # bir islemde en fazla $ (gercek sermaye ~200 $)
 SANAL_RISK = float(os.environ.get("SANAL_RISK", "10"))                 # islem basina stopta kaybedilecek en fazla $ (200 $ icin %5)
-SANAL_MAX_ISLEM = 1                  # gunde en fazla islem (nakit hesapta 200 $ gunde bir kez kullanilabilir)
-SANAL_GUNLUK_ZARAR = 20.0            # gunluk zarar 20 $'a (%10) ulasirsa o gun yeni islem yok
-SANAL_MAX_DUSUS = 50.0               # cuzdan zirvesinden %50 duserse yeni islem yok; yalniz elle "devam" acar (sahte para: karar icin 20 islem gerekir)
+# Kullanici istegi (31 Ara 2026): sahte cuzdanda gunluk islem, gunluk zarar ve dusus siniri YOK. Gercek paraya gecilirse geri konmali (1, 20, 15).
+SANAL_MAX_ISLEM = float("inf")       # gunde en fazla islem; ayni anda yine tek hisse (para tek), ayni hisse gunde bir kez
+SANAL_GUNLUK_ZARAR = float("inf")    # gunluk zarar buna ulasirsa o gun yeni islem yok
+SANAL_MAX_DUSUS = float("inf")       # cuzdan zirvesinden bu kadar % duserse yeni islem yok; yalniz elle "devam" acar
 GERCEK_DUSUS_SINIRI = 15.0           # gercek parada durulacak dusus; asilinca kapanis raporu bunu soyler
 CUZDAN_BASLANGIC = "2027-01-04"      # sanal cuzdan bu gun 200 $ ile basladi; onceki sanal kayitlar sayilmaz (docs/index.html ile ayni)
 CUZDAN_TURLERI = {"kirilim", "acilis"}   # kanitlanmadan da sanal cuzdanda islem yapan turler; sikisma (40 denemede 2 kazanc), haber ve ani disarida
@@ -128,7 +129,7 @@ SANAL_ZAMAN_STOP_DK = 45             # alimdan 45 dk sonra fiyat girisin 0,5R us
 SANAL_ZAMAN_STOP_R = 0.5
 SANAL_BASABAS_R = 1.0                # fiyat girisin 1R ustune cikinca stop girise cekilir
 SANAL_SADECE_ANI = False             # eski ayar; artik sanal islem gece seciminde "aktif" turlerle yapilir (secim.py)
-SANAL_ANI_MAX = 1                    # 200 $ gunde bir kez kullanilabilir (satis parasi ertesi gun gelir)
+SANAL_ANI_MAX = SANAL_MAX_ISLEM
 SANAL_ANI_IZ = 6.0                   # cikis: en yuksek fiyatin %6 altindan izleyen stop (kazanani kostur)
 MIDAS_KOMISYON = 1.5                 # Midas: alista ve satista ayri ayri
 CANLI_BEKLEME_DK = 30                # ayni hisse icin iki bildirim arasi en az 30 dk
@@ -1421,15 +1422,15 @@ def mod_acil_durdur():
 
 
 def mod_devam():
-    """Acil durdurmayi ve %50 dusus kilidini kaldirir; dusus bundan sonra bugunden baslayarak sayilir."""
+    """Acil durdurmayi ve dusus kilidini kaldirir; dusus bundan sonra bugunden baslayarak sayilir."""
     alpaca_paper("PATCH", "/v2/account/configurations", json={"suspend_trade": False})
     json_yaz(os.path.join(DURUM_DIR, "risk.json"), {"baslangic": et_simdi().strftime("%Y-%m-%d")})
     bildir("▶️ DEVAM\nSanal alım yeniden açık. Düşüş sınırı bugünden itibaren sayılıyor.", "Nasdaq RISK", "default", "arrow_forward")
 
 
 class SanalHesap:
-    """Sanal cuzdan (Alpaca paper): gunde en fazla 1 alim, stop ve hedef emirleriyle; gunluk zarar siniri,
-    15:50'de hepsini kapatma, kapanista rapor."""
+    """Sanal cuzdan (Alpaca paper): ayni anda tek hisse, stop ve hedef emirleriyle; satinca siradaki sinyale gecer.
+    15:50'de hepsini kapatir, kapanista rapor yazar."""
 
     def __init__(self):
         self.aktif, self.kapatildi = False, False
@@ -1463,7 +1464,7 @@ class SanalHesap:
             print("SANAL: acik pozisyon/emir var, ayni anda tek islem")
             return None
         limit = _fyt(k["fiyat"] * 1.005)
-        adet = int(min(SANAL_POZISYON_MAX, sanal_para()[0]) // limit)
+        adet = int(min(SANAL_POZISYON_MAX, self.kalan_para()) // limit)
         if adet < 1:
             return None
         emir = alpaca_paper("POST", "/v2/orders", json={
@@ -1495,6 +1496,11 @@ class SanalHesap:
     def gun_kz(self):
         h = alpaca_paper("GET", "/v2/account")
         return float(h["equity"]) - float(h["last_equity"])
+
+    def kalan_para(self):
+        """Cuzdanda su an kullanilabilecek para: onceki gunler + bugun biten islemler (Midas komisyonu ve fiyat farki dusulmus)."""
+        para, biten = sanal_para()[0], sum(float(e.get("filled_qty") or 0) > 0 for e in self.bugunku_alimlar())
+        return para + (self.gun_kz() - biten * 2 * (MIDAS_KOMISYON + KAYMA * para) if biten else 0)
 
     def risk_kilidi(self):
         """Her alimdan once bakilir; hicbir sinyal bunu asamaz. Donus: engel nedeni ya da None.
@@ -1551,7 +1557,7 @@ class SanalHesap:
         risk = limit - stop
         if risk <= 0 or hedef <= limit:
             return None
-        adet = int(min(SANAL_POZISYON_MAX / limit, sanal_para()[0] / limit, SANAL_RISK / risk))
+        adet = int(min(SANAL_POZISYON_MAX / limit, self.kalan_para() / limit, SANAL_RISK / risk))
         if adet < 1:
             return None
         hedef_kar = adet * (hedef - limit) - 2 * MIDAS_KOMISYON
@@ -1774,7 +1780,7 @@ class SanalHesap:
                 yol = f"{f2(x['al'])} $ → {f2(x['sat'])} $, " if x.get("al") else ""
                 satir.append(f"• {x['s']}: {x['adet']} adet, {yol}{x['neden']}. Net {x['net']:+.2f} $")
         elif dusus >= SANAL_MAX_DUSUS:
-            satir.append("Bugün işlem yok. Cüzdan yarıya indiği için alım durdu.")
+            satir.append(f"Bugün işlem yok. Cüzdan %{dusus:.0f} düştüğü için alım durdu.")
         elif alpaca_paper("GET", "/v2/account").get("trade_suspended_by_user"):
             satir.append("Bugün işlem yok. Acil durdurma açık.")
         elif self.bugunku_alimlar():
