@@ -10,7 +10,7 @@ Fikir (Trade Ideas "Holly" gece secmesi + Bitsgap "piyasa durumuna gore bot"):
   4. Her tur icin son 20 islem gunu: en az SECIM_MIN_ISLEM islem, ortalama net > 0 ve iki yarisi da artida ise "aktif";
      yeterli islem yoksa "ogrenme"; aksi halde "pasif". Bugunku rejimde en az 10 islem varsa ve o rejimde zarardaysa "pasif".
      "aktif" icin ayrica guven >= SECIM_GUVEN gerekir; gecmis testte zarar eden tur (b.GECMIS_TEST) aktif olamaz.
-  aktif   -> bildirim + sanal islem
+  aktif   -> bildirim + sanal islem (sanal cuzdan b.CUZDAN_TURLERI turlerini bu karara bakmadan dener)
   ogrenme -> "deneme" etiketli bildirim, sanal islem yok
   pasif   -> bildirim yok (sinyal yine kaydedilir, olculmeye devam eder)
 """
