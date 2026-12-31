@@ -184,15 +184,15 @@ function sanalKarti(){
 }
 function yarisKarti(){
   const o=D.yaris?.ozet;if(!o)return null;
-  const a=el('article','karne'),t=el('div','yaris'),h=x=>{const e=el('b',x==null?'soluk':yon(x));e.textContent=x==null?'yok':usd(x);return e},AD={zirve:['Sakin zirve','60 gün tutar'],guclu:['Güçlü hisse','60 gün tutar']};
+  const a=el('article','karne'),t=el('div','yaris'),h=x=>{const e=el('b',x==null?'soluk':yon(x));e.textContent=x==null?'yok':usd(x);return e},AD={guclu:['Güçlü hisse','60 gün tutar'],guclu120:['Güçlü hisse','120 gün tutar']};
   a.append(el('div','coin','Yöntem yarışı'),el('div','soluk',`${gunAd(D.yaris.baslangic)} kapanışında başladı. Kurala uyan her hisse 200 $ sahte parayla ölçülür. Rakamlar işlem başına ortalamadır.`));
   for(const x of ['Yöntem','Biten','Açık','QQQ olsa'])t.append(el('span','soluk',x));
   for(const k in AD){const y=o[k],c=el('span','',AD[k][0]),b=h(y.kapanan_ort),q=h(y.acik_ort),bitti=y.kapanan>0;c.append(el('small','',AD[k][1]));const B=el('span'),Q=el('span');B.append(b,el('small','',`${y.kapanan} işlem`));Q.append(q,el('small','',`${y.acik} işlem`));const R=el('span');R.append(h(bitti?y.kapanan_qqq:y.acik_qqq),el('small','',bitti?'bitenlerle':'açıklarla'));t.append(c,B,Q,R)}
   a.append(t,dok('QQQ al, dokunma',usd(o.qqq.net),yon(o.qqq.net)),dok(`QQQ yalnız yükselişte (${o.qqq_kontrollu.elde?'elde':'nakitte'})`,usd(o.qqq_kontrollu.net),yon(o.qqq_kontrollu.net)));
   const S={gecti:'başarılı',kaldi:'başarısız'},b=Object.keys(AD).filter(k=>S[o[k].sonuc]);
-  a.append(el('p','soluk',b.length?b.map(k=>`${AD[k][0]}: ${S[o[k].sonuc]}.`).join(' '):'Karar için erken. Başarılı sayılması için en az 12 ay ve 30 biten işlem, artı sonuç ve QQQ’ya karşı şansla açıklanamayacak bir üstünlük gerekir.'));
+  a.append(el('p','soluk',b.length?b.map(k=>`${AD[k].join(', ')}: ${S[o[k].sonuc]}.`).join(' '):'Karar için erken. Kesin karar yaklaşık 2 yıl ister (60 gün için 18, 120 gün için 24 aylık alım). Başarı: artı sonuç ve QQQ’ya karşı şansla zor açıklanacak bir üstünlük.'));
   const l=Object.keys(AD).flatMap(k=>D.yaris.kol[k].acik.map(x=>({...x,k})));
-  if(l.length){const z=el('details'),m=el('summary','',`Elde tutulanlar (${l.length})`);z.append(m);for(const x of l.sort((p,q)=>p.gun-q.gun).slice(0,40))z.append(dok(`${x.s}, ${AD[x.k][0]}, ${x.gun}. gün`,usd(x.net),yon(x.net)));if(l.length>40)z.append(el('p','soluk','En yeni 40 hisse gösteriliyor.'));a.append(z)}
+  if(l.length){const z=el('details'),m=el('summary','',`Elde tutulanlar (${l.length})`);z.append(m);for(const x of l.sort((p,q)=>p.gun-q.gun).slice(0,40))z.append(dok(`${x.s}, ${x.gun}. gün (${AD[x.k][1]})`,usd(x.net),yon(x.net)));if(l.length>40)z.append(el('p','soluk','En yeni 40 hisse gösteriliyor.'));a.append(z)}
   return a;
 }
 function ortalamaKarti(){

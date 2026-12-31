@@ -73,7 +73,7 @@ Canli mod guclu sinyallerde Alpaca sanal hesabinda otomatik alim yapar (stop ve 
     Risk siniri: gunde 20 $ zarar ya da zirveden %15 dusus yeni alimi durdurur. Elle durdurmak icin
     mod=acil_durdur, yeniden acmak icin mod=devam.
     Ayni anda tek hisse, gunde tek alim. Para 200 $'dan baslar, zarar ettikce alim tutari kuculur.
-  - Yontem yarisi (yaris.py): her sabah 08:17 TR civari 'gunluk' modunda kendiliginden calisir, emir gondermez; sonuc panelde, Karne sekmesinde.
+  - Yontem yarisi (yaris.py): borsa gunlerinin ertesi sabahi 08:37 TR civari kendiliginden calisir, emir gondermez; sonuc panelde, Karne sekmesinde.
     Hedefte komisyon sonrasi en az 5 $ kazandirmayacak islem acilmaz.
   - 5 dakikada dolmayan alim emri iptal; 15:50 ET'de tum pozisyonlar kapatilir
   - Aksam "SANAL ISLEM RAPORU": Midas komisyonu (1,5 $ + 1,5 $) dusulmus net sonuc, durum/sanal_alpaca.json
