@@ -108,3 +108,16 @@ def test_canli_uyari_yalniz_kanitlaninca_gider(b, secim, gider):
     t.secim = {"acilis": secim}
     t.sinyal("AA", pd.Timestamp("2026-12-17 10:00", tz=b.ET), 5.0, 3.0, 6, 50000, "acilis", 4.9, zirve=5.0, yukselis=2.0)
     assert len(t.sinyaller) == 1 and t.sinyaller[0]["bildirildi"] is gider      # her durumda olculur
+
+
+def test_bilinmeyen_mod_bildirim_atmadan_durur():
+    """Yanlis yazilan mod eskiden kirilim taramasini calistirip telefona mesaj atiyordu."""
+    import os, subprocess, sys
+    kok = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    r = subprocess.run([sys.executable, "nasdaq_swing_bot.py", "olmayan_mod"], cwd=kok, capture_output=True, text=True,
+                       env=dict(os.environ, NTFY_KONU="deneme-konusu", KAYNAK="cron"), timeout=60)
+    assert r.returncode == 1 and "bilinmeyen mod: olmayan_mod" in r.stdout and "BILDIRIM" not in r.stdout
+
+
+def test_zamanlanan_modlarin_hepsi_tanimli(b):
+    assert set(b.ZAMAN_MOD.values()) | {"canli", "tara", "radar", "secim", "yaris", "kripto"} <= set(b.MODLAR)
