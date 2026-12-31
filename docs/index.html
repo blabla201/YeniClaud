@@ -19,8 +19,8 @@ button,input{font:inherit;color:inherit}
 .ust{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
 .soluk{color:var(--soluk);font-size:14px}
 .kotu{color:var(--kirmizi)}.iyi{color:var(--yesil)}
-.sekme{display:grid;grid-template-columns:repeat(4,1fr);background:var(--yuzey);border-radius:12px;padding:3px;margin:14px 0 6px}
-.sekme button{border:0;background:none;border-radius:10px;min-height:44px;font-weight:600;color:var(--soluk)}
+.sekme{display:grid;grid-template-columns:repeat(5,1fr);background:var(--yuzey);border-radius:12px;padding:3px;margin:14px 0 6px}
+.sekme button{padding:4px 0;font-size:15px;border:0;background:none;border-radius:10px;min-height:44px;font-weight:600;color:var(--soluk)}
 .sekme small{display:block;font-size:11px;font-weight:400}
 .sekme [aria-pressed=true]{background:#2c2f34;color:#fff}
 .suz{display:flex;gap:8px;overflow-x:auto;margin:10px -16px;padding:0 16px;scrollbar-width:none}
@@ -73,12 +73,12 @@ const $=id=>document.getElementById(id);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 // Botun yazdigi durum/ dosyalari okunur; sunucu ve anahtar yoktur. Bilgisayarda denerken yerel klasor kullanilir.
 const TABAN=['localhost','127.0.0.1'].includes(location.hostname)?'../durum/':'https://raw.githubusercontent.com/blabla201/YeniClaud/main/durum/';
-const SEKME={radar:['Radar','Açılış öncesi','Açılıştan önce en az %15 yükselen hisseler. Her iş günü 17:05 civarı. Telefona yalnız bunlar bildirilir.'],tara:['Sabah','Günler','Birkaç gün ile iki hafta arası için adaylar. Her iş günü 16:00 civarı.'],canli:['Canlı','Gün içi','Seans içi uyarılar. Yalnız ölçülür, telefona bildirim gelmez. Liste canlı takip bitince güncellenir.'],karne:['Karne','Sonuçlar','Geçmiş uyarıların gerçek fiyatlarla ölçülen sonuçları.']};
+const SEKME={plan:['Plan','Uzun tut','Büyük ve güçlü 2 hisse al, yaklaşık 1 yıl tut. Sahte 200 $ ile denenir, liste her ay başında yenilenir.'],radar:['Radar','Erken','Açılıştan önce en az %15 yükselen hisseler. Her iş günü 17:05 civarı. Telefona yalnız bunlar bildirilir.'],tara:['Sabah','Günler','Birkaç gün ile iki hafta arası için adaylar. Her iş günü 16:00 civarı.'],canli:['Canlı','Gün içi','Seans içi uyarılar. Yalnız ölçülür, telefona bildirim gelmez. Liste canlı takip bitince güncellenir.'],karne:['Karne','Sonuçlar','Geçmiş uyarıların gerçek fiyatlarla ölçülen sonuçları.']};
 const TUR={radar:'Radar',tara:'Sabah listesi',yenile:'Yenileme',momentum:'Momentum',erken:'Erken momentum',acilis:'Açılış hamlesi',ani:'Ani yükseliş',haber:'Haber',hazir:'Hazırlanıyor',kirilim:'Kırılım',sikisma:'Yükseliş başlıyor'};
 const HAL={aktif:['Aktif','guclu'],ogrenme:['Deneme','takip'],pasif:['Kapalı','uygun_degil']};
 const SONUC={hedef:['Hedef','guclu'],stop:['Stop','uygun_degil'],kapanis:['Gün sonu','takip']};
 const YETER=15;
-let D=null,S={sekme:'radar',suz:'bildirilen',tur:'radar',acik:null};
+let D=null,S={sekme:'plan',suz:'bildirilen',tur:'radar',acik:null};
 const say=x=>x==null?'yok':x.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:x<1?4:2});
 const isaret=x=>x<0?'−':x>0?'+':'';
 const yuz=(x,b=1)=>isaret(x)+'%'+Math.abs(x).toLocaleString('tr-TR',{maximumFractionDigits:b});
@@ -195,6 +195,20 @@ function yarisKarti(){
   if(l.length){const z=el('details'),m=el('summary','',`Elde tutulanlar (${l.length})`);z.append(m);for(const x of l.sort((p,q)=>p.gun-q.gun).slice(0,40))z.append(dok(`${x.s}, ${x.gun}. gün (${AD[x.k][1]})`,usd(x.net),yon(x.net)));if(l.length>40)z.append(el('p','soluk','En yeni 40 hisse gösteriliyor.'));a.append(z)}
   return a;
 }
+function planKartlari(){
+  const p=D.plan;if(!p?.test)return [el('div','bos','Plan henüz başlamadı. İlk çalışmadan sonra burada görünür.')];
+  const a=el('article','karne'),l=el('article','karne'),t=el('article','karne'),T=p.test,o=[a];
+  a.append(el('div','coin','Sahte 200 $ hesabı'));
+  if(p.ilk_alis){a.append(dok('Şu anki değer',usd(p.deger).slice(1)),dok('Kazanç',usd(p.deger-200),yon(p.deger-200)),dok('QQQ alınsaydı',usd(p.qqq-200),yon(p.qqq-200)));
+    for(const x of p.acik){const r=el('div','satir');r.style.marginTop='14px';r.append(el('b','',x.s),el('b',yon(x.net),usd(x.net)));a.append(r,el('div','soluk',`${gunAd(x.giris)} günü ${usd(x.tutar).slice(1)} ile ${say(x.fiyat)} $ fiyattan alındı. ${x.gun}. gün, ${p.tutma-x.gun} işlem günü sonra satılacak.`))}
+    if(!p.acik.length&&!p.bekleyen.length)a.append(el('p','soluk','Hisse yok, para bekliyor. Yeni alım gelecek ayın başında.'))}
+  if(p.bekleyen.length)a.append(el('p','eylem bekle',`Sıradaki açılışta alınacak: ${p.bekleyen.join(', ')}`));
+  else if(!p.ilk_alis)a.append(el('p','soluk','Henüz alım yok. İlk alım gelecek ayın ilk işlem gününden sonraki açılışta yapılır.'));
+  if(p.kapanan.length){const z=el('details');z.append(el('summary','',`Satılanlar (${p.kapanan.length})`));for(const x of p.kapanan.slice().reverse())z.append(dok(`${x.s}, ${gunAd(x.giris)} ${x.giris.slice(0,4)}`,usd(x.net),yon(x.net)));a.append(z)}
+  if(p.liste){l.append(el('div','coin','Güçlü 20 hisse'),el('div','soluk',`${gunAd(p.liste.gun)} listesi, harf sırasıyla. Sağdaki sayı son 1 yıldaki yükseliş (son ay hariç).`));for(const x of p.liste.hisse)l.append(dok(`${x.s}, ${say(x.fiyat)} $`,yuz(x.yil,0),yon(x.yil)));o.push(l)}
+  t.append(el('div','coin','Geçmişte nasıldı?'),el('div','soluk',`${T.donem}, 200 $ ile 1.000 deneme, masraf düşülmüş`),dok('İlk 5 yılda artıda biten',`%${T.arti_ilk}`),dok('Son 5 yılda artıda biten',`%${T.arti_son}`),dok('10 yılda artıda biten',`%${T.arti_tum}`),dok('200 $ ortada ne oldu?',`${T.ortanca} $`),dok('En kötü 10 denemeden biri',`${T.kotu10} $ altı`),dok('Aynı sürede QQQ',`${T.qqq.toLocaleString('tr-TR')} $`),el('p','soluk','Plan geçmişte çoğu zaman kazandırdı ama QQQ kadar değil. Geçmiş sonuç geleceği garanti etmez.'));
+  o.push(t);return o;
+}
 function denetimKarti(){
   const ay=Object.keys(D.denetim||{}).sort().at(-1);if(!ay)return null;
   const r=D.denetim[ay],g=r.genel,a=el('article','karne'),ad=new Date(ay+'-15T00:00:00Z').toLocaleDateString('tr-TR',{month:'long',year:'numeric',timeZone:'UTC'});
@@ -230,7 +244,7 @@ function karne(ara){
 function dugme(ad,basili,f){const b=el('button','',ad);b.setAttribute('aria-pressed',basili);b.onclick=f;return b}
 function ciz(){
   $('sekme').replaceChildren(...Object.entries(SEKME).map(([k,[ad,alt]])=>{const b=dugme(ad,k==S.sekme,()=>{S.sekme=k;S.acik=null;ciz()});b.append(el('small','',alt));return b}));
-  $('aciklama').textContent=SEKME[S.sekme][2];if(!D)return;ortalamaKarti();
+  $('aciklama').textContent=SEKME[S.sekme][2];$('ara').hidden=S.sekme=='plan';if(!D)return;ortalamaKarti();if(S.sekme=='plan')$('bot').hidden=true;
   const ara=$('ara').value.trim().toUpperCase(),A=D.aday,cg=Object.keys(D.canli).sort().pop(),C=D.canli[cg]||[];let gun=A.tarih,l=[],suz=[];
   if(S.sekme=='karne')suz=Object.keys(TUR).filter(ist).map(t=>dugme(TUR[t],t==S.tur,()=>{S.tur=t;ciz()}));
   else if(S.sekme=='canli'){gun=cg;const say=C.filter(x=>x.bildirildi).length;suz=[['bildirilen',`Bildirilen ${say}`],['kapali',`Susturulan ${C.length-say}`],['hepsi',`Hepsi ${C.length}`]].map(([k,ad])=>dugme(ad,k==S.suz,()=>{S.suz=k;ciz()}));
@@ -239,6 +253,7 @@ function ciz(){
   $('suz').hidden=!suz.length;$('suz').replaceChildren(...suz);
   $('tarih').textContent='● '+gunAd(gun);const bayat=(Date.now()-Date.parse(gun+'T12:00:00Z'))/864e5>4;$('tarih').className=bayat?'kotu':'iyi';
   $('ozet').textContent=`${A.adaylar.length} aday, ${C.length} canlı uyarı`+(bayat?'. Veri eski, bot çalışmıyor olabilir.':'');
+  if(S.sekme=='plan')return $('liste').replaceChildren(...planKartlari());
   if(S.sekme=='karne')return $('liste').replaceChildren(...[...(ara?[]:[kiyasKarti(),yarisKarti(),sanalKarti(),denetimKarti()]),...karne(ara)].filter(Boolean));
   l=l.filter(x=>x.sembol.includes(ara));
   $('liste').replaceChildren(...(l.length?l.map(x=>kart(x,gun)):[el('div','bos',ara?'Bu aramayla eşleşen hisse yok.':'Bu listede hisse yok. Beklemek de bir karardır.')]));
@@ -246,9 +261,9 @@ function ciz(){
 async function oku(ad,bos){const r=await fetch(`${TABAN}${ad}.json?t=${Math.floor(Date.now()/3e5)}`,{signal:AbortSignal.timeout(15000)});if(r.status==404&&bos)return bos;if(!r.ok)throw Error(ad);return r.json()}
 async function getir(){
   try{
-    const [aday,secim,canli,s1,s2,uyari,sanal,kiyas,yaris,denetim]=await Promise.all([oku('adaylar'),oku('secim'),oku('canli'),oku('sinyal_sonuc'),oku('uyari_sonuc',{}),oku('uyari_gecmis',{}),oku('sanal_alpaca',{}),oku('kiyas',{}).catch(()=>({})),oku('yaris',{}).catch(()=>({})),oku('denetim',{}).catch(()=>({}))]);
+    const [aday,secim,canli,s1,s2,uyari,sanal,kiyas,yaris,denetim,plan]=await Promise.all([oku('adaylar'),oku('secim'),oku('canli'),oku('sinyal_sonuc'),oku('uyari_sonuc',{}),oku('uyari_gecmis',{}),oku('sanal_alpaca',{}),oku('kiyas',{}).catch(()=>({})),oku('yaris',{}).catch(()=>({})),oku('denetim',{}).catch(()=>({})),oku('plan',{}).catch(()=>({}))]);
     const sonuc={};for(const k of [s1,s2])for(const g in k)sonuc[g]=[...(sonuc[g]||[]),...k[g]];
-    D={aday,secim,canli,sonuc,uyari,sanal,kiyas,yaris,denetim};ciz();
+    D={aday,secim,canli,sonuc,uyari,sanal,kiyas,yaris,denetim,plan};ciz();
   }catch(e){if(!D)$('liste').replaceChildren(el('div','bos','Veri okunamadı. Birazdan yeniden denenecek.'))}
 }
 $('ara').oninput=ciz;setInterval(()=>{if(!document.hidden)getir()},3e5);
