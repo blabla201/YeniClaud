@@ -108,9 +108,11 @@ CANLI_SAATLIK_MAX = 5                # bir saatte en fazla bu kadar
 # SANAL ISLEM (Alpaca paper hesabi): bot guclu sinyallerde otomatik alim yapar, stop/hedef emirleriyle birlikte
 ALPACA_PAPER = "https://paper-api.alpaca.markets"
 SANAL_POZISYON_MAX = float(os.environ.get("SANAL_POZISYON", "200"))    # bir islemde en fazla $ (gercek sermaye ~200 $)
-SANAL_RISK = float(os.environ.get("SANAL_RISK", "25"))                 # islem basina stopta kaybedilecek en fazla $
+SANAL_RISK = float(os.environ.get("SANAL_RISK", "10"))                 # islem basina stopta kaybedilecek en fazla $ (200 $ icin %5)
 SANAL_MAX_ISLEM = 1                  # gunde en fazla islem (nakit hesapta 200 $ gunde bir kez kullanilabilir)
-SANAL_GUNLUK_ZARAR_R = 2             # gunluk zarar bu kadar riske ulasirsa o gun yeni islem yok
+SANAL_GUNLUK_ZARAR = 20.0            # gunluk zarar 20 $'a (%10) ulasirsa o gun yeni islem yok
+SANAL_MAX_DUSUS = 15.0               # hesap zirvesinden %15 duserse yeni islem yok; yalniz elle "devam" acar
+KAYMA = 0.005                        # olcumde her piyasa alis/satisinda %0,5 fiyat farki sayilir (hedef satisi limit: fark yok)
 SANAL_KIRILIM_PENCERE = (570, 630)   # kirilim islemleri sadece 09:30-10:30 ET
 SANAL_KIRILIM_DOLAR = 100_000        # kirilim dakikasinda en az 100 bin $ (IEX)
 SANAL_KIRILIM_DEGISIM = 6.0          # ve gunluk en az +%6
@@ -125,7 +127,6 @@ SANAL_BASABAS_R = 1.0                # fiyat girisin 1R ustune cikinca stop giri
 SANAL_SADECE_ANI = False             # eski ayar; artik sanal islem gece seciminde "aktif" turlerle yapilir (secim.py)
 SANAL_ANI_MAX = 3                    # gunde en fazla 3 ani yukselis islemi, ayni anda tek pozisyon
 SANAL_ANI_IZ = 6.0                   # cikis: en yuksek fiyatin %6 altindan izleyen stop (kazanani kostur)
-SANAL_ANI_GUNLUK_ZARAR = 25.0        # gunluk zarar 25 $'a ulasirsa o gun yeni islem yok
 MIDAS_KOMISYON = 1.5                 # Midas: alista ve satista ayri ayri
 CANLI_BEKLEME_DK = 30                # ayni hisse icin iki bildirim arasi en az 30 dk
 ALPACA_WS_IEX = "wss://stream.data.alpaca.markets/v2/iex"
@@ -920,10 +921,18 @@ def tur_durumu(tur):
 
 def kapali_notu(ist):
     return (f"Bu uyarı şu an KAPALI: son {ist.get('islem', 0)} işlemde isabet %{ist.get('isabet', 0)}, ortalama "
-            f"{ist.get('ort', 0):+.2f} $ ({SERMAYE:.0f} $ ve komisyonla). Ölçülmeye devam ediyor; sonuçlar düzelirse kendiliğinden açılır.")
+            f"{ist.get('ort', 0):+.2f} $ ({SERMAYE:.0f} $, komisyon ve alış-satış farkıyla). Ölçülmeye devam ediyor; sonuçlar düzelirse kendiliğinden açılır.")
 
 
 DENEME_NOTU = "🧪 DENEME: bu uyarının başarısı henüz ölçülüyor, kanıtlanmadı.\n"
+# Geçmiş testte zarar eden türler: canlı sonuç iyi görünse de "aktif" olamaz (geri_test7, 2026 yılı, komisyon + %0,5 kayma)
+GECMIS_TEST = {"radar": {"islem": 248, "isabet": 30, "ort": -7.00}}
+
+
+def gecmis_notu(tur):
+    g = GECMIS_TEST.get(tur)
+    return (f"⚠️ 1 yıllık testte bu plan ZARAR ETTİRDİ: {g['islem']} işlem, %{g['isabet']} kârlı, ortalama {g['ort']:+.2f} $. "
+            "Yalnız izle, alma.\n") if g else ""
 
 
 def mod_radar():
@@ -1012,7 +1021,7 @@ def mod_radar():
     if adaylar and durum == "pasif":
         mesaj = f"🔥 RADAR · {tarih}\n{len(adaylar)} hisse bulundu ama gösterilmiyor. {kapali_notu(ist)}"
     elif adaylar:
-        mesaj = ((DENEME_NOTU if durum == "ogrenme" else "") + f"🔥 RADAR · {tarih}\nPremarket'te hareketli {len(adaylar)} hisse ({len(olcumler)} hisse ölçüldü)\n\n"
+        mesaj = ((DENEME_NOTU if durum == "ogrenme" else "") + gecmis_notu("radar") + f"🔥 RADAR · {tarih}\nPremarket'te hareketli {len(adaylar)} hisse ({len(olcumler)} hisse ölçüldü)\n\n"
                  + "\n\n━━━━━━━━━━\n".join(aday_blogu(i, a) for i, a in enumerate(adaylar))
                  + f"\n\n⚠️ Bunlar çoğunlukla mikro-kap ve haberle şişmiş hisselerdir, açılıştan sonra geri verebilir. "
                    f"Ölçüm kuralı: seansta giriş seviyesi aşılırsa alınmış, gün sonunda satılmış sayılır.")
@@ -1378,6 +1387,36 @@ def _fyt(x):
     return round(x, 2) if x >= 1 else round(x, 4)
 
 
+def sanal_dusus(bugun_kz=0.0):
+    """Sanal sonuclarin (komisyonlu) 200 $'lik hesaba gore zirveden dususu, %. "devam" denince zirve o gunden yeniden sayilir."""
+    bas = json_oku(os.path.join(DURUM_DIR, "risk.json"), {}).get("baslangic", "")
+    bugun = et_simdi().strftime("%Y-%m-%d")
+    para = zirve = SANAL_POZISYON_MAX
+    for g, v in sorted(json_oku(os.path.join(DURUM_DIR, "sanal_alpaca.json"), {}).items()):
+        if bas <= g < bugun:
+            para += v["net"]
+            zirve = max(zirve, para)
+    return 100 * (1 - (para + min(bugun_kz, 0)) / zirve)
+
+
+def mod_acil_durdur():
+    """Acil durdurma (yalniz sanal hesap): emirleri iptal eder, pozisyonlari kapatir, hesabi yeni emre kapatir."""
+    alpaca_paper("DELETE", "/v2/orders")
+    kapandi = SanalHesap().hepsini_kapat() if alpaca_paper("GET", "/v2/positions") else True
+    if kapandi:                                     # acik pozisyon varken kilitlenirse satis da yapilamaz
+        alpaca_paper("PATCH", "/v2/account/configurations", json={"suspend_trade": True})
+    bildir("🛑 ACİL DURDURMA\n" + ("Sanal hesapta açık işlem yok, yeni alım kapatıldı. Açmak için 'devam' işini başlat."
+           if kapandi else "⚠️ Pozisyonlar kapanmadı (borsa kapalı olabilir), kilit KONMADI. Seans açılınca yeniden dene."),
+           "Nasdaq RISK", "high", "octagonal_sign")
+
+
+def mod_devam():
+    """Acil durdurmayi ve %15 dusus kilidini kaldirir; dusus bundan sonra bugunden baslayarak sayilir."""
+    alpaca_paper("PATCH", "/v2/account/configurations", json={"suspend_trade": False})
+    json_yaz(os.path.join(DURUM_DIR, "risk.json"), {"baslangic": et_simdi().strftime("%Y-%m-%d")})
+    bildir("▶️ DEVAM\nSanal alım yeniden açık. Düşüş sınırı bugünden itibaren sayılıyor.", "Nasdaq RISK", "default", "arrow_forward")
+
+
 class SanalHesap:
     """Alpaca paper (sanal) hesapta otomatik islem: gunde en fazla 3 bracket alim, gunluk zarar siniri,
     15:50'de hepsini kapatma, aksam rapor."""
@@ -1413,9 +1452,6 @@ class SanalHesap:
         if acik_poz or any(e.get("status") in ("new", "accepted", "partially_filled") for e in alimlar):
             print("SANAL: acik pozisyon/emir var, ayni anda tek islem")
             return None
-        if self.gun_kz() <= -SANAL_ANI_GUNLUK_ZARAR:
-            print("SANAL: gunluk zarar siniri, yeni islem yok")
-            return None
         limit = _fyt(k["fiyat"] * 1.005)
         adet = int(SANAL_POZISYON_MAX // limit)
         if adet < 1:
@@ -1450,9 +1486,27 @@ class SanalHesap:
         h = alpaca_paper("GET", "/v2/account")
         return float(h["equity"]) - float(h["last_equity"])
 
+    def risk_kilidi(self):
+        """Her alimdan once bakilir; hicbir sinyal bunu asamaz. Donus: engel nedeni ya da None.
+        Hesap okunamazsa istisna cikar ve alim yapilmaz (supheliyse islem yok)."""
+        h = alpaca_paper("GET", "/v2/account")
+        if h.get("status") != "ACTIVE" or any(h.get(x) for x in ("trade_suspended_by_user", "trading_blocked", "account_blocked")):
+            return "acil durdurma acik ya da hesap kapali"
+        bugun = float(h["equity"]) - float(h["last_equity"])
+        if bugun <= -SANAL_GUNLUK_ZARAR:
+            return f"gunluk zarar siniri ({bugun:.2f} $)"
+        dusus = sanal_dusus(bugun)
+        if dusus >= SANAL_MAX_DUSUS:
+            return f"zirveden %{dusus:.0f} dusus (sinir %{SANAL_MAX_DUSUS:.0f})"
+        return None
+
     def dene(self, k, an):
         """Sinyal kurallara uyarsa bracket alim emri verir; bildirime eklenecek satiri dondurur."""
         dk = _dakika(an)
+        kilit = self.risk_kilidi()
+        if kilit:
+            print("SANAL: RISK KILIDI,", kilit)
+            return None
         if k["tur"] == "ani":
             return self.ani_al(k, an)
         if SANAL_SADECE_ANI or dk >= pozisyon_kapatma_dk(an) - 20:      # kapanisa cok az kaldi (yarim gun dahil)
@@ -1477,9 +1531,6 @@ class SanalHesap:
             print("SANAL: gunluk islem siniri dolu")
             return None
         if any(e["symbol"] == k["sembol"] for e in alimlar):
-            return None
-        if self.gun_kz() <= -SANAL_GUNLUK_ZARAR_R * SANAL_RISK:
-            print("SANAL: gunluk zarar siniri, yeni islem yok")
             return None
         limit = _fyt(k["fiyat"] * 1.005)                   # en fazla %0,5 kaydirma
         stop, hedef = _fyt(k["stop"]), _fyt(k["hedef"])
@@ -2702,6 +2753,8 @@ if __name__ == "__main__":
          "erken": mod_erken, "erken_sina": mod_erken_sina,
          "canli": mod_canli, "canli_test": lambda: mod_canli(test=True),
          "sanal_kontrol": mod_sanal_kontrol,
+         "acil_durdur": mod_acil_durdur,
+         "devam": mod_devam,
          "secim": lambda: __import__("secim").mod_secim(),
          "geri_test": lambda: __import__("geri_test").mod_geri_test(),
          "geri_test2": lambda: __import__("geri_test2").mod_geri_test2(),

@@ -16,9 +16,9 @@ def sinyal(tur="radar", an="09:07"):
 
 @pytest.mark.parametrize("satirlar,beklenen", [
     ([("09:30", 9.8, 9.9, 9.7, 9.8)], None),                                                      # giris hic asilmadi
-    ([("09:30", 9.8, 10.1, 9.7, 10.0), ("09:31", 10.0, 11.2, 9.9, 11.0)], (17.0, "hedef")),
-    ([("09:30", 9.8, 10.1, 9.7, 10.0), ("09:31", 10.0, 10.1, 9.4, 9.6)], (-13.0, "stop")),
-    ([("09:30", 9.8, 10.1, 9.7, 10.0), ("15:49", 10.2, 10.3, 10.1, 10.2), ("15:55", 10.9, 11.5, 10.9, 11.4)], (1.0, "kapanis")),
+    ([("09:30", 9.8, 10.1, 9.7, 10.0), ("09:31", 10.0, 11.2, 9.9, 11.0)], (16.0, "hedef")),
+    ([("09:30", 9.8, 10.1, 9.7, 10.0), ("09:31", 10.0, 10.1, 9.4, 9.6)], (-14.95, "stop")),
+    ([("09:30", 9.8, 10.1, 9.7, 10.0), ("15:49", 10.2, 10.3, 10.1, 10.2), ("15:55", 10.9, 11.5, 10.9, 11.4)], (-1.02, "kapanis")),
     ([("09:30", 10.6, 10.9, 10.5, 10.8)], None),                                                  # %5'ten fazla ustunde acildi
     ([("09:30", 11.5, 12.0, 11.4, 11.9)], None),                                                  # hedefin ustunde acildi
 ])
@@ -32,12 +32,16 @@ def test_uyaridan_onceki_barlar_sayilmaz(b, s):
 
 
 def test_karar(s):
-    ist = dict(islem=20, ort=2, ilk_yari=10, son_yari=5, gun=6)
+    ist = dict(islem=20, ort=2, ilk_yari=10, son_yari=5, gun=6, guven=0.9)
     assert s.karar(ist, None) == "aktif"
     assert s.karar(dict(ist, gun=3), None) == "ogrenme"
     assert s.karar(dict(ist, islem=14, ort=-5), None) == "ogrenme"
     assert s.karar(dict(ist, ort=-1), None) == "pasif"
     assert s.karar(ist, dict(islem=10, ort=-1)) == "pasif"
+    assert s.karar(dict(ist, guven=0.7), None) == "ogrenme"            # karli ama sans olabilir
+    assert s.karar(ist, None, "radar") == "ogrenme"                    # gecmis testte zarar etti
+    assert s.guven([3.0] * 15) == 1.0 and s.guven([-3.0] * 15) == 0.0 and s.guven([5]) == 0.0
+    assert 0.5 < s.guven([30, -20] * 8) < 0.8 < s.guven([5, 3, 4, -1] * 4)
 
 
 def test_secim_radari_kapatir_ve_veri_hatasinda_yazmaz(b, s, monkeypatch):
@@ -67,7 +71,7 @@ def test_sabah_listesi_ve_yenileme_ayri_olculur(b, s, monkeypatch):
     b.json_yaz(b.DURUM_DIR + "/tara_gecmis.json", {"2026-12-01": [dict(a, sembol="AAA"), dict(a, sembol="BBB", tur="yenile")]})
     monkeypatch.setattr(b, "alpaca_barlar", lambda *x, **k: ({"AAA": df, "BBB": df}, None))
     r = s.tara_degerlendir("2026-12-28")["2026-12-01"]
-    assert [(x["tur"], x["sonuc"], x["net"]) for x in r] == [("tara", "sure", -3.0), ("yenile", "sure", -3.0)]
+    assert [(x["tur"], x["sonuc"], x["net"]) for x in r] == [("tara", "sure", -4.92), ("yenile", "sure", -4.92)]
 
 
 def test_durum_degisince_bir_kez_haber_verir(b, s, monkeypatch):
