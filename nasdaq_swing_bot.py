@@ -2810,6 +2810,7 @@ if __name__ == "__main__":
          "geri_test13": lambda: __import__("geri_test13").mod_geri_test13(),
          "geri_test14": lambda: __import__("geri_test14").mod_geri_test14(),
          "geri_test15": lambda: __import__("geri_test15").mod_geri_test15(),
+         "geri_test16": lambda: __import__("geri_test16").mod_geri_test16(),
          "yaris": lambda: __import__("yaris").mod_yaris(),
          "kripto": lambda: __import__("kripto").mod_kripto(),
          "kripto_test": lambda: __import__("kripto").mod_kripto_test()}.get(mod, mod_kirilim)()
