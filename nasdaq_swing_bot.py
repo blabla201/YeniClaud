@@ -2805,6 +2805,7 @@ if __name__ == "__main__":
          "geri_test6": lambda: __import__("geri_test6").mod_geri_test6(),
          "geri_test10": lambda: __import__("geri_test10").mod_geri_test10(),
          "geri_test11": lambda: __import__("geri_test11").mod_geri_test11(),
+         "geri_test12": lambda: __import__("geri_test12").mod_geri_test12(),
          "gunluk": lambda: __import__("yaris").mod_gunluk(),
          "yaris": lambda: __import__("yaris").mod_yaris(),
          "kripto": lambda: __import__("kripto").mod_kripto(),
