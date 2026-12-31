@@ -4145,5 +4145,214 @@
       "bildirildi": false,
       "surum": 2
     }
+  ],
+  "2026-12-30": [
+    {
+      "sembol": "NAT",
+      "an": "09:55",
+      "tur": "acilis",
+      "net": -8.4,
+      "sonuc": "kapanis",
+      "bildirildi": false,
+      "surum": 2
+    },
+    {
+      "sembol": "UUUU",
+      "an": "09:55",
+      "tur": "acilis",
+      "net": -5.61,
+      "sonuc": "kapanis",
+      "bildirildi": false,
+      "surum": 2
+    },
+    {
+      "sembol": "LUNR",
+      "an": "09:56",
+      "tur": "acilis",
+      "net": -12.2,
+      "sonuc": "stop",
+      "bildirildi": false,
+      "surum": 2
+    },
+    {
+      "sembol": "ALM",
+      "an": "10:10",
+      "tur": "sikisma",
+      "net": -8.4,
+      "sonuc": "stop",
+      "bildirildi": false,
+      "surum": 2
+    },
+    {
+      "sembol": "UA",
+      "an": "10:14",
+      "tur": "sikisma",
+      "net": 1.22,
+      "sonuc": "kapanis",
+      "bildirildi": false,
+      "surum": 2
+    },
+    {
+      "sembol": "UAA",
+      "an": "10:21",
+      "tur": "acilis",
+      "net": -1.88,
+      "sonuc": "kapanis",
+      "bildirildi": false,
+      "surum": 2
+    },
+    {
+      "sembol": "KOS",
+      "an": "10:42",
+      "tur": "sikisma",
+      "net": -5.54,
+      "sonuc": "stop",
+      "bildirildi": false,
+      "surum": 2
+    },
+    {
+      "sembol": "HIVE",
+      "an": "10:54",
+      "tur": "sikisma",
+      "net": -6.3,
+      "sonuc": "stop",
+      "bildirildi": false,
+      "surum": 2
+    },
+    {
+      "sembol": "OLMA",
+      "an": "11:24",
+      "tur": "sikisma",
+      "net": -2.02,
+      "sonuc": "kapanis",
+      "bildirildi": false,
+      "surum": 2
+    },
+    {
+      "sembol": "SMR",
+      "an": "11:28",
+      "tur": "sikisma",
+      "net": -5.76,
+      "sonuc": "stop",
+      "bildirildi": false,
+      "surum": 2
+    },
+    {
+      "sembol": "ARRY",
+      "an": "13:00",
+      "tur": "sikisma",
+      "net": -6.43,
+      "sonuc": "stop",
+      "bildirildi": false,
+      "surum": 2
+    },
+    {
+      "sembol": "AVBP",
+      "an": "13:00",
+      "tur": "sikisma",
+      "net": -3.0,
+      "sonuc": "kapanis",
+      "bildirildi": false,
+      "surum": 2
+    },
+    {
+      "sembol": "UAA",
+      "an": "13:13",
+      "tur": "sikisma",
+      "net": -2.34,
+      "sonuc": "kapanis",
+      "bildirildi": false,
+      "surum": 2
+    },
+    {
+      "sembol": "IOVA",
+      "an": "13:14",
+      "tur": "sikisma",
+      "net": -3.82,
+      "sonuc": "kapanis",
+      "bildirildi": false,
+      "surum": 2
+    },
+    {
+      "sembol": "ABEO",
+      "an": "13:39",
+      "tur": "sikisma",
+      "net": -2.64,
+      "sonuc": "kapanis",
+      "bildirildi": false,
+      "surum": 2
+    },
+    {
+      "sembol": "ALHC",
+      "an": "14:37",
+      "tur": "sikisma",
+      "net": 0.36,
+      "sonuc": "kapanis",
+      "bildirildi": false,
+      "surum": 2
+    },
+    {
+      "sembol": "CRML",
+      "an": "14:38",
+      "tur": "sikisma",
+      "net": -7.5,
+      "sonuc": "kapanis",
+      "bildirildi": false,
+      "surum": 2
+    },
+    {
+      "sembol": "SLS",
+      "an": "14:48",
+      "tur": "sikisma",
+      "net": -1.22,
+      "sonuc": "kapanis",
+      "bildirildi": false,
+      "surum": 2
+    },
+    {
+      "sembol": "PLUG",
+      "an": "14:48",
+      "tur": "sikisma",
+      "net": -0.15,
+      "sonuc": "kapanis",
+      "bildirildi": false,
+      "surum": 2
+    },
+    {
+      "sembol": "SNAP",
+      "an": "14:52",
+      "tur": "sikisma",
+      "net": 0.91,
+      "sonuc": "kapanis",
+      "bildirildi": false,
+      "surum": 2
+    },
+    {
+      "sembol": "BORR",
+      "an": "15:10",
+      "tur": "sikisma",
+      "net": -1.07,
+      "sonuc": "kapanis",
+      "bildirildi": false,
+      "surum": 2
+    },
+    {
+      "sembol": "RUN",
+      "an": "15:20",
+      "tur": "sikisma",
+      "net": -1.92,
+      "sonuc": "kapanis",
+      "bildirildi": false,
+      "surum": 2
+    },
+    {
+      "sembol": "FLNC",
+      "an": "15:24",
+      "tur": "sikisma",
+      "net": -3.16,
+      "sonuc": "kapanis",
+      "bildirildi": false,
+      "surum": 2
+    }
   ]
 }

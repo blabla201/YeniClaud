@@ -1,7 +1,7 @@
 {
-  "tarih": "2026-12-30",
+  "tarih": "2026-12-31",
   "rejim": "dusus",
-  "gun_sayisi": 10,
+  "gun_sayisi": 11,
   "durum": {
     "acilis": "pasif",
     "ani": "ogrenme",
@@ -16,22 +16,22 @@
   "istatistik": {
     "acilis": {
       "genel": {
-        "islem": 19,
-        "isabet": 47,
-        "ort": -2.41,
-        "toplam": -45.86,
-        "ilk_yari": -22.3,
-        "son_yari": -23.56,
-        "gun": 6
+        "islem": 23,
+        "isabet": 39,
+        "ort": -3.22,
+        "toplam": -73.95,
+        "ilk_yari": -25.06,
+        "son_yari": -48.89,
+        "gun": 7
       },
       "rejim": {
-        "islem": 8,
-        "isabet": 38,
-        "ort": -4.08,
-        "toplam": -32.62,
-        "ilk_yari": -17.93,
-        "son_yari": -14.69,
-        "gun": 3
+        "islem": 12,
+        "isabet": 25,
+        "ort": -5.06,
+        "toplam": -60.71,
+        "ilk_yari": -32.04,
+        "son_yari": -28.67,
+        "gun": 4
       }
     },
     "ani": {
@@ -156,41 +156,41 @@
     },
     "sikisma": {
       "genel": {
-        "islem": 173,
+        "islem": 192,
         "isabet": 12,
-        "ort": -3.95,
-        "toplam": -683.82,
-        "ilk_yari": -350.61,
-        "son_yari": -333.21,
-        "gun": 7
+        "ort": -3.87,
+        "toplam": -742.6,
+        "ilk_yari": -399.16,
+        "son_yari": -343.44,
+        "gun": 8
       },
       "rejim": {
-        "islem": 114,
-        "isabet": 11,
-        "ort": -3.93,
-        "toplam": -448.35,
-        "ilk_yari": -218.46,
-        "son_yari": -229.89,
-        "gun": 4
+        "islem": 133,
+        "isabet": 12,
+        "ort": -3.81,
+        "toplam": -507.13,
+        "ilk_yari": -248.44,
+        "son_yari": -258.69,
+        "gun": 5
       }
     },
     "tara": {
       "genel": {
         "islem": 1,
         "isabet": 0,
-        "ort": -6.72,
-        "toplam": -6.72,
+        "ort": -3.62,
+        "toplam": -3.62,
         "ilk_yari": 0,
-        "son_yari": -6.72,
+        "son_yari": -3.62,
         "gun": 1
       },
       "rejim": {
         "islem": 1,
         "isabet": 0,
-        "ort": -6.72,
-        "toplam": -6.72,
+        "ort": -3.62,
+        "toplam": -3.62,
         "ilk_yari": 0,
-        "son_yari": -6.72,
+        "son_yari": -3.62,
         "gun": 1
       }
     }
