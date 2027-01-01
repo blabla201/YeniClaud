@@ -1,7 +1,7 @@
 {
   "surum": 1,
   "baslangic": "2026-12-30",
-  "son_gun": "2026-12-30",
+  "son_gun": "2026-12-31",
   "kol": {
     "guclu": {
       "bekleyen": [],
@@ -43,7 +43,7 @@
       "alis": 0
     },
     "qqq": {
-      "net": 0.0
+      "net": -5.13
     }
   }
 }
