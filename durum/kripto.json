@@ -1,5 +1,5 @@
 {
-  "ozet_gun": "2027-01-01",
+  "ozet_gun": "2027-01-02",
   "gorulen": [
     "grid|BTC/USD|2026-12-22 01:00:00+00:00|al",
     "grid|BTC/USD|2026-12-22 01:00:00+00:00|sat",
@@ -11,6 +11,7 @@
     "grid|BTC/USD|2026-12-24 18:00:00+00:00|sat",
     "grid|BTC/USD|2026-12-31 16:00:00+00:00|al",
     "grid|BTC/USD|2026-12-31 16:00:00+00:00|sat",
+    "grid|BTC/USD|2027-01-01 21:00:00+00:00|al",
     "grid|ETH/USD|2026-12-22 06:00:00+00:00|al",
     "grid|ETH/USD|2026-12-22 06:00:00+00:00|sat",
     "grid|ETH/USD|2026-12-22 07:00:00+00:00|al",
@@ -22,13 +23,15 @@
     "grid|ETH/USD|2026-12-31 02:00:00+00:00|al",
     "grid|ETH/USD|2026-12-31 02:00:00+00:00|sat",
     "grid|ETH/USD|2027-01-01 00:00:00+00:00|al",
+    "grid|ETH/USD|2027-01-01 23:00:00+00:00|al",
     "grid|SOL/USD|2026-12-22 23:00:00+00:00|al",
     "grid|SOL/USD|2026-12-22 23:00:00+00:00|sat",
     "grid|SOL/USD|2026-12-23 02:00:00+00:00|al",
     "grid|SOL/USD|2026-12-23 02:00:00+00:00|sat",
     "grid|SOL/USD|2026-12-28 07:00:00+00:00|al",
     "grid|SOL/USD|2026-12-28 07:00:00+00:00|sat",
-    "grid|SOL/USD|2027-01-01 04:00:00+00:00|al"
+    "grid|SOL/USD|2027-01-01 04:00:00+00:00|al",
+    "grid|SOL/USD|2027-01-02 00:00:00+00:00|al"
   ],
   "durum": {
     "al_tut": {
@@ -36,22 +39,22 @@
         "islem": 0,
         "isabet": 0,
         "net": 0,
-        "acik": 4.37,
-        "toplam": 4.37
+        "acik": -3.92,
+        "toplam": -3.92
       },
       "ETH/USD": {
         "islem": 0,
         "isabet": 0,
         "net": 0,
-        "acik": 5.59,
-        "toplam": 5.59
+        "acik": -0.77,
+        "toplam": -0.77
       },
       "SOL/USD": {
         "islem": 0,
         "isabet": 0,
         "net": 0,
-        "acik": -3.23,
-        "toplam": -3.23
+        "acik": -7.08,
+        "toplam": -7.08
       }
     },
     "donchian": {
@@ -105,24 +108,24 @@
         "islem": 5,
         "isabet": 80,
         "net": 3.22,
-        "acik": 0,
-        "toplam": 3.22
+        "acik": -0.42,
+        "toplam": 2.8
       },
       "ETH/USD": {
         "islem": 5,
         "isabet": 80,
         "net": 2.11,
-        "acik": 0.24,
-        "toplam": 2.35
+        "acik": -1.15,
+        "toplam": 0.96
       },
       "SOL/USD": {
         "islem": 3,
         "isabet": 67,
         "net": 1.32,
-        "acik": 0.28,
-        "toplam": 1.6
+        "acik": -1.02,
+        "toplam": 0.3
       }
     }
   },
-  "guncelleme": "2027-01-01 13:47:53.138486+00:00"
+  "guncelleme": "2027-01-02 12:23:57.577514+00:00"
 }
